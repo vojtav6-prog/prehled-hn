@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e14" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="Přehled HN – automatický ranní ekonomický a byznysový briefing s audiem na pozadí." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Přehled HN" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <title>Přehled HN – Ranní briefing</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Horní lišta -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">HN</span>
+        <div>
+          <h1 class="brand-title">Přehled HN</h1>
+          <p class="brand-sub" id="topbar-subtitle">Ranní ekonomický briefing · 7:00</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="btn-install-pwa" hidden title="Přidat na plochu" aria-label="Přidat aplikaci na plochu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-refresh" title="Obnovit vydání" aria-label="Obnovit dnešní vydání">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hlavní obsah záložek -->
+    <main class="main-content" id="main-content">
+      <!-- ZÁLOŽKA 1: DNES -->
+      <section class="tab-panel active" id="tab-today" role="tabpanel" aria-labelledby="nav-today">
+        <div id="archive-banner" class="archive-banner" hidden>
+          <span id="archive-banner-text">Prohlížíte archivní vydání</span>
+          <button type="button" class="btn-link" id="btn-back-latest">Zpět na dnešní</button>
+        </div>
+
+        <!-- Hero karta dnešního vydání -->
+        <article class="hero-card" id="hero-card">
+          <div class="hero-meta">
+            <span class="date-pill" id="edition-date">Načítám…</span>
+            <span class="meta-dot">•</span>
+            <span class="duration-pill" id="edition-duration">~5 min</span>
+            <span class="voice-pill" id="edition-voice">Antonín</span>
+          </div>
+          <h2 class="hero-headline" id="edition-headline">Připravuji dnešní ekonomický přehled…</h2>
+          <p class="hero-teaser" id="edition-teaser"></p>
+
+          <div class="hero-actions">
+            <button type="button" class="btn-primary btn-play-full" id="btn-play-briefing">
+              <span class="btn-icon" id="hero-play-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              </span>
+              <span id="hero-play-label">Přehrát celý briefing</span>
+            </button>
+            <button type="button" class="btn-secondary" id="btn-toggle-expand-all" aria-expanded="false">
+              Rozbalit vše
+            </button>
+          </div>
+        </article>
+
+        <!-- Kompaktní karta: Kurzy měn a Pražská burza (pouze vizuálně) -->
+        <section class="markets-card" id="markets-card" aria-label="Kurzy měn a Pražská burza">
+          <div class="markets-header">
+            <div class="markets-title-row">
+              <h3>Kurzy a Pražská burza</h3>
+              <span class="visual-only-badge" title="Tato tabulka se zobrazuje pouze vizuálně a v audiu se nečte">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                Pouze vizuálně / nečte se
+              </span>
+            </div>
+            <span class="markets-asof" id="markets-asof">ČNB · BCPP</span>
+          </div>
+
+          <div class="markets-sublabel">Měny (ČNB)</div>
+          <div class="ticker-grid currencies-grid" id="currencies-grid"></div>
+
+          <div class="markets-sublabel">Pražská burza &amp; české tituly</div>
+          <div class="ticker-grid stocks-grid" id="stocks-grid"></div>
+        </section>
+
+        <!-- Rozbalovací karty jednotlivých témat -->
+        <section class="sections-list" id="sections-list" aria-label="Témata dnešního briefingu"></section>
+
+        <!-- Patička s přehledem zdrojů -->
+        <footer class="edition-footer" id="edition-footer"></footer>
+      </section>
+
+      <!-- ZÁLOŽKA 2: ARCHIV -->
+      <section class="tab-panel" id="tab-archive" role="tabpanel" aria-labelledby="nav-archive" hidden>
+        <div class="panel-header">
+          <h2>Archiv vydání</h2>
+          <p class="panel-desc">Předchozí ranní přehledy pro zpětné čtení i poslech.</p>
+        </div>
+        <div class="archive-list" id="archive-list"></div>
+      </section>
+
+      <!-- ZÁLOŽKA 3: NASTAVENÍ -->
+      <section class="tab-panel" id="tab-settings" role="tabpanel" aria-labelledby="nav-settings" hidden>
+        <div class="panel-header">
+          <h2>Nastavení briefingu</h2>
+          <p class="panel-desc">Přizpůsobte si, co chcete číst, co má zaznít v audiu, hlas moderátora a notifikace.</p>
+        </div>
+
+        <!-- Hlas a přehrávání -->
+        <div class="settings-card">
+          <h3 class="settings-heading">Hlas a rychlost přehrávání</h3>
+
+          <div class="voice-selector" role="radiogroup" aria-label="Výběr hlasu">
+            <div class="voice-option" data-voice="cs-CZ-AntoninNeural">
+              <label class="voice-radio">
+                <input type="radio" name="voice" value="cs-CZ-AntoninNeural" />
+                <div>
+                  <strong>Antonín</strong>
+                  <span>Mužský neurální hlas · Microsoft Edge TTS</span>
+                </div>
+              </label>
+              <button type="button" class="btn-chip btn-sample" data-sample="cs-CZ-AntoninNeural">
+                ▶ Ukázka
+              </button>
+            </div>
+
+            <div class="voice-option" data-voice="cs-CZ-VlastaNeural">
+              <label class="voice-radio">
+                <input type="radio" name="voice" value="cs-CZ-VlastaNeural" />
+                <div>
+                  <strong>Vlasta</strong>
+                  <span>Ženský neurální hlas · Microsoft Edge TTS</span>
+                </div>
+              </label>
+              <button type="button" class="btn-chip btn-sample" data-sample="cs-CZ-VlastaNeural">
+                ▶ Ukázka
+              </button>
+            </div>
+          </div>
+          <p class="settings-hint">Změna hlasu se projeví v dalším vygenerovaném vydání (po exportu <code>settings.json</code> do repozitáře).</p>
+
+          <div class="setting-row-block">
+            <label class="block-label">Výchozí rychlost přehrávání</label>
+            <div class="segmented-control" id="speed-control">
+              <button type="button" data-rate="0.8">0.8×</button>
+              <button type="button" data-rate="1">1.0×</button>
+              <button type="button" data-rate="1.25">1.25×</button>
+              <button type="button" data-rate="1.5">1.5×</button>
+              <button type="button" data-rate="1.75">1.75×</button>
+              <button type="button" data-rate="2">2.0×</button>
+            </div>
+          </div>
+
+          <div class="setting-row-block">
+            <label class="block-label">Délka ranního briefingu</label>
+            <div class="segmented-control length-control" id="length-control">
+              <button type="button" data-length="short">Rychlý<small>~2 min</small></button>
+              <button type="button" data-length="standard">Standardní<small>~5 min</small></button>
+              <button type="button" data-length="deep">Hloubkový<small>~8 min</small></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sekce: Text vs. Audio -->
+        <div class="settings-card">
+          <h3 class="settings-heading">Obsah: Text vs. Audio</h3>
+          <p class="settings-hint">Vypnuté sekce pro audio přehrávač okamžitě přeskočí a při dalším ranním generování se do MP3 vůbec nezařadí.</p>
+
+          <div class="matrix-header">
+            <span>Kategorie</span>
+            <span class="matrix-col">Text</span>
+            <span class="matrix-col">Audio</span>
+          </div>
+          <div id="sections-toggles-list" class="toggles-list"></div>
+        </div>
+
+        <!-- Push notifikace ntfy.sh -->
+        <div class="settings-card">
+          <h3 class="settings-heading">Ranní push notifikace (ntfy.sh)</h3>
+          <p class="settings-hint">Zdarma bez registrace. Zadejte název svého soukromého tématu a přihlaste se k němu v mobilní aplikaci <strong>ntfy</strong>.</p>
+          <div class="input-group">
+            <span class="input-prefix">ntfy.sh/</span>
+            <input type="text" id="input-ntfy-topic" placeholder="napr-prehled-hn-tajny-4821" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="ntfy-actions">
+            <a href="https://ntfy.sh" target="_blank" rel="noopener noreferrer" class="btn-chip" id="link-ntfy-open">Otevřít kanál v ntfy.sh ↗</a>
+          </div>
+        </div>
+
+        <!-- Export pro GitHub Actions -->
+        <div class="settings-card">
+          <h3 class="settings-heading">Synchronizace s GitHub Actions</h3>
+          <p class="settings-hint">Nastavení se automaticky ukládá v telefonu (<code>localStorage</code>). Chcete-li stejné nastavení použít pro ranní automat v 7:00, exportujte <code>settings.json</code> a nahraďte jím <code>config/settings.json</code> na GitHubu.</p>
+          <div class="export-actions">
+            <button type="button" class="btn-primary" id="btn-export-json">Stáhnout settings.json</button>
+            <button type="button" class="btn-secondary" id="btn-copy-json">Zkopírovat JSON</button>
+            <button type="button" class="btn-ghost" id="btn-reset-settings">Obnovit výchozí</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Fixní spodní mini-přehrávač (jako YouTube Music / Podcast) -->
+    <aside class="mini-player" id="mini-player" aria-label="Audio přehrávač">
+      <audio id="briefing-audio" preload="metadata" playsinline></audio>
+
+      <div class="player-progress-row">
+        <span class="time-label" id="player-current-time">0:00</span>
+        <input
+          type="range"
+          id="player-seek"
+          class="seek-slider"
+          min="0"
+          max="100"
+          value="0"
+          step="0.5"
+          aria-label="Posuvník přehrávání"
+        />
+        <span class="time-label" id="player-duration-time">0:00</span>
+      </div>
+
+      <div class="player-controls-row">
+        <div class="player-info">
+          <div class="player-title" id="player-title">Přehled HN</div>
+          <div class="player-chapter" id="player-chapter">Připraveno k poslechu</div>
+        </div>
+
+        <div class="player-buttons">
+          <button type="button" class="player-btn speed-btn" id="btn-speed" title="Změnit rychlost přehrávání" aria-label="Rychlost přehrávání">
+            1.0×
+          </button>
+          <button type="button" class="player-btn" id="btn-back-15" title="Zpět o 15 sekund" aria-label="Zpět o 15 sekund">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span class="skip-num">15</span>
+          </button>
+          <button type="button" class="player-btn play-btn" id="btn-play-pause" title="Přehrát / Pozastavit" aria-label="Přehrát nebo pozastavit">
+            <svg id="mini-play-svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+          </button>
+          <button type="button" class="player-btn" id="btn-fwd-15" title="Vpřed o 15 sekund" aria-label="Vpřed o 15 sekund">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span class="skip-num">15</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Spodní navigace (3 záložky) -->
+    <nav class="bottom-nav" role="tablist" aria-label="Hlavní navigace">
+      <button type="button" class="nav-item active" id="nav-today" role="tab" aria-selected="true" data-tab="today">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+        <span>Dnes</span>
+      </button>
+      <button type="button" class="nav-item" id="nav-archive" role="tab" aria-selected="false" data-tab="archive">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+        <span>Archiv</span>
+      </button>
+      <button type="button" class="nav-item" id="nav-settings" role="tab" aria-selected="false" data-tab="settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Nastavení</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+name: Ranní Přehled HN & GitHub Pages Deploy
+
+on:
+  schedule:
+    # Spouští se v 5:00 a 6:00 UTC – krok níže ověří, že je v Praze 07:xx (funguje v zimním CET i letním CEST)
+    - cron: '0 5 * * *'
+    - cron: '0 6 * * *'
+  push:
+    branches: [ main ]
+    paths:
+      - 'frontend/**'
+      - 'data/**'
+      - '.github/workflows/daily-briefing.yml'
+  workflow_dispatch:
+    inputs:
+      voice:
+        description: 'Hlas moderátora (volitelné přepsání config/settings.json)'
+        required: false
+        type: choice
+        default: ''
+        options:
+          - ''
+          - 'cs-CZ-AntoninNeural'
+          - 'cs-CZ-VlastaNeural'
+      length:
+        description: 'Délka briefingu (volitelné přepsání)'
+        required: false
+        type: choice
+        default: ''
+        options:
+          - ''
+          - 'short'
+          - 'standard'
+          - 'deep'
+      skip_notify:
+        description: 'Neodesílat ntfy.sh push notifikaci'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: prehled-hn-pages
+  cancel-in-progress: false
+
+jobs:
+  generate-briefing:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    outputs:
+      ran: ${{ steps.check-time.outputs.should_run }}
+
+    steps:
+      - name: Kontrola českého času (7:00 Europe/Prague)
+        id: check-time
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          PRAGUE_HOUR=$(TZ="Europe/Prague" date +%H)
+          echo "Aktuální hodina v Praze: $PRAGUE_HOUR"
+          if [ "$PRAGUE_HOUR" = "07" ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repozitáře
+        if: steps.check-time.outputs.should_run == 'true'
+        uses: actions/checkout@v4
+
+      - name: Nastavení Python 3.12
+        if: steps.check-time.outputs.should_run == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: 'backend/requirements.txt'
+
+      - name: Instalace Python závislostí
+        if: steps.check-time.outputs.should_run == 'true'
+        run: pip install -r backend/requirements.txt
+
+      - name: Generování ukázek hlasů (pokud chybí)
+        if: steps.check-time.outputs.should_run == 'true'
+        run: |
+          if [ ! -f frontend/assets/sample-antonin.mp3 ] || [ ! -f frontend/assets/sample-vlasta.mp3 ]; then
+            python backend/generate_voice_samples.py
+          fi
+
+      - name: Vygenerování ranního briefingu (RSS + Gemini + edge-tts + ntfy)
+        if: steps.check-time.outputs.should_run == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          APP_URL: ${{ vars.APP_URL || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
+        run: |
+          ARGS=""
+          if [ -n "${{ inputs.voice }}" ]; then ARGS="$ARGS --voice ${{ inputs.voice }}"; fi
+          if [ -n "${{ inputs.length }}" ]; then ARGS="$ARGS --length ${{ inputs.length }}"; fi
+          if [ "${{ inputs.skip_notify }}" = "true" ]; then ARGS="$ARGS --skip-notify"; fi
+          python backend/main.py $ARGS
+
+      - name: Commit nových dat a audia do repozitáře
+        if: steps.check-time.outputs.should_run == 'true'
+        run: |
+          git config user.name "Přehled HN Bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/ frontend/assets/sample-*.mp3
+          if ! git diff --cached --quiet; then
+            DATE_LABEL=$(TZ="Europe/Prague" date +%Y-%m-%d)
+            git commit -m "chore(briefing): ranní vydání $DATE_LABEL"
+            git push
+          else
+            echo "Žádné změny ke commitu."
+          fi
+
+  deploy-pages:
+    needs: [ generate-briefing ]
+    if: always() && (github.event_name == 'push' || needs.generate-briefing.outputs.ran == 'true')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout nejnovějšího stavu
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Příprava statického balíčku (_site = frontend + data)
+        run: |
+          mkdir -p _site/data
+          cp -r frontend/* _site/
+          cp -r data/* _site/data/
+          touch _site/.nojekyll
+
+      - name: Nahrání GitHub Pages artefaktu
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '_site'
+
+      - name: Nasazení na GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

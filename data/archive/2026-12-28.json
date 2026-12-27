@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-28",
+  "display_date": "28.12.2026",
+  "generated_at": "2026-12-28T07:00:00+01:00",
+  "edition_headline": "Úvodní ukázkové vydání: sazby ČNB, hypotéky a nová vlna AI ve firmách",
+  "edition_teaser": "Ukázkové vydání připravené k okamžitému vyzkoušení PWA. Jakmile doplníte GEMINI_API_KEY v GitHub Actions, každé ráno v 7:00 jej nahradí aktuální přehled.",
+  "length_profile": "standard",
+  "ai_model": "demo-seed",
+  "sources_used": [
+    "Hospodářské noviny (Google News)",
+    "ČTK České noviny – Ekonomika",
+    "E15.cz",
+    "Kurzy.cz – Ekonomika a trhy",
+    "Seznam Zprávy – Byznys"
+  ],
+  "sources_skipped": [],
+  "articles_analyzed": 42,
+  "markets": {
+    "as_of": "2026-12-28T07:00:00+01:00",
+    "cnb_date": "28.12.2026",
+    "audio_excluded": true,
+    "currencies": [
+      { "code": "EUR", "name": "Euro", "rate": 25.18, "unit": "Kč", "change_pct": -0.12, "source": "ČNB" },
+      { "code": "USD", "name": "Americký dolar", "rate": 23.94, "unit": "Kč", "change_pct": 0.24, "source": "ČNB" },
+      { "code": "GBP", "name": "Britská libra", "rate": 30.15, "unit": "Kč", "change_pct": -0.08, "source": "ČNB" },
+      { "code": "CHF", "name": "Švýcarský frank", "rate": 26.82, "unit": "Kč", "change_pct": 0.15, "source": "ČNB" }
+    ],
+    "stocks": [
+      { "symbol": "CEZ.PR", "name": "ČEZ", "price": 985.0, "currency": "CZK", "change_pct": 0.82 },
+      { "symbol": "KOMB.PR", "name": "Komerční banka", "price": 864.0, "currency": "CZK", "change_pct": 0.45 },
+      { "symbol": "ERBAG.PR", "name": "Erste Group", "price": 1412.0, "currency": "CZK", "change_pct": 1.15 },
+      { "symbol": "MONET.PR", "name": "Moneta", "price": 124.6, "currency": "CZK", "change_pct": -0.32 },
+      { "symbol": "CZG.PR", "name": "Colt CZ", "price": 672.0, "currency": "CZK", "change_pct": 0.60 },
+      { "symbol": "CSG.AS", "name": "CSG", "price": 34.8, "currency": "EUR", "change_pct": 1.40 }
+    ]
+  },
+  "audio": {
+    "file": "data/audio/2026-12-28.mp3",
+    "voice": "cs-CZ-AntoninNeural",
+    "voice_label": "Antonín (mužský)",
+    "duration_sec": 45.0,
+    "size_kb": 180.0,
+    "chapters": [
+      { "id": "intro", "label": "Úvod", "start_sec": 0.0, "end_sec": 7.0 },
+      { "id": "makro_politika", "label": "Makro a politika", "start_sec": 7.0, "end_sec": 15.0 },
+      { "id": "byznys_firmy", "label": "Byznys a firmy", "start_sec": 15.0, "end_sec": 22.5 },
+      { "id": "nemovitosti_stavba", "label": "Nemovitosti a stavba", "start_sec": 22.5, "end_sec": 30.0 },
+      { "id": "investice_trhy", "label": "Investice a trhy", "start_sec": 30.0, "end_sec": 37.5 },
+      { "id": "tech_ai", "label": "Technologie a AI", "start_sec": 37.5, "end_sec": 45.0 }
+    ]
+  },
+  "intro_audio": "Dobré ráno, vítejte u ukázkového vydání Přehledu HN. Připravili jsme přehled hlavních ekonomických témat, která ovlivní vaše finance, hypotéky i investice.",
+  "outro_audio": "To byl dnešní Přehled HN. Přejeme úspěšný start do dne.",
+  "sections": [
+    {
+      "id": "makro_politika",
+      "label": "Makro a politika",
+      "description": "Makroekonomie, ČNB, úrokové sazby, daně, rozpočet, EU",
+      "headline": "ČNB drží opatrný tón: sazby zůstávají pod drobnohledem inflace ve službách",
+      "summary_points": [
+        "Inflace ve službách brzdí prostor pro rychlé snižování úrokových sazeb.",
+        "Pro domácnosti to znamená delší období atraktivních spořicích účtů, ale pomalejší zlevňování úvěrů."
+      ],
+      "text_body": "Česká národní banka nadále upozorňuje, že ačkoliv ceny zboží a energií stabilizovaly, setrvačnost zdražování ve službách a rychlý růst mezd omezují prostor pro razantní uvolňování měnové politiky.\n\nV praxi to znamená, že krátkodobé peníze zůstanou dražší déle, než trhy ještě před půl rokem očekávaly. Pokud zvažujete refixaci úvěru nebo přesun rezervy ze spořicích účtů, vyplatí se počítat spíše s pozvolnějším poklesem sazeb v horizontu několika kvartálů.",
+      "audio_script": "Začneme u makroekonomie. Česká národní banka drží opatrný kurz kvůli vytrvalé inflaci ve službách. Pro vaše finance to znamená, že spořicí účty a termínované vklady si ještě chvíli udrží slušné zhodnocení, naopak úvěry nebudou zlevňovat tak svižně, jak si mnozí slibovali.",
+      "sources": [
+        { "title": "Hospodářské noviny – Ekonomika a ČNB", "source": "Hospodářské noviny", "url": "https://hn.cz/" },
+        { "title": "ČTK České noviny – Ekonomika", "source": "ČTK", "url": "https://www.ceskenoviny.cz/ekonomika/" }
+      ]
+    },
+    {
+      "id": "byznys_firmy",
+      "label": "Byznys a firmy",
+      "description": "Hlavní zprávy z českého a světového byznysu a firem",
+      "headline": "České průmyslové skupiny přesouvají kapitál do energetiky a obrany",
+      "summary_points": [
+        "Exportéři čelí slabší poptávce z Německa a diverzifikují zakázky mimo klasický automotive.",
+        "Rostou investice do bateriových úložišť a modernizace výrobních linek."
+      ],
+      "text_body": "Tuzemské průmyslové podniky reagují na delší útlum německé ekonomiky zrychlenou diverzifikací zakázek směrem k energetické infrastruktuře, obraně a automatizaci.\n\nPro dodavatelské firmy i zaměstnance v průmyslu to přináší jasný signál: marže i stabilita pracovních míst se přesouvají od subdodávek klasických dílů k firmám s vlastním finálním produktem a nižší energetickou náročností.",
+      "audio_script": "V českém byznysu pokračuje zásadní přeskupování sil. Velké průmyslové skupiny hledají nové zdroje růstu mimo německý automobilový sektor a masivně investují do moderní energetiky a obranného průmyslu.",
+      "sources": [
+        { "title": "E15 – Byznys a firmy", "source": "E15.cz", "url": "https://www.e15.cz/" }
+      ]
+    },
+    {
+      "id": "nemovitosti_stavba",
+      "label": "Nemovitosti a stavba",
+      "description": "Reality, ceny bytů, hypotéky, nájmy, stavebnictví a development",
+      "headline": "Nájmy ve velkých městech rostou rychleji než nabídka nových bytů",
+      "summary_points": [
+        "Pomalé povolování staveb nadále tlumí nabídku novostaveb v Praze a Brně.",
+        "Zájemci o vlastní bydlení by měli porovnávat celkovou fixaci hypotéky s tempem růstu nájmů."
+      ],
+      "text_body": "Nabídka nových bytů v krajských městech zaostává za demografickou i investiční poptávkou, což tlačí nájemné pozvolna vzhůru a drží ceny starších bytů poblíž maxim.\n\nPro kupující z toho vyplývá, že vyčkávání na dramatický pád cen nemovitostí se v nejbližších měsících jeví jako málo pravděpodobné. Klíčovou pákou zůstává vyjednání nižší marže u hypotéky a pečlivý výběr lokality s dobrou dopravní dostupností.",
+      "audio_script": "Na trhu nemovitostí zůstává hlavním tématem nedostatek nových bytů ve velkých městech. Nájmy proto dál pozvolna rostou a případné zlevňování hypoték se spíše promítne do vyšší poptávky než do poklesu cen bytů.",
+      "sources": [
+        { "title": "Seznam Zprávy – Ekonomika a reality", "source": "Seznam Zprávy", "url": "https://www.seznamzpravy.cz/sekce/ekonomika" }
+      ]
+    },
+    {
+      "id": "investice_trhy",
+      "label": "Investice a trhy",
+      "description": "Trendy na trzích, akcie, dluhopisy, strategické dopady",
+      "headline": "Investoři sledují dividendovou sezónu a výnosy státních dluhopisů",
+      "summary_points": [
+        "Středoevropské bankovní a energetické tituly zůstávají tahounem dividendových portfolií.",
+        "Diverzifikace mezi akciové ETF a střednědobé dluhopisy tlumí výkyvy měnových kurzů."
+      ],
+      "text_body": "Na finančních trzích převládá selektivní nálada: investoři odměňují firmy se silným volným peněžním tokem a stabilní dividendovou politikou, zatímco zadlužené růstové společnosti zůstávají citlivé na pohyb dluhopisových výnosů.\n\nPro dlouhodobého českého investora dává smysl držet pravidelné nákupy globálních indexů, nepřeplácet za měnové zajištění u krátkodobých výkyvů a u konzervativní části portfolia zafixovat současné výnosy kvalitních dluhopisů.",
+      "audio_script": "Podívejme se na trendy na trzích. Investoři dál preferují firmy se silným cash flow a stabilní dividendou. Detailní dnešní kurzy měn i ceny akcií z Pražské burzy najdete přehledně v kartě přímo na obrazovce.",
+      "sources": [
+        { "title": "Kurzy.cz – Trhy a ekonomika", "source": "Kurzy.cz", "url": "https://www.kurzy.cz/zpravy/" }
+      ]
+    },
+    {
+      "id": "tech_ai",
+      "label": "Technologie a AI",
+      "description": "Technologie a AI s praktickým dopadem na práci a byznys",
+      "headline": "Firmy přecházejí od AI experimentů k měřitelné automatizaci procesů",
+      "summary_points": [
+        "Největší návratnost přinášejí AI agenti v zákaznické podpoře, administrativě a vývoji softwaru.",
+        "Roste poptávka po zaměstnancích schopných propojit AI nástroje s interními daty."
+      ],
+      "text_body": "Éra nezávazného testování chatbotů ve firmách končí a vedení podniků nyní požaduje konkrétní úspory času i nákladů. Nejsilnější posun nastává v automatizaci fakturace, analýze smluv a podpoře programátorů.\n\nPro jednotlivce to znamená jasnou konkurenční výhodu: namísto obav z nahrazení vyhrávají ti, kdo dokážou pomocí AI zpracovat rutinní analytiku v polovičním čase a soustředit se na rozhodování a komunikaci s klienty.",
+      "audio_script": "A na závěr technologie a umělá inteligence. Firmy už neřeší jen pilotní zkoušky, ale nasazují AI přímo do každodenní administrativy, vývoje a zákaznické podpory, kde přináší okamžitě měřitelné úspory času.",
+      "sources": [
+        { "title": "Hospodářské noviny – Technologie", "source": "Hospodářské noviny", "url": "https://hn.cz/" }
+      ]
+    }
+  ]
+}

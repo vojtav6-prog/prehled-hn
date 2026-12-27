@@ -1,0 +1,27 @@
+{
+  "name": "Přehled HN – Ranní ekonomický briefing",
+  "short_name": "Přehled HN",
+  "description": "Automatický ranní ekonomický a byznysový briefing s poslechem na pozadí.",
+  "lang": "cs",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0e14",
+  "theme_color": "#0b0e14",
+  "categories": ["news", "finance", "business"],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

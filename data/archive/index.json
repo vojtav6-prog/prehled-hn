@@ -1,0 +1,15 @@
+{
+  "updated_at": "2026-12-28T07:00:00+01:00",
+  "editions": [
+    {
+      "date": "2026-12-28",
+      "display_date": "28.12.2026",
+      "edition_headline": "Úvodní ukázkové vydání: sazby ČNB, hypotéky a nová vlna AI ve firmách",
+      "edition_teaser": "Ukázkové vydání připravené k okamžitému vyzkoušení PWA. Jakmile doplníte GEMINI_API_KEY v GitHub Actions, každé ráno v 7:00 jej nahradí aktuální přehled.",
+      "duration_sec": 45.0,
+      "voice_label": "Antonín (mužský)",
+      "has_audio": true,
+      "file": "data/archive/2026-12-28.json"
+    }
+  ]
+}
