@@ -1,15 +1,16 @@
 /**
  * Hlavní řadič PWA aplikace Přehled HN.
- * - Oprava zamrzání (defenzivní vazba událostí, Network-First SW + čistý controllerchange)
- * - Procentuální priority témat (posuvníky do 100 %, 0 % se přeskočí)
- * - Nativní Web Push notifikace (PushSubscription ke sdílení pro rodinu)
- * - Archiv omezený na posledních 5 dnů
+ * - Dominantní centrované tlačítko Přehrát + Pull-to-Refresh na záložce Dnes
+ * - Nenásilný proužek akutních zpráv (Breaking News do 12 h)
+ * - Posuvníky priorit témat se zámky (do 100 %) a tlačítkem Vyrovnané rozložení
+ * - Čisté automatické Web Push notifikace a sdílení aplikace na jedno kliknutí
  */
 
 import {
   DEFAULT_PUSH_REGISTRY_URL,
   loadArchiveEdition,
   loadArchiveIndex,
+  loadBreakingState,
   loadLatestEdition,
   loadPushConfig,
   registerPushSubscription,
@@ -17,27 +18,27 @@ import {
 } from './data.js';
 import { BriefingPlayer, formatTime } from './player.js';
 import {
+  APP_PUBLIC_URL,
+  DEFAULT_TOPIC_LOCKS,
   DEFAULT_TOPIC_WEIGHTS,
   TOPIC_META,
   TOPIC_ORDER,
   VOICE_PRESETS,
   applyTheme,
-  buildShareConfigUrl,
-  downloadSettingsJson,
-  importShareConfigFromUrl,
+  getMaxAllowedWeight,
   loadUserSettings,
   rebalanceTopicWeights,
-  resetUserSettings,
-  resolveTheme,
   saveUserSettings,
-  serializeSettingsForGitHub,
 } from './settings.js';
 
-const PLAY_ICON_SVG = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
-const PAUSE_ICON_SVG = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+const PLAY_ICON_SVG = '<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
+const PAUSE_ICON_SVG = '<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
 
-const MOON_SVG = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-const SUN_SVG = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+const LOCK_CLOSED_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+const LOCK_OPEN_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';
+
+const BREAKING_MAX_AGE_MS = 12 * 60 * 60 * 1000;
+const DISMISSED_BREAKING_KEY = 'prehled_hn_dismissed_breaking_id';
 
 const state = {
   settings: loadUserSettings(),
@@ -47,10 +48,10 @@ const state = {
   archiveEntries: [],
   activeChapterId: null,
   activeSampleId: null,
-  deferredInstallPrompt: null,
   swRegistration: null,
   serverVapidPublicKey: '',
   pushRegistryUrl: DEFAULT_PUSH_REGISTRY_URL,
+  activeBreakingId: null,
 };
 
 let player;
@@ -82,6 +83,21 @@ function formatSpacedCzechDate(isoDateStr, fallbackDisplay) {
   return fallbackDisplay || 'Dnes';
 }
 
+function formatReleaseTime(generatedAtIso) {
+  if (!generatedAtIso) return '7:00';
+  const dt = new Date(generatedAtIso);
+  if (Number.isNaN(dt.getTime())) return '7:00';
+  try {
+    return dt.toLocaleTimeString('cs-CZ', {
+      hour: 'numeric',
+      minute: '2-digit',
+      timeZone: 'Europe/Prague',
+    });
+  } catch {
+    return dt.toLocaleTimeString('cs-CZ', { hour: 'numeric', minute: '2-digit' });
+  }
+}
+
 function formatDelta(pct) {
   if (pct === null || pct === undefined || Number.isNaN(Number(pct))) {
     return { text: '—', cls: 'flat' };
@@ -103,11 +119,37 @@ function formatNumberCz(val, decimals = 2) {
   });
 }
 
-function updateThemeIcon() {
-  const svg = document.getElementById('theme-toggle-svg');
-  if (!svg) return;
-  const resolved = resolveTheme(state.settings.theme);
-  svg.innerHTML = resolved === 'dark' ? SUN_SVG : MOON_SVG;
+/* ==================== BREAKING NEWS PROUŽEK (DO 12 HODIN) ==================== */
+
+async function refreshBreakingBanner() {
+  const banner = document.getElementById('breaking-banner');
+  const titleEl = document.getElementById('breaking-title');
+  const summaryEl = document.getElementById('breaking-summary');
+  if (!banner || !titleEl || !summaryEl) return;
+
+  const data = await loadBreakingState();
+  const alert = data?.latest_alert;
+  if (!alert || !alert.title || !alert.published_at) {
+    banner.hidden = true;
+    return;
+  }
+
+  const publishedMs = Date.parse(alert.published_at);
+  if (Number.isNaN(publishedMs) || Date.now() - publishedMs > BREAKING_MAX_AGE_MS) {
+    banner.hidden = true;
+    return;
+  }
+
+  const dismissedId = localStorage.getItem(DISMISSED_BREAKING_KEY) || '';
+  if (alert.id && dismissedId === alert.id) {
+    banner.hidden = true;
+    return;
+  }
+
+  state.activeBreakingId = alert.id || alert.published_at;
+  titleEl.textContent = alert.title;
+  summaryEl.textContent = alert.summary ? ` ${alert.summary}` : '';
+  banner.hidden = false;
 }
 
 /* ==================== VYKRESLOVÁNÍ ZÁLOŽKY DNES ==================== */
@@ -128,7 +170,9 @@ function renderEdition(edition, { isArchive = false } = {}) {
   }
 
   const heroDateEl = document.getElementById('hero-date');
+  const heroTimeEl = document.getElementById('hero-time');
   if (heroDateEl) heroDateEl.textContent = formattedDate;
+  if (heroTimeEl) heroTimeEl.textContent = formatReleaseTime(edition.generated_at);
 
   renderMarkets(edition.markets);
   renderSections(edition);
@@ -205,7 +249,6 @@ function renderSections(edition) {
   const chapterIds = new Set(chapters.map((c) => c.id));
   const sections = Array.isArray(edition.sections) ? edition.sections : [];
 
-  // Filtrujeme témata s 0 % a seřadíme sestupně podle uživatelské procentuální priority
   const visibleSections = sections
     .filter((sec) => Number(weights[sec.id] ?? 10) > 0)
     .sort((a, b) => {
@@ -348,7 +391,7 @@ function updateHeroPlayButton(isPlaying, isAvailable = player.isAudioAvailable()
   }
 
   if (iconEl) iconEl.innerHTML = isPlaying ? PAUSE_ICON_SVG : PLAY_ICON_SVG;
-  if (labelEl) labelEl.textContent = isPlaying ? 'Pozastavit briefing' : 'Spustit briefing';
+  if (labelEl) labelEl.textContent = isPlaying ? 'Pozastavit' : 'Spustit briefing';
 }
 
 function highlightActiveChapterCard(chapterId, isPlaying) {
@@ -356,6 +399,89 @@ function highlightActiveChapterCard(chapterId, isPlaying) {
     const match = Boolean(chapterId && isPlaying && card.dataset.sectionId === chapterId);
     card.classList.toggle('is-playing-chapter', match);
   });
+}
+
+/* ==================== PULL-TO-REFRESH NA ZÁLOŽCE DNES ==================== */
+
+function setupPullToRefresh() {
+  const todayPanel = document.getElementById('tab-today');
+  const indicator = document.getElementById('ptr-indicator');
+  const textEl = document.getElementById('ptr-text');
+  if (!todayPanel || !indicator || !textEl) return;
+
+  let startY = 0;
+  let pulling = false;
+  let pullDistance = 0;
+  let isRefreshing = false;
+  const TRIGGER_PX = 54;
+
+  todayPanel.addEventListener(
+    'touchstart',
+    (e) => {
+      if (isRefreshing || todayPanel.hidden || window.scrollY > 0) return;
+      if (e.touches.length !== 1) return;
+      const targetTag = e.target?.tagName;
+      if (targetTag === 'INPUT' || targetTag === 'SELECT' || targetTag === 'TEXTAREA') return;
+      startY = e.touches[0].clientY;
+      pulling = true;
+      pullDistance = 0;
+    },
+    { passive: true }
+  );
+
+  todayPanel.addEventListener(
+    'touchmove',
+    (e) => {
+      if (!pulling || isRefreshing) return;
+      if (window.scrollY > 0) {
+        pulling = false;
+        indicator.style.height = '0px';
+        indicator.classList.remove('visible', 'ready');
+        return;
+      }
+      const dy = e.touches[0].clientY - startY;
+      if (dy <= 0) {
+        indicator.style.height = '0px';
+        indicator.classList.remove('visible', 'ready');
+        return;
+      }
+      pullDistance = Math.min(76, dy * 0.48);
+      indicator.style.height = `${Math.round(pullDistance)}px`;
+      indicator.classList.add('visible');
+      const ready = pullDistance >= TRIGGER_PX;
+      indicator.classList.toggle('ready', ready);
+      textEl.textContent = ready ? 'Pusťte pro obnovení' : 'Stáhněte pro obnovení';
+    },
+    { passive: true }
+  );
+
+  const finishPull = async () => {
+    if (!pulling) return;
+    pulling = false;
+
+    if (pullDistance >= TRIGGER_PX && !isRefreshing) {
+      isRefreshing = true;
+      indicator.style.height = '44px';
+      indicator.classList.add('visible', 'loading');
+      indicator.classList.remove('ready');
+      textEl.textContent = 'Obnovuji vydání…';
+
+      await Promise.allSettled([
+        fetchAndShowLatest({ showFeedback: true }),
+        refreshBreakingBanner(),
+      ]);
+
+      isRefreshing = false;
+      indicator.classList.remove('loading');
+    }
+
+    pullDistance = 0;
+    indicator.style.height = '0px';
+    indicator.classList.remove('visible', 'ready');
+  };
+
+  todayPanel.addEventListener('touchend', finishPull, { passive: true });
+  todayPanel.addEventListener('touchcancel', finishPull, { passive: true });
 }
 
 /* ==================== ZÁLOŽKA ARCHIV (MAX POSLEDNÍCH 5 DNŮ) ==================== */
@@ -417,7 +543,7 @@ async function openArchiveEdition(dateStr, autoplay) {
   }
 }
 
-/* ==================== PROCENTUÁLNÍ POSUVNÍKY TÉMAT (100 %) ==================== */
+/* ==================== POSUVNÍKY PRIORIT TÉMAT SE ZÁMKY (100 %) ==================== */
 
 function renderTopicWeightsSliders() {
   const container = document.getElementById('topic-weights-list');
@@ -425,21 +551,42 @@ function renderTopicWeightsSliders() {
   if (!container) return;
 
   const weights = state.settings.topic_weights || DEFAULT_TOPIC_WEIGHTS;
+  const locks = state.settings.topic_locks || DEFAULT_TOPIC_LOCKS;
   const total = TOPIC_ORDER.reduce((sum, k) => sum + (Number(weights[k]) || 0), 0);
   if (totalBadge) totalBadge.textContent = `Celkem: ${total} %`;
 
   container.innerHTML = TOPIC_ORDER.map((key) => {
     const meta = TOPIC_META[key];
     const val = Number(weights[key]) || 0;
-    const mutedCls = val === 0 ? 'is-zero' : '';
+    const isLocked = Boolean(locks[key]);
+    const rowClasses = [
+      'weight-row',
+      val === 0 ? 'is-zero' : '',
+      isLocked ? 'is-locked' : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+
     return `
-      <div class="weight-row ${mutedCls}" data-topic-key="${escapeHtml(key)}">
+      <div class="${rowClasses}" data-topic-key="${escapeHtml(key)}">
         <div class="weight-top">
           <div class="weight-labels">
             <strong>${escapeHtml(meta.label)}</strong>
             <span>${val === 0 ? 'Přeskočí se v textu i v audiu' : escapeHtml(meta.description)}</span>
           </div>
-          <span class="weight-value">${val} %</span>
+          <div class="weight-controls-right">
+            <button
+              type="button"
+              class="btn-lock-topic ${isLocked ? 'locked' : ''}"
+              data-lock-key="${escapeHtml(key)}"
+              aria-pressed="${isLocked ? 'true' : 'false'}"
+              title="${isLocked ? 'Odemknout téma' : 'Zamknout procento tématu'}"
+              aria-label="${isLocked ? `Odemknout ${meta.label}` : `Zamknout ${meta.label}`}"
+            >
+              ${isLocked ? LOCK_CLOSED_SVG : LOCK_OPEN_SVG}
+            </button>
+            <span class="weight-value">${val} %</span>
+          </div>
         </div>
         <input
           type="range"
@@ -449,20 +596,40 @@ function renderTopicWeightsSliders() {
           step="5"
           value="${val}"
           data-weight-key="${escapeHtml(key)}"
+          ${isLocked ? 'disabled' : ''}
           aria-label="${escapeHtml(meta.label)} – priorita v procentech"
         />
       </div>
     `;
   }).join('');
 
+  container.querySelectorAll('.btn-lock-topic').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.lockKey;
+      state.settings.topic_locks = {
+        ...DEFAULT_TOPIC_LOCKS,
+        ...state.settings.topic_locks,
+        [key]: !state.settings.topic_locks?.[key],
+      };
+      saveUserSettings(state.settings);
+      renderTopicWeightsSliders();
+    });
+  });
+
   container.querySelectorAll('.weight-slider').forEach((slider) => {
     slider.addEventListener('input', () => {
       const key = slider.dataset.weightKey;
-      const nextVal = parseInt(slider.value, 10) || 0;
-      const balanced = rebalanceTopicWeights(state.settings.topic_weights, key, nextVal);
+      const locksNow = state.settings.topic_locks || DEFAULT_TOPIC_LOCKS;
+      if (locksNow[key]) return;
+
+      const rawVal = parseInt(slider.value, 10) || 0;
+      const maxAllowed = getMaxAllowedWeight(state.settings.topic_weights, locksNow, key);
+      const balanced = rebalanceTopicWeights(state.settings.topic_weights, key, Math.min(rawVal, maxAllowed), locksNow);
       state.settings.topic_weights = balanced;
 
-      // Aktualizujeme hodnoty bez přestavění DOM během tažení prstem
+      // Okamžité omezení taženého posuvníku na maximální dostupný zbytek
+      slider.value = String(balanced[key]);
+
       TOPIC_ORDER.forEach((k) => {
         const row = container.querySelector(`.weight-row[data-topic-key="${k}"]`);
         if (!row) return;
@@ -485,12 +652,12 @@ function renderTopicWeightsSliders() {
       if (state.currentEdition) {
         renderSections(state.currentEdition);
       }
-      showToast('Priority témat uloženy (100 %)');
+      showToast('Priority témat uloženy');
     });
   });
 }
 
-/* ==================== NATIVNÍ WEB PUSH NOTIFIKACE ==================== */
+/* ==================== AUTOMATICKÉ NATIVNÍ WEB PUSH NOTIFIKACE ==================== */
 
 function urlBase64ToUint8Array(base64String) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -503,10 +670,6 @@ function urlBase64ToUint8Array(base64String) {
   return outputArray;
 }
 
-function getEffectiveVapidPublicKey() {
-  return (state.settings.vapid_public_key_manual || state.serverVapidPublicKey || '').trim();
-}
-
 async function refreshPushUi() {
   const statusEl = document.getElementById('push-status-line');
   const enableBtn = document.getElementById('btn-enable-push');
@@ -515,7 +678,7 @@ async function refreshPushUi() {
   if (!statusEl || !enableBtn) return;
 
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
-    statusEl.textContent = 'Tento prohlížeč nepodporuje Web Push (na iOS nejprve přidejte aplikaci na plochu).';
+    statusEl.textContent = 'Tento prohlížeč nepodporuje notifikace (na iOS přidejte aplikaci na plochu).';
     statusEl.classList.remove('is-active');
     enableBtn.hidden = false;
     enableBtn.disabled = true;
@@ -538,7 +701,7 @@ async function refreshPushUi() {
       statusEl.textContent =
         perm === 'denied'
           ? 'Notifikace jsou v prohlížeči zablokovány (povolte je v nastavení webu).'
-          : 'Ranní notifikace nejsou zapnuté.';
+          : 'Notifikace zatím nejsou zapnuté.';
       statusEl.classList.remove('is-active');
       enableBtn.hidden = false;
       enableBtn.disabled = false;
@@ -558,11 +721,9 @@ async function enableWebPush() {
     return;
   }
 
-  const vapidKey = getEffectiveVapidPublicKey();
+  const vapidKey = (state.serverVapidPublicKey || '').trim();
   if (!vapidKey) {
-    const details = document.getElementById('vapid-manual-details');
-    if (details) details.open = true;
-    showToast('Chybí VAPID_PUBLIC_KEY v GitHub Secrets (nebo zadejte klíč v Pokročilé).');
+    showToast('Notifikace se zatím aktivují – zkuste to za chvíli znovu.');
     return;
   }
 
@@ -597,7 +758,7 @@ async function enableWebPush() {
   } catch (err) {
     console.error('Chyba aktivace Web Push:', err);
     await refreshPushUi();
-    showToast('Aktivace notifikací se nepodařila – zkuste to prosím znovu.');
+    showToast('Aktivace notifikací se nepodařila – zkuste to znovu.');
   }
 }
 
@@ -605,7 +766,7 @@ async function disableWebPush() {
   const disableBtn = document.getElementById('btn-disable-push');
   if (disableBtn) {
     disableBtn.disabled = true;
-    disableBtn.textContent = 'Odhlašuji…';
+    disableBtn.textContent = 'Vypínám…';
   }
 
   try {
@@ -621,14 +782,14 @@ async function disableWebPush() {
       await existing.unsubscribe();
     }
     await refreshPushUi();
-    showToast('Ranní notifikace byly odhlášeny');
+    showToast('Ranní notifikace byly vypnuty');
   } catch (err) {
-    console.error('Chyba při odhlášení notifikací:', err);
-    showToast('Nepodařilo se odhlásit notifikace.');
+    console.error('Chyba při vypnutí notifikací:', err);
+    showToast('Nepodařilo se vypnout notifikace.');
   } finally {
     if (disableBtn) {
       disableBtn.disabled = false;
-      disableBtn.textContent = 'Odhlásit notifikace';
+      disableBtn.textContent = 'Vypnout notifikace';
     }
   }
 }
@@ -685,7 +846,6 @@ function renderSettingsUi() {
   document.querySelectorAll('#theme-control button').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.themeChoice === s.theme);
   });
-  updateThemeIcon();
 
   renderVoiceList();
   renderTopicWeightsSliders();
@@ -701,9 +861,6 @@ function renderSettingsUi() {
 
   const marketsToggle = document.getElementById('toggle-markets-visual');
   if (marketsToggle) marketsToggle.checked = Boolean(s.include_markets_in_visual);
-
-  const vapidInput = document.getElementById('input-vapid-public');
-  if (vapidInput) vapidInput.value = s.vapid_public_key_manual || '';
 }
 
 function setThemeChoice(themeChoice) {
@@ -713,13 +870,28 @@ function setThemeChoice(themeChoice) {
   renderSettingsUi();
 }
 
-function bindSettingsEvents() {
-  document.getElementById('btn-theme-toggle')?.addEventListener('click', () => {
-    const currentResolved = resolveTheme(state.settings.theme);
-    const next = currentResolved === 'dark' ? 'light' : 'dark';
-    setThemeChoice(next);
-  });
+async function shareApp() {
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: 'Přehled HN',
+        text: 'Ranní ekonomický a realitní briefing každé ráno v 7:00 zdarma:',
+        url: APP_PUBLIC_URL,
+      });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(APP_PUBLIC_URL);
+    showToast('Odkaz na aplikaci zkopírován do schránky');
+  } catch {
+    showToast(`Odkaz: ${APP_PUBLIC_URL}`);
+  }
+}
 
+function bindSettingsEvents() {
   document.querySelectorAll('#theme-control button').forEach((btn) => {
     btn.addEventListener('click', () => setThemeChoice(btn.dataset.themeChoice));
   });
@@ -727,7 +899,6 @@ function bindSettingsEvents() {
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
     if (state.settings.theme === 'system') {
       applyTheme('system');
-      updateThemeIcon();
     }
   });
 
@@ -747,15 +918,9 @@ function bindSettingsEvents() {
     });
   });
 
-  document.getElementById('btn-weights-default')?.addEventListener('click', () => {
-    state.settings.topic_weights = { ...DEFAULT_TOPIC_WEIGHTS };
-    saveUserSettings(state.settings);
-    renderTopicWeightsSliders();
-    if (state.currentEdition) renderSections(state.currentEdition);
-    showToast('Obnoveno výchozí rozložení priorit');
-  });
-
+  // Vyrovnané rozložení: odemkne všechny zámky a nastaví všech 5 témat na 20 %
   document.getElementById('btn-weights-equal')?.addEventListener('click', () => {
+    state.settings.topic_locks = { ...DEFAULT_TOPIC_LOCKS };
     state.settings.topic_weights = {
       nemovitosti_stavba: 20,
       makro_politika: 20,
@@ -766,7 +931,7 @@ function bindSettingsEvents() {
     saveUserSettings(state.settings);
     renderTopicWeightsSliders();
     if (state.currentEdition) renderSections(state.currentEdition);
-    showToast('Všechna témata vyrovnána po 20 %');
+    showToast('Vše odemčeno a vyrovnáno na 20 %');
   });
 
   document.getElementById('toggle-markets-visual')?.addEventListener('change', (e) => {
@@ -778,60 +943,7 @@ function bindSettingsEvents() {
 
   document.getElementById('btn-enable-push')?.addEventListener('click', () => enableWebPush());
   document.getElementById('btn-disable-push')?.addEventListener('click', () => disableWebPush());
-
-  document.getElementById('input-vapid-public')?.addEventListener('input', (e) => {
-    state.settings.vapid_public_key_manual = e.currentTarget.value.trim();
-    saveUserSettings(state.settings);
-  });
-
-  document.getElementById('btn-export-json')?.addEventListener('click', () => {
-    downloadSettingsJson(state.settings);
-    showToast('Soubor settings.json stažen');
-  });
-
-  document.getElementById('btn-copy-json')?.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(serializeSettingsForGitHub(state.settings));
-      showToast('JSON konfigurace zkopírována');
-    } catch {
-      showToast('Kopírování selhalo – použijte stažení souboru.');
-    }
-  });
-
-  document.getElementById('btn-share-config')?.addEventListener('click', async () => {
-    const shareUrl = buildShareConfigUrl(state.settings);
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: 'Přehled HN – moje nastavení',
-          text: 'Nastavení priorit témat a hlasu pro Přehled HN:',
-          url: shareUrl,
-        });
-        return;
-      } catch {
-        // Uživatel zavřel dialog sdílení -> zkusíme schránku
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      showToast('Odkaz s konfigurací zkopírován pro sdílení');
-    } catch {
-      showToast('Sdílení se nepodařilo.');
-    }
-  });
-
-  document.getElementById('btn-reset-settings')?.addEventListener('click', () => {
-    state.settings = resetUserSettings();
-    applyTheme(state.settings.theme);
-    player.setPlaybackRate(state.settings.playback_rate);
-    player.switchVoice(state.settings.voice, { notifyParent: false });
-    renderSettingsUi();
-    if (state.currentEdition) {
-      renderMarkets(state.currentEdition.markets);
-      renderSections(state.currentEdition);
-    }
-    showToast('Výchozí nastavení obnoveno');
-  });
+  document.getElementById('btn-share-app')?.addEventListener('click', () => shareApp());
 }
 
 /* ==================== NAVIGACE & SERVICE WORKER ==================== */
@@ -880,7 +992,6 @@ function registerPwaSupport() {
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (reloadedForSw) return;
       reloadedForSw = true;
-      // Čisté znovunačtení při převzetí kontroly novým Service Workerem (prevence zamrzlé staré verze)
       window.location.reload();
     });
 
@@ -901,31 +1012,9 @@ function registerPwaSupport() {
       }
     });
   }
-
-  const installBtn = document.getElementById('btn-install-pwa');
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    state.deferredInstallPrompt = e;
-    if (installBtn) installBtn.hidden = false;
-  });
-
-  installBtn?.addEventListener('click', async () => {
-    if (!state.deferredInstallPrompt) return;
-    state.deferredInstallPrompt.prompt();
-    await state.deferredInstallPrompt.userChoice;
-    state.deferredInstallPrompt = null;
-    installBtn.hidden = true;
-  });
 }
 
 function init() {
-  // Případný import sdíleného nastavení z odkazu (?cfg=...)
-  const imported = importShareConfigFromUrl(state.settings);
-  if (imported) {
-    state.settings = imported;
-    saveUserSettings(state.settings);
-  }
-
   applyTheme(state.settings.theme);
 
   player = new BriefingPlayer({
@@ -959,7 +1048,6 @@ function init() {
     onToast: showToast,
   });
 
-  // Okamžité navázání všech interaktivních prvků PŘED síťovým načítáním (UI nikdy nezamrzne)
   document.querySelectorAll('.nav-item').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
@@ -976,15 +1064,25 @@ function init() {
 
   document.getElementById('btn-refresh')?.addEventListener('click', () => {
     fetchAndShowLatest({ showFeedback: true });
+    refreshBreakingBanner();
+  });
+
+  document.getElementById('btn-close-breaking')?.addEventListener('click', () => {
+    const banner = document.getElementById('breaking-banner');
+    if (banner) banner.hidden = true;
+    if (state.activeBreakingId) {
+      try {
+        localStorage.setItem(DISMISSED_BREAKING_KEY, state.activeBreakingId);
+      } catch {
+        // ignore
+      }
+    }
   });
 
   renderSettingsUi();
   bindSettingsEvents();
+  setupPullToRefresh();
   registerPwaSupport();
-
-  if (imported) {
-    showToast('Sdílené nastavení bylo úspěšně načteno');
-  }
 
   loadPushConfig().then((cfg) => {
     state.serverVapidPublicKey = cfg.vapid_public_key || '';
@@ -993,6 +1091,7 @@ function init() {
   });
 
   fetchAndShowLatest();
+  refreshBreakingBanner();
 }
 
 init();

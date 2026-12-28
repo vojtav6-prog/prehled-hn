@@ -46,6 +46,15 @@ export async function loadArchiveEdition(dateStr) {
   return fetchJson(`${DATA_ROOT}/archive/${encodeURIComponent(dateStr)}.json`);
 }
 
+export async function loadBreakingState() {
+  try {
+    const data = await fetchJson(`${DATA_ROOT}/breaking_state.json`);
+    return data && typeof data === 'object' ? data : { latest_alert: null };
+  } catch {
+    return { latest_alert: null };
+  }
+}
+
 export async function loadPushConfig() {
   try {
     const cfg = await fetchJson(`${DATA_ROOT}/push-config.json`);

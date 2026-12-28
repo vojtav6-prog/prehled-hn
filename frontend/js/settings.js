@@ -1,12 +1,13 @@
 /**
  * Správa uživatelských preferencí:
  * - Světlý / Tmavý / Podle systému
- * - Pouze 2 varianty hlasu Antonín (okamžité přepínání za běhu)
- * - Procentuální priority témat (posuvníky se součtem vždy 100 %, 0 % = vypnuto)
- * - Export settings.json a sdílení konfigurace odkazem pro rodinu
+ * - Pouze 2 varianty hlasu Antonín
+ * - Procentuální priority témat (posuvníky se součtem 100 % a zámky jednotlivých témat)
  */
 
 const STORAGE_KEY = 'prehled_hn_settings_v1';
+
+export const APP_PUBLIC_URL = 'https://vojtav6-prog.github.io/prehled-hn/';
 
 export const TOPIC_ORDER = [
   'nemovitosti_stavba',
@@ -47,7 +48,14 @@ export const DEFAULT_TOPIC_WEIGHTS = {
   tech_ai: 10,
 };
 
-// Pouze varianty hlasu Antonín (Vlasta byla odebrána)
+export const DEFAULT_TOPIC_LOCKS = {
+  nemovitosti_stavba: false,
+  makro_politika: false,
+  byznys_firmy: false,
+  investice_trhy: false,
+  tech_ai: false,
+};
+
 export const VOICE_PRESETS = [
   {
     id: 'antonin',
@@ -121,40 +129,84 @@ export function normalizeTopicWeights(rawWeights) {
 }
 
 /**
- * Při změně jednoho posuvníku přepočítá ostatní témata tak, aby celkový součet zůstal přesně 100 %.
+ * Vrátí maximální povolenou hodnotu pro daný nezamčený posuvník (100 - součet zamčených).
  */
-export function rebalanceTopicWeights(currentWeights, changedKey, rawNewValue) {
-  const clamped = Math.max(0, Math.min(100, Math.round(Number(rawNewValue) || 0)));
-  const others = TOPIC_ORDER.filter((k) => k !== changedKey);
-  const remaining = 100 - clamped;
+export function getMaxAllowedWeight(currentWeights, locks, topicKey) {
+  const lockedSum = TOPIC_ORDER.reduce(
+    (sum, k) => sum + (k !== topicKey && locks?.[k] ? Math.max(0, Number(currentWeights[k]) || 0) : 0),
+    0
+  );
+  return Math.max(0, 100 - lockedSum);
+}
 
-  const result = { [changedKey]: clamped };
-  if (remaining <= 0) {
-    for (const k of others) result[k] = 0;
+/**
+ * Přepočítá priority do přesně 100 % při respektování zamčených témat:
+ * - Zamčená témata se nikdy nezmění.
+ * - Posuvník nejde přetáhnout nad (100 - součet zamčených).
+ * - Pokud jsou všechna ostatní témata zamčená, zůstane na zbývající hodnotě do 100 %.
+ */
+export function rebalanceTopicWeights(currentWeights, changedKey, rawNewValue, locks = DEFAULT_TOPIC_LOCKS) {
+  const safeLocks = locks || DEFAULT_TOPIC_LOCKS;
+  if (safeLocks[changedKey]) {
+    return { ...currentWeights };
+  }
+
+  const lockedKeys = TOPIC_ORDER.filter((k) => k !== changedKey && Boolean(safeLocks[k]));
+  const unlockedOthers = TOPIC_ORDER.filter((k) => k !== changedKey && !safeLocks[k]);
+
+  const result = {};
+  let lockedSum = 0;
+  for (const k of lockedKeys) {
+    const fixedVal = Math.max(0, Math.min(100, Math.round(Number(currentWeights[k]) || 0)));
+    result[k] = fixedVal;
+    lockedSum += fixedVal;
+  }
+
+  const maxAllowed = Math.max(0, 100 - lockedSum);
+
+  // Pokud nejsou žádné další odemčené položky, tahle jediná musí držet celý zbytek do 100 %
+  if (unlockedOthers.length === 0) {
+    result[changedKey] = maxAllowed;
     return result;
   }
 
-  const otherCurrentSum = others.reduce((acc, k) => acc + Math.max(0, Number(currentWeights[k]) || 0), 0);
+  const clamped = Math.max(0, Math.min(maxAllowed, Math.round(Number(rawNewValue) || 0)));
+  result[changedKey] = clamped;
+
+  const remaining = maxAllowed - clamped;
+  if (remaining <= 0) {
+    for (const k of unlockedOthers) result[k] = 0;
+    return result;
+  }
+
+  const otherCurrentSum = unlockedOthers.reduce(
+    (acc, k) => acc + Math.max(0, Number(currentWeights[k]) || 0),
+    0
+  );
   const exact = {};
   const floored = {};
   let sumFloor = 0;
 
-  for (const k of others) {
-    const base = otherCurrentSum > 0 ? Math.max(0, Number(currentWeights[k]) || 0) / otherCurrentSum : 1 / others.length;
-    exact[k] = base * remaining;
+  for (const k of unlockedOthers) {
+    const share =
+      otherCurrentSum > 0
+        ? Math.max(0, Number(currentWeights[k]) || 0) / otherCurrentSum
+        : 1 / unlockedOthers.length;
+    exact[k] = share * remaining;
     floored[k] = Math.floor(exact[k]);
     sumFloor += floored[k];
   }
 
   const diff = remaining - sumFloor;
-  const byFrac = [...others].sort((a, b) => exact[b] - floored[b] - (exact[a] - floored[a]));
+  const byFrac = [...unlockedOthers].sort((a, b) => exact[b] - floored[b] - (exact[a] - floored[a]));
   for (let i = 0; i < diff; i += 1) {
     floored[byFrac[i]] += 1;
   }
 
-  for (const k of others) {
+  for (const k of unlockedOthers) {
     result[k] = floored[k];
   }
+
   return result;
 }
 
@@ -166,21 +218,8 @@ export const DEFAULT_SETTINGS = {
   retention_days: 5,
   include_markets_in_visual: true,
   include_markets_in_audio: false,
-  vapid_public_key_manual: '',
   topic_weights: { ...DEFAULT_TOPIC_WEIGHTS },
-  breaking_alerts: {
-    enabled: false,
-    fx_threshold_pct: 1.8,
-    stock_threshold_pct: 5.0,
-  },
-  market_tickers: [
-    { symbol: 'CEZ.PR', name: 'ČEZ', currency: 'CZK' },
-    { symbol: 'KOMB.PR', name: 'Komerční banka', currency: 'CZK' },
-    { symbol: 'ERBAG.PR', name: 'Erste Group', currency: 'CZK' },
-    { symbol: 'MONET.PR', name: 'Moneta', currency: 'CZK' },
-    { symbol: 'CZG.PR', name: 'Colt CZ', currency: 'CZK' },
-    { symbol: 'CSG.AS', name: 'CSG', currency: 'EUR', fallbacks: ['CSG.PR'] },
-  ],
+  topic_locks: { ...DEFAULT_TOPIC_LOCKS },
 };
 
 function deepClone(obj) {
@@ -203,6 +242,16 @@ export function applyTheme(themePref) {
     meta.setAttribute('content', resolved === 'dark' ? '#0f141b' : '#f8f9fa');
   }
   return resolved;
+}
+
+function normalizeTopicLocks(rawLocks) {
+  const out = { ...DEFAULT_TOPIC_LOCKS };
+  if (rawLocks && typeof rawLocks === 'object') {
+    for (const key of TOPIC_ORDER) {
+      out[key] = Boolean(rawLocks[key]);
+    }
+  }
+  return out;
 }
 
 function migrateLegacySectionsToWeights(saved) {
@@ -234,8 +283,7 @@ export function loadUserSettings() {
       voice: getVoicePreset(saved.voice).id,
       retention_days: 5,
       topic_weights: migrateLegacySectionsToWeights(saved),
-      vapid_public_key_manual:
-        typeof saved.vapid_public_key_manual === 'string' ? saved.vapid_public_key_manual.trim() : '',
+      topic_locks: normalizeTopicLocks(saved.topic_locks),
     };
   } catch {
     return deepClone(DEFAULT_SETTINGS);
@@ -247,81 +295,5 @@ export function saveUserSettings(settings) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
   } catch (err) {
     console.warn('Nepodařilo se uložit nastavení do localStorage:', err);
-  }
-}
-
-export function resetUserSettings() {
-  const defaults = deepClone(DEFAULT_SETTINGS);
-  saveUserSettings(defaults);
-  return defaults;
-}
-
-export function serializeSettingsForGitHub(settings) {
-  const payload = {
-    theme: settings.theme,
-    voice: getVoicePreset(settings.voice).id,
-    playback_rate: Number(settings.playback_rate) || 1.0,
-    briefing_length: settings.briefing_length || 'standard',
-    retention_days: 5,
-    include_markets_in_visual: Boolean(settings.include_markets_in_visual),
-    include_markets_in_audio: false,
-    topic_weights: normalizeTopicWeights(settings.topic_weights),
-    breaking_alerts: settings.breaking_alerts || DEFAULT_SETTINGS.breaking_alerts,
-    market_tickers: settings.market_tickers || DEFAULT_SETTINGS.market_tickers,
-  };
-  return JSON.stringify(payload, null, 2) + '\n';
-}
-
-export function downloadSettingsJson(settings) {
-  const content = serializeSettingsForGitHub(settings);
-  const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'settings.json';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-export function buildShareConfigUrl(settings) {
-  const compact = {
-    t: settings.theme,
-    v: getVoicePreset(settings.voice).id,
-    r: Number(settings.playback_rate) || 1.0,
-    l: settings.briefing_length || 'standard',
-    m: settings.include_markets_in_visual ? 1 : 0,
-    w: TOPIC_ORDER.map((k) => Number(settings.topic_weights?.[k] ?? DEFAULT_TOPIC_WEIGHTS[k])),
-  };
-  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(compact))));
-  const base = window.location.origin + window.location.pathname;
-  return `${base}?cfg=${encodeURIComponent(encoded)}`;
-}
-
-export function importShareConfigFromUrl(currentSettings) {
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const raw = params.get('cfg');
-    if (!raw) return null;
-    const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
-    const next = deepClone(currentSettings);
-    if (['light', 'dark', 'system'].includes(parsed.t)) next.theme = parsed.t;
-    if (parsed.v) next.voice = getVoicePreset(parsed.v).id;
-    if (Number.isFinite(Number(parsed.r))) next.playback_rate = Number(parsed.r);
-    if (['short', 'standard', 'deep'].includes(parsed.l)) next.briefing_length = parsed.l;
-    if (parsed.m !== undefined) next.include_markets_in_visual = Boolean(parsed.m);
-    if (Array.isArray(parsed.w) && parsed.w.length === TOPIC_ORDER.length) {
-      const weights = {};
-      TOPIC_ORDER.forEach((k, idx) => {
-        weights[k] = Number(parsed.w[idx]) || 0;
-      });
-      next.topic_weights = normalizeTopicWeights(weights);
-    }
-    // Vyčistíme ?cfg= z adresního řádku
-    window.history.replaceState({}, '', window.location.pathname);
-    return next;
-  } catch {
-    return null;
   }
 }

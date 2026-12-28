@@ -55,22 +55,35 @@ class BreakingDecision(BaseModel):
     summary: str = Field(description="Jedna výstižná věta s praktickým dopadem (max 160 znaků).")
 
 
-def _load_sent_ids() -> set[str]:
+def _load_state() -> dict[str, Any]:
     if not STATE_PATH.exists():
-        return set()
+        return {"updated_at": None, "sent_ids": [], "latest_alert": None}
     try:
         data = json.loads(STATE_PATH.read_text(encoding="utf-8"))
-        return set(data.get("sent_ids", []))
+        if isinstance(data, dict):
+            return {
+                "updated_at": data.get("updated_at"),
+                "sent_ids": list(data.get("sent_ids", [])),
+                "latest_alert": data.get("latest_alert"),
+            }
     except Exception:
-        return set()
+        pass
+    return {"updated_at": None, "sent_ids": [], "latest_alert": None}
 
 
-def _save_sent_ids(sent_ids: set[str]) -> None:
+def _save_state(sent_ids: set[str], latest_alert: dict[str, Any] | None) -> None:
     STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    # Uchováme posledních 50 záznamů
     trimmed = sorted(sent_ids)[-50:]
     STATE_PATH.write_text(
-        json.dumps({"updated_at": datetime.now(PRAGUE_TZ).isoformat(), "sent_ids": trimmed}, ensure_ascii=False, indent=2),
+        json.dumps(
+            {
+                "updated_at": datetime.now(PRAGUE_TZ).isoformat(),
+                "sent_ids": trimmed,
+                "latest_alert": latest_alert,
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
         encoding="utf-8",
     )
 
@@ -195,7 +208,9 @@ def main() -> None:
         logger.info("Breaking News notifikace jsou vypnuté (ENABLE_BREAKING_ALERTS != true) – končím.")
         return
 
-    sent_ids = _load_sent_ids()
+    state = _load_state()
+    sent_ids = set(state.get("sent_ids", []))
+    latest_alert = state.get("latest_alert")
     alerts = _detect_market_shocks(settings) + _detect_urgent_news()
     new_sent = False
 
@@ -205,12 +220,18 @@ def main() -> None:
             continue
         logger.info("Odesílám mimořádnou notifikaci: %s", title)
         res = send_breaking_notification(title=title, summary=summary)
-        if res.get("sent", 0) > 0:
-            sent_ids.add(aid)
-            new_sent = True
+        logger.info("Breaking Web Push výsledek: %s", res)
+        sent_ids.add(aid)
+        latest_alert = {
+            "id": aid,
+            "title": title,
+            "summary": summary,
+            "published_at": datetime.now(PRAGUE_TZ).isoformat(),
+        }
+        new_sent = True
 
     if new_sent:
-        _save_sent_ids(sent_ids)
+        _save_state(sent_ids, latest_alert)
     else:
         logger.info("Žádné nové mimořádné události k odeslání.")
 

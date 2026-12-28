@@ -8,11 +8,15 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 jobs:
   check-breaking:
     if: github.event_name == 'workflow_dispatch' || vars.ENABLE_BREAKING_ALERTS == 'true'
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.commit-state.outputs.changed }}
 
     steps:
       - name: Checkout repozitáře
@@ -28,7 +32,7 @@ jobs:
       - name: Instalace Python závislostí
         run: pip install -r backend/requirements.txt
 
-      - name: Kontrola mimořádných zpráv a tržních šoků
+      - name: Kontrola mimořádných zpráv a odeslání Web Push z Google Apps Script registru
         env:
           ENABLE_BREAKING_ALERTS: 'true'
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -40,12 +44,73 @@ jobs:
           APP_URL: ${{ vars.APP_URL || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
         run: python backend/check_breaking.py
 
-      - name: Uložení stavu odeslaných alertů (deduplikace)
+      - name: Uložení stavu odeslaných alertů (deduplikace + proužek v aplikaci)
+        id: commit-state
         run: |
           git config user.name "Přehled HN Bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/breaking_state.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore(breaking): uložení stavu odeslaných alertů"
+            git commit -m "chore(breaking): aktualizace akutního upozornění"
             git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
+
+  publish-breaking-banner:
+    needs: [ check-breaking ]
+    if: needs.check-breaking.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+    steps:
+      - name: Checkout nejnovějšího stavu
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Konfigurace GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Příprava statického balíčku (_site)
+        env:
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          PUSH_REGISTRY_URL: ${{ secrets.PUSH_REGISTRY_URL || 'https://script.google.com/macros/s/AKfycbzpLSjM0RqHGapYryW_45KINB_flVJe1vnbBNl-4_8QB0i3nBtM4wahB0q0707NbRZEnQ/exec' }}
+        run: |
+          rm -rf _site
+          mkdir -p _site/data
+          cp -r frontend/* _site/
+          cp -r data/* _site/data/
+          python3 -c 'import json, os; open("_site/data/push-config.json", "w", encoding="utf-8").write(json.dumps({"vapid_public_key": os.getenv("VAPID_PUBLIC_KEY", "").strip(), "registry_url": os.getenv("PUSH_REGISTRY_URL", "").strip()}, indent=2))'
+          touch _site/.nojekyll
+
+      - name: Nahrání GitHub Pages artefaktu
+        uses: actions/upload-pages-artifact@v5
+        with:
+          name: github-pages
+          path: '_site'
+
+  deploy-breaking-banner:
+    needs: [ publish-breaking-banner ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Pauza pro synchronizaci Artifact API
+        run: sleep 5
+
+      - name: Nasazení aktualizovaného banneru na GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages
