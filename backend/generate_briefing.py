@@ -1,8 +1,7 @@
-"""Generování hloubkového analytického ranního briefingu přes Gemini API (Free Tier).
+"""Generování hloubkového analytického ranního briefingu + denní 1leté investiční příležitosti přes Gemini API.
 
-Respektuje procentuální priority témat (topic_weights, součet 100 %):
-- Téma s 0 % se vůbec nezařazuje do audia ani textu.
-- Rozsah slov v každé sekci přímo odpovídá procentuální váze (výchozí největší váha: Nemovitosti a stavba).
+Respektuje procentuální priority témat (topic_weights, součet 100 %) a používá primární modely
+gemini-3.0-flash / gemini-3.5-flash-lite s automatickým fallbackem přes client.models.list().
 """
 
 from __future__ import annotations
@@ -78,6 +77,25 @@ class BriefingSection(BaseModel):
     )
 
 
+class InvestmentOpportunity(BaseModel):
+    name: str = Field(description="Název konkrétní investiční příležitosti (akcie, ETF, sektor či aktivum).")
+    ticker: str = Field(description="Burzovní ticker nebo zkratka (např. ASML, CEZ.PR, VWCE, Zlato), případně prázdný řetězec.")
+    asset_type: str = Field(description="Typ aktiva (např. Akcie, ETF, Sektor, Dluhopisy, Komodita).")
+    horizon: str = Field(default="1 rok", description="Investiční horizont – vždy '1 rok'.")
+    summary: str = Field(
+        description="Jeden stručný a čtivý úvodní odstavec na hlavní kartu (2–3 věty, cca 220–320 znaků), bez markdownu."
+    )
+    thesis: str = Field(
+        description="Podrobný kontext a investiční teze na horizont cca 1 roku (proč dává smysl právě v dnešním makro/tržním prostředí)."
+    )
+    pros: list[str] = Field(
+        description="3 až 4 konkrétní výhody a důvody PRO (fundamenty, ocenění, katalyzátory růstu v příštích 12 měsících)."
+    )
+    cons: list[str] = Field(
+        description="3 až 4 poctivé nevýhody a rizika PROTI (co se může pokazit, rizika ocenění, makro nebo regulace)."
+    )
+
+
 class BriefingOutput(BaseModel):
     edition_headline: str = Field(description="Hlavní redakční titulek dnešního vydání (max 105 znaků).")
     edition_teaser: str = Field(description="Krátké 1–2věté shrnutí dnešních klíčových událostí pro notifikaci.")
@@ -89,6 +107,9 @@ class BriefingOutput(BaseModel):
     )
     outro_audio: str = Field(
         description="Krátké plynulé rozloučení moderátora (20–30 slov, bez prázdných řádků a pomlček)."
+    )
+    investment_opportunity: InvestmentOpportunity = Field(
+        description="1 konkrétní promyšlená investiční příležitost na horizont 1 roku v aktuálním kontextu."
     )
 
 
@@ -129,11 +150,30 @@ def _format_czech_date(dt: datetime) -> str:
     return f"{days[dt.weekday()]} {dt.day}. {months[dt.month]} {dt.year}"
 
 
+def _compact_market_context(markets: dict[str, Any] | None) -> str:
+    if not markets:
+        return "[]"
+    compact = []
+    for item in markets.get("items", []):
+        compact.append(
+            {
+                "name": item.get("name"),
+                "symbol": item.get("symbol"),
+                "price": item.get("price"),
+                "currency": item.get("currency"),
+                "day_pct": item.get("change_pct"),
+                "week_pct": item.get("week_change_pct"),
+            }
+        )
+    return json.dumps(compact, ensure_ascii=False)
+
+
 def _build_prompt(
     news_bundle: dict[str, Any],
     length_key: str,
     ordered_sections: list[tuple[str, int]],
     now_prague: datetime,
+    markets: dict[str, Any] | None = None,
     extra_expansion_note: str = "",
 ) -> str:
     profile = LENGTH_PROFILES.get(length_key, LENGTH_PROFILES["standard"])
@@ -167,11 +207,14 @@ def _build_prompt(
         for idx, item in enumerate(news_bundle["items"], start=1)
     ]
     articles_json = json.dumps(compact_articles, ensure_ascii=False)
+    markets_json = _compact_market_context(markets)
 
-    return f"""Jsi elitní český ekonomický a realitní komentátor ranního audio briefingu „Přehled HN“.
+    return f"""Jsi elitní český ekonomický, realitní a investiční analytik ranního briefingu „Přehled HN“.
 Dnes je {czech_date}.
 
-Tvým úkolem je vytvořit hloubkový, svižný a praktický ranní ekonomický briefing ze zpráv za posledních 24 hodin přesně podle procentuálních priorit témat níže.
+Tvým úkolem je vytvořit:
+A) Hloubkový, svižný a praktický ranní ekonomický briefing ze zpráv za posledních 24 hodin přesně podle procentuálních priorit témat níže.
+B) Jednu konkrétní denní „Investiční příležitost (horizont 1 rok)“ v poli `investment_opportunity`.
 
 POVINNÁ DÉLKA MLUVENÉHO SCÉNÁŘE (PRO 5–6 MINUT POSLECHU PŘI SVIŽNÉM TEMPU +8 %):
 - Profil: {profile['label']}.
@@ -181,7 +224,7 @@ POVINNÁ DÉLKA MLUVENÉHO SCÉNÁŘE (PRO 5–6 MINUT POSLECHU PŘI SVIŽNÉM T
 POVINNÉ POŘADÍ A PROCENTUÁLNÍ ROZLOŽENÍ AKTIVNÍCH SEKCÍ (celkem 100 %):
 {sections_block}
 
-KLÍČOVÁ REDAKČNÍ PRAVIDLA:
+KLÍČOVÁ REDAKČNÍ PRAVIDLA PRO BRIEFING:
 1. ŽÁDNÝ holý výčet titulků. U každého důležitého tématu rozeber tři vrstvy:
    - Co se stalo (konkrétní fakta a čísla),
    - Proč je to důležité / širší kontext,
@@ -191,6 +234,17 @@ KLÍČOVÁ REDAKČNÍ PRAVIDLA:
    - Nepoužívej pomlčky, dvojtečky, odrážky, závorky, markdown hvězdičky ani recitování tabulek kurzů a akcií.
 3. Zdroje (`sources`): Používej VÝHRADNĚ skutečné URL adresy ze vstupního seznamu níže.
 4. V `text_body` piš přehledné novinové odstavce oddělené prázdným řádkem (bez markdown hvězdiček).
+
+PRAVIDLA PRO `investment_opportunity` (HORIZONT 1 ROK):
+- Vyber **1 konkrétní, reálnou investiční příležitost s horizontem cca 1 roku** (podhodnocená veřejně obchodovaná akcie, ETF, sektor nebo aktivum), která dává smysl v dnešním makroekonomickém a tržním kontextu.
+- `summary`: jeden jasný, čtivý odstavec pro náhledovou kartu (2–3 věty, bez markdownu).
+- `thesis`: detailní kontext a investiční teze na 12 měsíců.
+- `pros`: 3–4 konkrétní argumenty PRO (fundamenty, ocenění, katalyzátory).
+- `cons`: 3–4 poctivá rizika PROTI (co může tezi narušit).
+- Tuto investiční příležitost NEVKLÁDEJ do `audio_script` – zobrazuje se vizuálně v samostatné kartě.
+
+AKTUÁLNÍ TRŽNÍ KONTEXT (pouze pro orientaci a investiční příležitost, NEČÍST jako tabulku v audiu):
+{markets_json}
 
 VSTUPNÍ ZPRÁVY ZA POSLEDNÍCH 24 HODIN:
 {articles_json}
@@ -280,7 +334,7 @@ def _try_model_list(
                 logger.warning("Model '%s' (pokus %d) selhal: %s", model_name, attempt + 1, exc)
                 if _is_not_found_error(exc):
                     saw_not_found = True
-                    break  # 404 nemá smysl opakovat, rovnou jdeme na další model
+                    break
                 if _is_quota_error(exc):
                     time.sleep(4)
                     break
@@ -311,8 +365,9 @@ def generate_briefing(
     news_bundle: dict[str, Any],
     length_key: str = "standard",
     topic_weights: dict[str, int] | None = None,
+    markets: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Vygeneruje strukturovaný hloubkový briefing podle procentuálních priorit témat."""
+    """Vygeneruje strukturovaný hloubkový briefing + denní 1letou investiční příležitost."""
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("Chybí proměnná prostředí GEMINI_API_KEY.")
@@ -324,7 +379,13 @@ def generate_briefing(
     valid_urls = {item["link"]: item for item in news_bundle["items"]}
     client = genai.Client(api_key=api_key)
 
-    prompt = _build_prompt(news_bundle, length_key=length_key, ordered_sections=ordered_active, now_prague=now_prague)
+    prompt = _build_prompt(
+        news_bundle,
+        length_key=length_key,
+        ordered_sections=ordered_active,
+        now_prague=now_prague,
+        markets=markets,
+    )
     parsed, used_model = _call_gemini_once(client, prompt)
     spoken_words = _count_spoken_words(parsed)
     logger.info("První návrh vygenerován: %d mluvených slov (cíl min %d slov).", spoken_words, profile["min_words"])
@@ -345,6 +406,7 @@ def generate_briefing(
             length_key=length_key,
             ordered_sections=ordered_active,
             now_prague=now_prague,
+            markets=markets,
             extra_expansion_note=expansion_note,
         )
         try:
@@ -407,6 +469,18 @@ def generate_briefing(
             }
         )
 
+    opp = parsed.investment_opportunity
+    investment_opp = {
+        "name": opp.name.strip(),
+        "ticker": opp.ticker.strip(),
+        "asset_type": opp.asset_type.strip() or "Akcie",
+        "horizon": "1 rok",
+        "summary": opp.summary.strip(),
+        "thesis": opp.thesis.strip(),
+        "pros": [p.strip() for p in opp.pros if p.strip()][:5],
+        "cons": [c.strip() for c in opp.cons if c.strip()][:5],
+    }
+
     return {
         "model": used_model,
         "length_profile": length_key,
@@ -416,5 +490,6 @@ def generate_briefing(
         "edition_teaser": parsed.edition_teaser.strip(),
         "intro_audio": sanitize_spoken_text(parsed.intro_audio),
         "outro_audio": sanitize_spoken_text(parsed.outro_audio),
+        "investment_opportunity": investment_opp,
         "sections": normalized_sections,
     }

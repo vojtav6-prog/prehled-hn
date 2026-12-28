@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'prehled-hn-shell-v7';
-const DATA_CACHE = 'prehled-hn-data-v7';
+const SHELL_CACHE = 'prehled-hn-shell-v8';
+const DATA_CACHE = 'prehled-hn-data-v8';
 
 const FALLBACK_SHELL_ASSETS = [
   './',
@@ -12,6 +12,7 @@ const FALLBACK_SHELL_ASSETS = [
   './js/data.js',
   './assets/icon-192.png',
   './assets/icon-512.png',
+  './assets/apple-touch-icon.png',
 ];
 
 self.addEventListener('install', (event) => {

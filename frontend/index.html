@@ -9,9 +9,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Přehled HN" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
-  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="manifest" href="./manifest.json?v=20261228-4" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=20261228-4" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png?v=20261228-4" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261228-4" />
   <title>Přehled HN</title>
   <script>
     (function () {
@@ -27,11 +28,11 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./css/styles.css?v=20261228-3" />
+  <link rel="stylesheet" href="./css/styles.css?v=20261228-4" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Čistá horní lišta (pouze název + Obnovit) -->
+    <!-- Čistá horní lišta (pouze levé logo HN + název) -->
     <header class="topbar">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">HN</span>
@@ -39,11 +40,6 @@
           <h1 class="brand-title">Přehled HN</h1>
           <p class="brand-sub">Ranní briefing · 7:00</p>
         </div>
-      </div>
-      <div class="topbar-actions">
-        <button type="button" class="icon-btn" id="btn-refresh" title="Obnovit vydání" aria-label="Obnovit dnešní vydání">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-        </button>
       </div>
     </header>
 
@@ -57,10 +53,10 @@
           <span id="ptr-text">Stáhněte pro obnovení</span>
         </div>
 
-        <!-- Nenásilný proužek pro akutní zprávu (zobrazí se jen při čerstvém Breaking News do 12 h) -->
+        <!-- Nenásilný proužek pro mimořádnou zprávu (zobrazí se jen při čerstvém Breaking News do 12 h) -->
         <div id="breaking-banner" class="breaking-banner" hidden role="status">
           <div class="breaking-content">
-            <span class="breaking-tag">Akutně</span>
+            <span class="breaking-dot" aria-hidden="true"></span>
             <div class="breaking-text">
               <strong id="breaking-title"></strong>
               <span id="breaking-summary"></span>
@@ -69,12 +65,12 @@
           <button type="button" class="breaking-close" id="btn-close-breaking" aria-label="Skrýt upozornění">×</button>
         </div>
 
-        <div id="archive-banner" class="archive-banner" hidden>
-          <span id="archive-banner-text">Archivní vydání</span>
-          <button type="button" class="btn-link" id="btn-back-latest">Zpět na dnešní</button>
+        <!-- Návrat z otevřeného staršího vydání (bez zbytečného štítku) -->
+        <div id="archive-return-row" class="archive-return-row" hidden>
+          <button type="button" class="btn-link" id="btn-back-latest">← Zpět na dnešní vydání</button>
         </div>
 
-        <!-- Dominantní hlavní karta pro spuštění (vlevo info, vpravo 2x větší Play) -->
+        <!-- 1. KARTA „SPUSTIT BRIEFING“ (vlevo info, vpravo výrazné akcentní tlačítko Play) -->
         <section class="launch-section" id="hero-card">
           <button type="button" class="btn-play-hero" id="btn-play-briefing">
             <span class="hero-play-left">
@@ -87,7 +83,7 @@
               </span>
             </span>
             <span class="hero-play-circle" id="hero-play-icon" aria-hidden="true">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              <svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
             </span>
           </button>
 
@@ -97,12 +93,12 @@
           </div>
         </section>
 
-        <!-- Kompaktní sekce: Kurzy a Pražská burza (pouze vizuálně) -->
-        <section class="markets-section" id="markets-card" aria-label="Kurzy měn a Pražská burza">
+        <!-- 2. KURZY A BURZY (Měny & komodity, Pražská burza, Světová burza – rozkliknutelné na graf) -->
+        <section class="markets-section" id="markets-card" aria-label="Kurzy a burzy">
           <div class="section-bar">
             <div class="section-bar-left">
-              <h2 class="section-kicker">Kurzy a Pražská burza</h2>
-              <span class="markets-asof" id="markets-asof">ČNB · BCPP</span>
+              <h2 class="section-kicker">Kurzy a burzy</h2>
+              <span class="markets-asof" id="markets-asof">ČNB · PX · Svět</span>
             </div>
             <span class="visual-only-badge" title="Zobrazuje se pouze vizuálně a v audiu se nečte">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
@@ -110,14 +106,34 @@
             </span>
           </div>
 
-          <div class="markets-group-label">Měny (ČNB)</div>
-          <div class="ticker-strip currencies-strip" id="currencies-grid"></div>
-
-          <div class="markets-group-label">Pražská burza</div>
-          <div class="ticker-strip stocks-strip" id="stocks-grid"></div>
+          <div id="markets-groups-container"></div>
         </section>
 
-        <!-- Sbalené přehledné tematické karty seřazené dle procentuálních priorit -->
+        <!-- 3. VÝRAZNÉ POHYBY (automaticky z celého katalogu – rozkliknutelné na graf) -->
+        <section class="movers-section" id="movers-section" hidden aria-label="Výrazné pohyby na trzích">
+          <div class="section-bar">
+            <div class="section-bar-left">
+              <h2 class="section-kicker">Výrazné pohyby</h2>
+              <span class="markets-asof">Největší skoky a propady z katalogu</span>
+            </div>
+          </div>
+          <div class="movers-grid" id="movers-grid"></div>
+        </section>
+
+        <!-- 4. INVESTIČNÍ PŘÍLEŽITOST (horizont 1 rok – rozkliknutelná na detail PRO / PROTI) -->
+        <section class="opportunity-section" id="opportunity-section" hidden aria-label="Investiční příležitost na 1 rok">
+          <button type="button" class="opportunity-card" id="btn-open-opportunity">
+            <div class="opportunity-top">
+              <span class="opportunity-kicker">Investiční příležitost · horizont 1 rok</span>
+              <span class="opportunity-ticker" id="opp-ticker"></span>
+            </div>
+            <h3 class="opportunity-title" id="opp-title"></h3>
+            <p class="opportunity-summary" id="opp-summary"></p>
+            <span class="opportunity-cta">Zobrazit detailní rozbor (PRO / PROTI) →</span>
+          </button>
+        </section>
+
+        <!-- 5. KOMPLEXNÍ PŘEHLED ČLÁNKŮ -->
         <section class="articles-feed" id="sections-list" aria-label="Témata dnešního briefingu"></section>
 
         <!-- Stručná patička -->
@@ -133,7 +149,7 @@
       <section class="tab-panel" id="tab-settings" role="tabpanel" aria-labelledby="nav-settings" hidden>
         <div class="panel-header">
           <h2>Nastavení</h2>
-          <p class="panel-desc">Vzhled, hlas Antonín, priority témat a ranní notifikace.</p>
+          <p class="panel-desc">Vzhled, hlas Antonín, priority témat, sledované tituly a notifikace.</p>
         </div>
 
         <!-- Vzhled: Světlý / Tmavý / Podle systému -->
@@ -192,17 +208,22 @@
           <div class="weights-footer-row">
             <button type="button" class="btn-outline" id="btn-weights-equal">Vyrovnané rozložení</button>
           </div>
+        </div>
 
-          <div class="markets-toggle-row">
+        <!-- Výběr sledovaných kurzů a akcií na hlavní obrazovce -->
+        <div class="settings-section">
+          <div class="markets-toggle-row markets-toggle-top">
             <div class="toggle-info">
-              <strong>Kurzy měn a Pražská burza</strong>
-              <span>Zobrazit na úvodní obrazovce (pouze vizuálně, v audiu se nečte)</span>
+              <strong>Kurzy a burzy na hlavní obrazovce</strong>
+              <span>Vyberte si tituly, které chcete mít napevno připnuté (pouze vizuálně)</span>
             </div>
-            <label class="switch" aria-label="Zobrazit kurzy měn a Pražské burzy">
+            <label class="switch" aria-label="Zobrazit kurzy a burzy na úvodní obrazovce">
               <input type="checkbox" id="toggle-markets-visual" checked />
               <span class="slider"></span>
             </label>
           </div>
+
+          <div id="market-picker-container" class="market-picker-container"></div>
         </div>
 
         <!-- Čistá sekce: Ranní notifikace -->
@@ -299,8 +320,67 @@
     </nav>
   </div>
 
+  <!-- MODAL: DETAIL GRAFU KURZU / AKCIE -->
+  <div class="sheet-backdrop" id="chart-modal" hidden role="dialog" aria-modal="true" aria-labelledby="chart-modal-title">
+    <div class="sheet-panel">
+      <div class="sheet-header">
+        <div>
+          <div class="sheet-kicker" id="chart-modal-symbol"></div>
+          <h3 class="sheet-title" id="chart-modal-title"></h3>
+        </div>
+        <button type="button" class="sheet-close" data-close-modal="chart-modal" aria-label="Zavřít graf">×</button>
+      </div>
+
+      <div class="chart-price-row">
+        <span class="chart-price" id="chart-modal-price"></span>
+        <span class="ticker-delta" id="chart-modal-delta"></span>
+      </div>
+
+      <div class="chart-range-tabs" id="chart-range-tabs">
+        <button type="button" data-days="30" class="active">30 dní</button>
+        <button type="button" data-days="90">90 dní</button>
+      </div>
+
+      <div class="chart-svg-wrap" id="chart-svg-wrap"></div>
+
+      <div class="chart-stats-grid" id="chart-stats-grid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: DETAIL INVESTIČNÍ PŘÍLEŽITOSTI (1 ROK) -->
+  <div class="sheet-backdrop" id="opportunity-modal" hidden role="dialog" aria-modal="true" aria-labelledby="opp-modal-title">
+    <div class="sheet-panel sheet-panel-scroll">
+      <div class="sheet-header">
+        <div>
+          <div class="sheet-kicker" id="opp-modal-meta">Investiční příležitost · horizont 1 rok</div>
+          <h3 class="sheet-title" id="opp-modal-title"></h3>
+        </div>
+        <button type="button" class="sheet-close" data-close-modal="opportunity-modal" aria-label="Zavřít rozbor">×</button>
+      </div>
+
+      <div class="opp-detail-block">
+        <h4>Kontext a teze (1 rok)</h4>
+        <div id="opp-modal-thesis" class="opp-thesis-text"></div>
+      </div>
+
+      <div class="opp-detail-block">
+        <h4 class="opp-heading-pro">Výhody a důvody PRO</h4>
+        <ul id="opp-modal-pros" class="opp-list opp-list-pro"></ul>
+      </div>
+
+      <div class="opp-detail-block">
+        <h4 class="opp-heading-con">Nevýhody a rizika PROTI</h4>
+        <ul id="opp-modal-cons" class="opp-list opp-list-con"></ul>
+      </div>
+
+      <p class="opp-disclaimer">
+        Analytický přehled vycházející z veřejných zpráv a tržních dat. Nejedná se o individuální investiční poradenství ani doporučení k nákupu či prodeji cenných papírů.
+      </p>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/app.js?v=20261228-3"></script>
+  <script type="module" src="./js/app.js?v=20261228-4"></script>
 </body>
 </html>

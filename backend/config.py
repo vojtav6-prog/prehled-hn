@@ -1,4 +1,4 @@
-"""Konfigurace projektu Přehled HN (pouze hlasy Antonín, procentuální priority témat, 5denní archiv)."""
+"""Konfigurace projektu Přehled HN (pouze hlasy Antonín, procentuální priority témat, 5denní archiv, katalog trhů)."""
 
 from __future__ import annotations
 
@@ -66,7 +66,6 @@ SECTION_META: dict[str, dict[str, str]] = {
     },
 }
 
-# Pouze varianty hlasu Antonín (Vlasta byla odebrána)
 VOICE_ORDER = [
     "antonin",
     "antonin_hlubsi",
@@ -102,6 +101,49 @@ LEGACY_VOICE_ALIASES = {
 
 DEFAULT_VOICE_PRESET = "antonin"
 
+# Široký katalog reálně obchodovaných titulů rozdělený do 3 skupin (pro kurzy, grafy 30–90 dní i Výrazné pohyby)
+MARKET_GROUPS: list[dict[str, str]] = [
+    {"id": "currencies_commodities", "label": "Měny a komodity"},
+    {"id": "prague", "label": "Pražská burza (PX)"},
+    {"id": "world", "label": "Světová burza"},
+]
+
+MARKET_CATALOG: list[dict[str, Any]] = [
+    # 1. Měny & komodity
+    {"id": "EUR", "symbol": "EURCZK=X", "cnb_code": "EUR", "name": "EUR/CZK", "group": "currencies_commodities", "kind": "fx", "currency": "CZK", "decimals": 2, "default_pinned": True},
+    {"id": "USD", "symbol": "USDCZK=X", "cnb_code": "USD", "name": "USD/CZK", "group": "currencies_commodities", "kind": "fx", "currency": "CZK", "decimals": 2, "default_pinned": True},
+    {"id": "GBP", "symbol": "GBPCZK=X", "cnb_code": "GBP", "name": "GBP/CZK", "group": "currencies_commodities", "kind": "fx", "currency": "CZK", "decimals": 2, "default_pinned": False},
+    {"id": "CHF", "symbol": "CHFCZK=X", "cnb_code": "CHF", "name": "CHF/CZK", "group": "currencies_commodities", "kind": "fx", "currency": "CZK", "decimals": 2, "default_pinned": False},
+    {"id": "GOLD", "symbol": "GC=F", "name": "Zlato", "group": "currencies_commodities", "kind": "commodity", "currency": "USD", "decimals": 0, "default_pinned": True},
+    {"id": "BTC", "symbol": "BTC-USD", "name": "Bitcoin", "group": "currencies_commodities", "kind": "crypto", "currency": "USD", "decimals": 0, "default_pinned": True},
+    # 2. Pražská burza (PX)
+    {"id": "PX", "symbol": "PXTR.PR", "fallbacks": ["PXN.PR", "^PX"], "name": "Index PX", "group": "prague", "kind": "index", "currency": "pts", "decimals": 1, "default_pinned": True},
+    {"id": "CEZ", "symbol": "CEZ.PR", "name": "ČEZ", "group": "prague", "kind": "stock", "currency": "CZK", "decimals": 1, "default_pinned": True},
+    {"id": "KOMB", "symbol": "KOMB.PR", "name": "Komerční banka", "group": "prague", "kind": "stock", "currency": "CZK", "decimals": 1, "default_pinned": True},
+    {"id": "ERBAG", "symbol": "ERBAG.PR", "name": "Erste Group", "group": "prague", "kind": "stock", "currency": "CZK", "decimals": 1, "default_pinned": False},
+    {"id": "MONET", "symbol": "MONET.PR", "name": "Moneta", "group": "prague", "kind": "stock", "currency": "CZK", "decimals": 1, "default_pinned": True},
+    {"id": "COLT", "symbol": "COLT.PR", "fallbacks": ["CZG.PR"], "name": "Colt CZ", "group": "prague", "kind": "stock", "currency": "CZK", "decimals": 1, "default_pinned": False},
+    {"id": "KOFOL", "symbol": "KOFOL.PR", "name": "Kofola", "group": "prague", "kind": "stock", "currency": "CZK", "decimals": 1, "default_pinned": False},
+    {"id": "TABAK", "symbol": "TABAK.PR", "name": "Philip Morris ČR", "group": "prague", "kind": "stock", "currency": "CZK", "decimals": 0, "default_pinned": False},
+    # 3. Světová burza (US / EU / Čína)
+    {"id": "SP500", "symbol": "^GSPC", "name": "S&P 500", "group": "world", "kind": "index", "currency": "pts", "decimals": 0, "default_pinned": True},
+    {"id": "NVDA", "symbol": "NVDA", "name": "Nvidia", "group": "world", "kind": "stock", "currency": "USD", "decimals": 2, "default_pinned": True},
+    {"id": "TSLA", "symbol": "TSLA", "name": "Tesla", "group": "world", "kind": "stock", "currency": "USD", "decimals": 2, "default_pinned": False},
+    {"id": "AAPL", "symbol": "AAPL", "name": "Apple", "group": "world", "kind": "stock", "currency": "USD", "decimals": 2, "default_pinned": True},
+    {"id": "MSFT", "symbol": "MSFT", "name": "Microsoft", "group": "world", "kind": "stock", "currency": "USD", "decimals": 2, "default_pinned": False},
+    {"id": "AMZN", "symbol": "AMZN", "name": "Amazon", "group": "world", "kind": "stock", "currency": "USD", "decimals": 2, "default_pinned": False},
+    {"id": "GOOGL", "symbol": "GOOGL", "name": "Alphabet", "group": "world", "kind": "stock", "currency": "USD", "decimals": 2, "default_pinned": False},
+    {"id": "META", "symbol": "META", "name": "Meta", "group": "world", "kind": "stock", "currency": "USD", "decimals": 2, "default_pinned": False},
+    {"id": "ASML", "symbol": "ASML", "name": "ASML", "group": "world", "kind": "stock", "currency": "USD", "decimals": 2, "default_pinned": True},
+    {"id": "LVMH", "symbol": "MC.PA", "name": "LVMH", "group": "world", "kind": "stock", "currency": "EUR", "decimals": 1, "default_pinned": False},
+    {"id": "NVO", "symbol": "NVO", "name": "Novo Nordisk", "group": "world", "kind": "stock", "currency": "USD", "decimals": 2, "default_pinned": False},
+    {"id": "RHM", "symbol": "RHM.DE", "name": "Rheinmetall", "group": "world", "kind": "stock", "currency": "EUR", "decimals": 1, "default_pinned": False},
+    {"id": "TSM", "symbol": "TSM", "name": "TSMC", "group": "world", "kind": "stock", "currency": "USD", "decimals": 2, "default_pinned": False},
+    {"id": "BABA", "symbol": "BABA", "name": "Alibaba", "group": "world", "kind": "stock", "currency": "USD", "decimals": 2, "default_pinned": False},
+    {"id": "BYD", "symbol": "1211.HK", "name": "BYD", "group": "world", "kind": "stock", "currency": "HKD", "decimals": 1, "default_pinned": False},
+    {"id": "RKLB", "symbol": "RKLB", "name": "Rocket Lab", "group": "world", "kind": "stock", "currency": "USD", "decimals": 2, "default_pinned": False},
+]
+
 
 def resolve_voice_preset(voice_key: str | None) -> dict[str, str]:
     """Převede ID hlasu na platnou variantu hlasu Antonín."""
@@ -132,7 +174,6 @@ def normalize_topic_weights(raw_weights: dict[str, Any] | None) -> dict[str, int
     floored = {k: int(exact[k]) for k in SECTION_ORDER}
     remainder = 100 - sum(floored.values())
 
-    # Metoda největších zbytků
     by_frac = sorted(SECTION_ORDER, key=lambda k: exact[k] - floored[k], reverse=True)
     for k in by_frac[:remainder]:
         floored[k] += 1
@@ -141,7 +182,7 @@ def normalize_topic_weights(raw_weights: dict[str, Any] | None) -> dict[str, int
 
 
 def get_ordered_active_sections(weights: dict[str, int]) -> list[tuple[str, int]]:
-    """Vrátí seznam aktivních sekcí (>0 %) seřazených sestupně podle priority (při shodě dle SECTION_ORDER)."""
+    """Vrátí seznam aktivních sekcí (>0 %) seřazených sestupně podle priority."""
     indexed = [
         (sec_id, int(weights.get(sec_id, 0)), SECTION_ORDER.index(sec_id))
         for sec_id in SECTION_ORDER

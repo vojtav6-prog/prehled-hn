@@ -99,7 +99,7 @@ def _detect_market_shocks(settings: dict[str, Any]) -> list[tuple[str, str, str]
     fx_limit = float(cfg.get("fx_threshold_pct", 1.8))
     stock_limit = float(cfg.get("stock_threshold_pct", 5.0))
 
-    markets = fetch_market_snapshot(settings.get("market_tickers", []))
+    markets = fetch_market_snapshot()
     alerts: list[tuple[str, str, str]] = []
 
     for cur in markets.get("currencies", []):

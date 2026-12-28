@@ -1,9 +1,11 @@
 /**
  * Hlavní řadič PWA aplikace Přehled HN.
- * - Dominantní centrované tlačítko Přehrát + Pull-to-Refresh na záložce Dnes
- * - Nenásilný proužek akutních zpráv (Breaking News do 12 h)
- * - Posuvníky priorit témat se zámky (do 100 %) a tlačítkem Vyrovnané rozložení
- * - Čisté automatické Web Push notifikace a sdílení aplikace na jedno kliknutí
+ * Pořadí na záložce Dnes:
+ *   1. Karta „Spustit briefing“ (vlevo info, vpravo výrazné akcentní tlačítko Play)
+ *   2. Kurzy a burzy (Měny & komodity, Pražská burza, Světová burza – rozkliknutelné na graf)
+ *   3. Výrazné pohyby (neobvyklé skoky/propady z celého katalogu – rozkliknutelné na graf)
+ *   4. Investiční příležitost (horizont 1 rok – rozkliknutelná na detail PRO / PROTI)
+ *   5. Komplexní přehled článků
  */
 
 import {
@@ -19,6 +21,7 @@ import {
 import { BriefingPlayer, formatTime } from './player.js';
 import {
   APP_PUBLIC_URL,
+  DEFAULT_PINNED_MARKETS,
   DEFAULT_TOPIC_LOCKS,
   DEFAULT_TOPIC_WEIGHTS,
   TOPIC_META,
@@ -31,14 +34,20 @@ import {
   saveUserSettings,
 } from './settings.js';
 
-const PLAY_ICON_SVG = '<svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
-const PAUSE_ICON_SVG = '<svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+const PLAY_ICON_SVG = '<svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
+const PAUSE_ICON_SVG = '<svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
 
 const LOCK_CLOSED_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
 const LOCK_OPEN_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';
 
 const BREAKING_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 const DISMISSED_BREAKING_KEY = 'prehled_hn_dismissed_breaking_id';
+
+const FALLBACK_MARKET_GROUPS = [
+  { id: 'currencies_commodities', label: 'Měny a komodity' },
+  { id: 'prague', label: 'Pražská burza (PX)' },
+  { id: 'world', label: 'Světová burza' },
+];
 
 const state = {
   settings: loadUserSettings(),
@@ -53,6 +62,9 @@ const state = {
   serverVapidPublicKey: '',
   pushRegistryUrl: DEFAULT_PUSH_REGISTRY_URL,
   activeBreakingId: null,
+  marketIndexById: new Map(),
+  activeChartAsset: null,
+  activeChartDays: 30,
 };
 
 let player;
@@ -82,6 +94,12 @@ function formatSpacedCzechDate(isoDateStr, fallbackDisplay) {
     return `${d}. ${m}. ${y}`;
   }
   return fallbackDisplay || 'Dnes';
+}
+
+function formatShortDate(isoDateStr) {
+  if (!isoDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoDateStr)) return isoDateStr || '';
+  const [, m, d] = isoDateStr.split('-').map(Number);
+  return `${d}. ${m}.`;
 }
 
 function formatReleaseTime(generatedAtIso) {
@@ -114,10 +132,30 @@ function formatDelta(pct) {
 
 function formatNumberCz(val, decimals = 2) {
   if (val === null || val === undefined || Number.isNaN(Number(val))) return '—';
-  return Number(val).toLocaleString('cs-CZ', {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
+  const num = Number(val);
+  const dec = Math.abs(num) >= 10000 ? 0 : decimals;
+  return num.toLocaleString('cs-CZ', {
+    minimumFractionDigits: dec,
+    maximumFractionDigits: dec,
   });
+}
+
+function formatCurrencyUnit(currency) {
+  if (currency === 'CZK') return 'Kč';
+  if (currency === 'USD') return '$';
+  if (currency === 'EUR') return '€';
+  if (currency === 'HKD') return 'HK$';
+  if (currency === 'pts') return 'b.';
+  return currency || '';
+}
+
+function formatAssetPrice(item) {
+  if (item.price === null || item.price === undefined) return 'N/A';
+  const decimals = Number.isInteger(item.decimals) ? item.decimals : 2;
+  const num = formatNumberCz(item.price, decimals);
+  const unit = formatCurrencyUnit(item.currency);
+  if (unit === '$') return `$${num}`;
+  return unit ? `${num} ${unit}` : num;
 }
 
 /* ==================== BREAKING NEWS PROUŽEK (DO 12 HODIN) ==================== */
@@ -155,37 +193,46 @@ async function refreshBreakingBanner() {
 
 /* ==================== VYKRESLOVÁNÍ ZÁLOŽKY DNES ==================== */
 
+function indexMarketItems(markets) {
+  state.marketIndexById = new Map();
+  const items = Array.isArray(markets?.items) ? markets.items : [];
+  for (const it of items) {
+    state.marketIndexById.set(it.id, it);
+  }
+}
+
 function renderEdition(edition, { isArchive = false } = {}) {
   state.currentEdition = edition;
   state.isViewingArchive = isArchive;
 
-  const banner = document.getElementById('archive-banner');
-  const bannerText = document.getElementById('archive-banner-text');
+  const returnRow = document.getElementById('archive-return-row');
+  if (returnRow) returnRow.hidden = !isArchive;
+
   const formattedDate = formatSpacedCzechDate(edition.date, edition.display_date);
-
-  if (banner && bannerText) {
-    banner.hidden = !isArchive;
-    if (isArchive) {
-      bannerText.textContent = `Archivní vydání · ${formattedDate}`;
-    }
-  }
-
   const heroDateEl = document.getElementById('hero-date');
   const heroTimeEl = document.getElementById('hero-time');
   if (heroDateEl) heroDateEl.textContent = formattedDate;
   if (heroTimeEl) heroTimeEl.textContent = formatReleaseTime(edition.generated_at);
 
+  indexMarketItems(edition.markets);
   renderMarkets(edition.markets);
+  renderNotableMovers(edition.markets);
+  renderInvestmentOpportunity(edition.investment_opportunity);
   renderSections(edition);
   renderFooter(edition);
+  renderMarketPicker(edition.markets);
 
   player.loadEdition(edition);
   updateHeroPlayButton(player.isPlaying(), player.isAudioAvailable());
 }
 
+/* ---------- 2. KURZY A BURZY (3 SKUPINY, KLIKATELNÉ NA GRAF) ---------- */
+
 function renderMarkets(markets) {
   const card = document.getElementById('markets-card');
-  if (!card) return;
+  const container = document.getElementById('markets-groups-container');
+  if (!card || !container) return;
+
   if (!state.settings.include_markets_in_visual || !markets) {
     card.hidden = true;
     return;
@@ -193,52 +240,313 @@ function renderMarkets(markets) {
   card.hidden = false;
 
   const asOfEl = document.getElementById('markets-asof');
-  if (asOfEl) asOfEl.textContent = `ČNB ${markets.cnb_date || ''} · BCPP`;
+  if (asOfEl) asOfEl.textContent = `ČNB ${markets.cnb_date || ''} · PX · Svět`;
 
-  const currenciesGrid = document.getElementById('currencies-grid');
-  if (currenciesGrid) {
-    const currencies = Array.isArray(markets.currencies) ? markets.currencies : [];
-    currenciesGrid.innerHTML = currencies.length
-      ? currencies
-          .map((c) => {
-            const delta = formatDelta(c.change_pct);
-            return `
-              <div class="ticker-cell">
-                <div class="ticker-top">
-                  <span class="ticker-name">${escapeHtml(c.code)}</span>
-                  <span class="ticker-delta ${delta.cls}">${delta.text}</span>
-                </div>
-                <div class="ticker-value">${formatNumberCz(c.rate, 2)}<span class="ticker-unit">Kč</span></div>
-              </div>
-            `;
-          })
-          .join('')
-      : '<div class="empty-state">Kurzy měn nejsou dočasně dostupné.</div>';
+  const allItems = Array.isArray(markets.items) ? markets.items : [];
+  const groups = Array.isArray(markets.groups) && markets.groups.length
+    ? markets.groups
+    : FALLBACK_MARKET_GROUPS;
+
+  // Zpětná kompatibilita pro případné starší archivní vydání bez pole items
+  if (!allItems.length) {
+    const legacyCur = Array.isArray(markets.currencies) ? markets.currencies : [];
+    const legacyStk = Array.isArray(markets.stocks) ? markets.stocks : [];
+    container.innerHTML = `
+      <div class="markets-group-label">Měny (ČNB)</div>
+      <div class="ticker-strip">${legacyCur
+        .map((c) => {
+          const d = formatDelta(c.change_pct);
+          return `<div class="ticker-cell"><div class="ticker-top"><span class="ticker-name">${escapeHtml(c.code)}</span><span class="ticker-delta ${d.cls}">${d.text}</span></div><div class="ticker-value">${formatNumberCz(c.rate, 2)} Kč</div></div>`;
+        })
+        .join('')}</div>
+      <div class="markets-group-label">Pražská burza</div>
+      <div class="ticker-strip">${legacyStk
+        .map((s) => {
+          const d = formatDelta(s.change_pct);
+          return `<div class="ticker-cell"><div class="ticker-top"><span class="ticker-name">${escapeHtml(s.name)}</span><span class="ticker-delta ${d.cls}">${d.text}</span></div><div class="ticker-value">${formatNumberCz(s.price, 1)} ${formatCurrencyUnit(s.currency)}</div></div>`;
+        })
+        .join('')}</div>
+    `;
+    return;
   }
 
-  const stocksGrid = document.getElementById('stocks-grid');
-  if (stocksGrid) {
-    const stocks = Array.isArray(markets.stocks) ? markets.stocks : [];
-    stocksGrid.innerHTML = stocks.length
-      ? stocks
-          .map((s) => {
-            const delta = formatDelta(s.change_pct);
-            const unit = s.currency === 'EUR' ? '€' : 'Kč';
-            const priceTxt = s.price !== null && s.price !== undefined ? formatNumberCz(s.price, 1) : 'N/A';
-            return `
-              <div class="ticker-cell">
-                <div class="ticker-top">
-                  <span class="ticker-name" title="${escapeHtml(s.symbol)}">${escapeHtml(s.name)}</span>
-                  <span class="ticker-delta ${delta.cls}">${delta.text}</span>
-                </div>
-                <div class="ticker-value">${priceTxt}${s.price !== null && s.price !== undefined ? `<span class="ticker-unit">${unit}</span>` : ''}</div>
+  const pinnedSet = new Set(
+    Array.isArray(state.settings.pinned_markets)
+      ? state.settings.pinned_markets
+      : DEFAULT_PINNED_MARKETS
+  );
+
+  const htmlBlocks = groups
+    .map((grp) => {
+      const groupItems = allItems.filter((it) => it.group === grp.id && pinnedSet.has(it.id));
+      if (!groupItems.length) return '';
+
+      const tiles = groupItems
+        .map((it) => {
+          const delta = formatDelta(it.change_pct);
+          return `
+            <button type="button" class="ticker-cell ticker-clickable" data-chart-id="${escapeHtml(it.id)}" aria-label="Zobrazit graf ${escapeHtml(it.name)}">
+              <div class="ticker-top">
+                <span class="ticker-name" title="${escapeHtml(it.symbol)}">${escapeHtml(it.name)}</span>
+                <span class="ticker-delta ${delta.cls}">${delta.text}</span>
               </div>
-            `;
-          })
-          .join('')
-      : '<div class="empty-state">Data burzy nejsou dočasně dostupná.</div>';
+              <div class="ticker-value">${escapeHtml(formatAssetPrice(it))}</div>
+            </button>
+          `;
+        })
+        .join('');
+
+      return `
+        <div class="markets-group-label">${escapeHtml(grp.label)}</div>
+        <div class="ticker-strip">${tiles}</div>
+      `;
+    })
+    .filter(Boolean);
+
+  container.innerHTML = htmlBlocks.length
+    ? htmlBlocks.join('')
+    : '<div class="empty-state">V Nastavení si vyberte alespoň jeden titul ke sledování.</div>';
+
+  container.querySelectorAll('[data-chart-id]').forEach((btn) => {
+    btn.addEventListener('click', () => openChartModal(btn.dataset.chartId));
+  });
+}
+
+/* ---------- 3. VÝRAZNÉ POHYBY (Z CELÉHO KATALOGU, KLIKATELNÉ NA GRAF) ---------- */
+
+function renderNotableMovers(markets) {
+  const section = document.getElementById('movers-section');
+  const grid = document.getElementById('movers-grid');
+  if (!section || !grid) return;
+
+  const movers = Array.isArray(markets?.notable_movers) ? markets.notable_movers : [];
+  if (!state.settings.include_markets_in_visual || !movers.length) {
+    section.hidden = true;
+    return;
+  }
+
+  section.hidden = false;
+  grid.innerHTML = movers
+    .map((m) => {
+      const delta = formatDelta(m.highlight_pct ?? m.change_pct);
+      return `
+        <button type="button" class="mover-pill" data-chart-id="${escapeHtml(m.id)}" aria-label="Zobrazit graf ${escapeHtml(m.name)}">
+          <div class="mover-top">
+            <strong class="mover-name">${escapeHtml(m.name)}</strong>
+            <span class="ticker-delta ${delta.cls}">${delta.text}</span>
+          </div>
+          <div class="mover-bottom">
+            <span class="mover-reason">${escapeHtml(m.reason || '')}</span>
+            <span class="mover-price">${escapeHtml(formatAssetPrice(m))}</span>
+          </div>
+        </button>
+      `;
+    })
+    .join('');
+
+  grid.querySelectorAll('[data-chart-id]').forEach((btn) => {
+    btn.addEventListener('click', () => openChartModal(btn.dataset.chartId));
+  });
+}
+
+/* ---------- 4. INVESTIČNÍ PŘÍLEŽITOST (HORIZONT 1 ROK) ---------- */
+
+function renderInvestmentOpportunity(opp) {
+  const section = document.getElementById('opportunity-section');
+  if (!section) return;
+
+  if (!opp || !opp.name || !opp.summary) {
+    section.hidden = true;
+    return;
+  }
+
+  section.hidden = false;
+  const tickerEl = document.getElementById('opp-ticker');
+  const titleEl = document.getElementById('opp-title');
+  const summaryEl = document.getElementById('opp-summary');
+
+  if (tickerEl) {
+    tickerEl.textContent = opp.ticker || opp.asset_type || '';
+    tickerEl.hidden = !tickerEl.textContent;
+  }
+  if (titleEl) titleEl.textContent = opp.name;
+  if (summaryEl) summaryEl.textContent = opp.summary;
+}
+
+function openOpportunityModal() {
+  const opp = state.currentEdition?.investment_opportunity;
+  const modal = document.getElementById('opportunity-modal');
+  if (!opp || !modal) return;
+
+  const metaEl = document.getElementById('opp-modal-meta');
+  const titleEl = document.getElementById('opp-modal-title');
+  const thesisEl = document.getElementById('opp-modal-thesis');
+  const prosEl = document.getElementById('opp-modal-pros');
+  const consEl = document.getElementById('opp-modal-cons');
+
+  const metaParts = [opp.asset_type, opp.ticker, `Horizont: ${opp.horizon || '1 rok'}`].filter(Boolean);
+  if (metaEl) metaEl.textContent = metaParts.join(' · ');
+  if (titleEl) titleEl.textContent = opp.name;
+
+  if (thesisEl) {
+    const paras = String(opp.thesis || opp.summary || '')
+      .split(/\n\s*\n/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+    thesisEl.innerHTML = paras.map((p) => `<p>${escapeHtml(p)}</p>`).join('');
+  }
+
+  if (prosEl) {
+    prosEl.innerHTML = (opp.pros || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('');
+  }
+  if (consEl) {
+    consEl.innerHTML = (opp.cons || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('');
+  }
+
+  modal.hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+/* ---------- INTERAKTIVNÍ SVG GRAF KURZU / AKCIE ---------- */
+
+function openChartModal(assetId) {
+  const asset = state.marketIndexById.get(assetId);
+  const modal = document.getElementById('chart-modal');
+  if (!asset || !modal) return;
+
+  state.activeChartAsset = asset;
+  state.activeChartDays = 30;
+  renderChartModalContent();
+
+  modal.hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+function renderChartModalContent() {
+  const asset = state.activeChartAsset;
+  if (!asset) return;
+
+  const symEl = document.getElementById('chart-modal-symbol');
+  const titleEl = document.getElementById('chart-modal-title');
+  const priceEl = document.getElementById('chart-modal-price');
+  const deltaEl = document.getElementById('chart-modal-delta');
+  const svgWrap = document.getElementById('chart-svg-wrap');
+  const statsGrid = document.getElementById('chart-stats-grid');
+
+  if (symEl) symEl.textContent = `${asset.symbol} · ${asset.currency}`;
+  if (titleEl) titleEl.textContent = asset.name;
+  if (priceEl) priceEl.textContent = formatAssetPrice(asset);
+
+  const dayDelta = formatDelta(asset.change_pct);
+  if (deltaEl) {
+    deltaEl.textContent = `1D ${dayDelta.text}`;
+    deltaEl.className = `ticker-delta ${dayDelta.cls}`;
+  }
+
+  document.querySelectorAll('#chart-range-tabs button').forEach((btn) => {
+    btn.classList.toggle('active', Number(btn.dataset.days) === state.activeChartDays);
+  });
+
+  const allDates = Array.isArray(asset.dates) ? asset.dates : [];
+  const allCloses = Array.isArray(asset.closes) ? asset.closes : [];
+
+  // 30 dní ≈ 22 obchodních dnů, 90 dní ≈ všech až 65 bodů
+  const sliceLen = state.activeChartDays <= 30 ? 23 : allCloses.length;
+  const closes = allCloses.slice(-sliceLen);
+  const dates = allDates.slice(-sliceLen);
+
+  if (closes.length < 2) {
+    if (svgWrap) {
+      svgWrap.innerHTML = '<div class="chart-empty">Pro tento titul je k dispozici pouze poslední zavírací cena bez delší historie.</div>';
+    }
+    if (statsGrid) {
+      statsGrid.innerHTML = `
+        <div class="chart-stat"><span>Aktuální cena</span><strong>${escapeHtml(formatAssetPrice(asset))}</strong></div>
+        <div class="chart-stat"><span>Denní změna</span><strong>${dayDelta.text}</strong></div>
+      `;
+    }
+    return;
+  }
+
+  const minVal = Math.min(...closes);
+  const maxVal = Math.max(...closes);
+  const span = maxVal - minVal || Math.max(1, maxVal * 0.02);
+  const firstVal = closes[0];
+  const lastVal = closes[closes.length - 1];
+  const periodPct = firstVal > 0 ? ((lastVal - firstVal) / firstVal) * 100 : 0;
+  const isUp = periodPct >= 0;
+  const strokeColor = isUp ? 'var(--positive)' : 'var(--negative)';
+
+  const W = 340;
+  const H = 164;
+  const padL = 8;
+  const padR = 8;
+  const padT = 14;
+  const padB = 26;
+  const innerW = W - padL - padR;
+  const innerH = H - padT - padB;
+
+  const pts = closes.map((val, i) => {
+    const x = padL + (i / (closes.length - 1)) * innerW;
+    const y = padT + (1 - (val - minVal) / span) * innerH;
+    return [Number(x.toFixed(1)), Number(y.toFixed(1))];
+  });
+
+  const linePath = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x},${y}`).join(' ');
+  const areaPath = `${linePath} L${pts[pts.length - 1][0]},${padT + innerH} L${pts[0][0]},${padT + innerH} Z`;
+  const midY = (padT + innerH / 2).toFixed(1);
+  const gradId = isUp ? 'chartGradUp' : 'chartGradDown';
+
+  const startLabel = formatShortDate(dates[0]);
+  const midLabel = formatShortDate(dates[Math.floor(dates.length / 2)]);
+  const endLabel = formatShortDate(dates[dates.length - 1]);
+
+  if (svgWrap) {
+    svgWrap.innerHTML = `
+      <svg class="price-chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Graf vývoje ceny ${escapeHtml(asset.name)}">
+        <defs>
+          <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.24" />
+            <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.01" />
+          </linearGradient>
+        </defs>
+        <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" class="chart-grid-line" />
+        <line x1="${padL}" y1="${midY}" x2="${W - padR}" y2="${midY}" class="chart-grid-line" />
+        <line x1="${padL}" y1="${padT + innerH}" x2="${W - padR}" y2="${padT + innerH}" class="chart-grid-line" />
+        <path d="${areaPath}" fill="url(#${gradId})" />
+        <path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+        <circle cx="${pts[pts.length - 1][0]}" cy="${pts[pts.length - 1][1]}" r="4" fill="${strokeColor}" />
+        <text x="${padL}" y="${H - 6}" class="chart-axis-text">${escapeHtml(startLabel)}</text>
+        <text x="${W / 2}" y="${H - 6}" text-anchor="middle" class="chart-axis-text">${escapeHtml(midLabel)}</text>
+        <text x="${W - padR}" y="${H - 6}" text-anchor="end" class="chart-axis-text">${escapeHtml(endLabel)}</text>
+      </svg>
+    `;
+  }
+
+  const periodDelta = formatDelta(periodPct);
+  const weekDelta = formatDelta(asset.week_change_pct);
+  const dec = Number.isInteger(asset.decimals) ? asset.decimals : 2;
+  const unit = formatCurrencyUnit(asset.currency);
+  const fmtStat = (v) => (unit === '$' ? `$${formatNumberCz(v, dec)}` : `${formatNumberCz(v, dec)} ${unit}`.trim());
+
+  if (statsGrid) {
+    statsGrid.innerHTML = `
+      <div class="chart-stat"><span>Změna (${state.activeChartDays} dní)</span><strong class="stat-${periodDelta.cls}">${periodDelta.text}</strong></div>
+      <div class="chart-stat"><span>Týdenní změna</span><strong class="stat-${weekDelta.cls}">${weekDelta.text}</strong></div>
+      <div class="chart-stat"><span>Minimum (${state.activeChartDays}D)</span><strong>${escapeHtml(fmtStat(minVal))}</strong></div>
+      <div class="chart-stat"><span>Maximum (${state.activeChartDays}D)</span><strong>${escapeHtml(fmtStat(maxVal))}</strong></div>
+    `;
   }
 }
+
+function closeModalById(modalId) {
+  const modal = document.getElementById(modalId);
+  if (modal) modal.hidden = true;
+  const anyOpen = Array.from(document.querySelectorAll('.sheet-backdrop')).some((el) => !el.hidden);
+  if (!anyOpen) document.body.style.overflow = '';
+}
+
+/* ---------- 5. KOMPLEXNÍ PŘEHLED ČLÁNKŮ ---------- */
 
 function renderSections(edition) {
   const container = document.getElementById('sections-list');
@@ -380,6 +688,7 @@ function updateHeroPlayButton(isPlaying, isAvailable = player.isAudioAvailable()
   const noticeEl = document.getElementById('audio-unavailable-notice');
 
   btn?.classList.toggle('is-disabled', !isAvailable);
+  btn?.classList.toggle('is-playing', Boolean(isPlaying && isAvailable));
   if (noticeEl) noticeEl.hidden = isAvailable;
 
   const durSec = player.getActiveDurationSec();
@@ -544,6 +853,68 @@ async function openArchiveEdition(dateStr, autoplay) {
   }
 }
 
+/* ==================== NASTAVENÍ: VÝBĚR SLEDOVANÝCH TITULŮ ==================== */
+
+function renderMarketPicker(markets) {
+  const container = document.getElementById('market-picker-container');
+  if (!container) return;
+
+  const visible = Boolean(state.settings.include_markets_in_visual);
+  container.hidden = !visible;
+  if (!visible) return;
+
+  const items = Array.isArray(markets?.items) ? markets.items : [];
+  if (!items.length) {
+    container.innerHTML = '';
+    return;
+  }
+
+  const groups = Array.isArray(markets?.groups) && markets.groups.length
+    ? markets.groups
+    : FALLBACK_MARKET_GROUPS;
+
+  const pinnedSet = new Set(
+    Array.isArray(state.settings.pinned_markets)
+      ? state.settings.pinned_markets
+      : DEFAULT_PINNED_MARKETS
+  );
+
+  container.innerHTML = groups
+    .map((grp) => {
+      const grpItems = items.filter((it) => it.group === grp.id);
+      if (!grpItems.length) return '';
+      const chips = grpItems
+        .map((it) => {
+          const active = pinnedSet.has(it.id);
+          return `<button type="button" class="market-chip ${active ? 'active' : ''}" data-pin-id="${escapeHtml(it.id)}" aria-pressed="${active ? 'true' : 'false'}">${escapeHtml(it.name)}</button>`;
+        })
+        .join('');
+      return `
+        <div class="picker-group">
+          <div class="picker-group-title">${escapeHtml(grp.label)}</div>
+          <div class="market-chips">${chips}</div>
+        </div>
+      `;
+    })
+    .join('');
+
+  container.querySelectorAll('[data-pin-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.pinId;
+      const current = new Set(state.settings.pinned_markets || DEFAULT_PINNED_MARKETS);
+      if (current.has(id)) {
+        current.delete(id);
+      } else {
+        current.add(id);
+      }
+      state.settings.pinned_markets = Array.from(current);
+      saveUserSettings(state.settings);
+      renderMarketPicker(state.currentEdition?.markets);
+      if (state.currentEdition) renderMarkets(state.currentEdition.markets);
+    });
+  });
+}
+
 /* ==================== POSUVNÍKY PRIORIT TÉMAT SE ZÁMKY (100 %) ==================== */
 
 function renderTopicWeightsSliders() {
@@ -628,7 +999,6 @@ function renderTopicWeightsSliders() {
       const balanced = rebalanceTopicWeights(state.settings.topic_weights, key, Math.min(rawVal, maxAllowed), locksNow);
       state.settings.topic_weights = balanced;
 
-      // Okamžité omezení taženého posuvníku na maximální dostupný zbytek
       slider.value = String(balanced[key]);
 
       TOPIC_ORDER.forEach((k) => {
@@ -862,6 +1232,7 @@ function renderSettingsUi() {
 
   const marketsToggle = document.getElementById('toggle-markets-visual');
   if (marketsToggle) marketsToggle.checked = Boolean(s.include_markets_in_visual);
+  renderMarketPicker(state.currentEdition?.markets);
 }
 
 function setThemeChoice(themeChoice) {
@@ -957,7 +1328,6 @@ function bindSettingsEvents() {
     });
   });
 
-  // Vyrovnané rozložení: odemkne všechny zámky a nastaví všech 5 témat na 20 %
   document.getElementById('btn-weights-equal')?.addEventListener('click', () => {
     state.settings.topic_locks = { ...DEFAULT_TOPIC_LOCKS };
     state.settings.topic_weights = {
@@ -976,7 +1346,11 @@ function bindSettingsEvents() {
   document.getElementById('toggle-markets-visual')?.addEventListener('change', (e) => {
     state.settings.include_markets_in_visual = e.currentTarget.checked;
     saveUserSettings(state.settings);
-    if (state.currentEdition) renderMarkets(state.currentEdition.markets);
+    renderMarketPicker(state.currentEdition?.markets);
+    if (state.currentEdition) {
+      renderMarkets(state.currentEdition.markets);
+      renderNotableMovers(state.currentEdition.markets);
+    }
     showToast(e.currentTarget.checked ? 'Kurzy zobrazeny' : 'Kurzy skryty');
   });
 
@@ -984,6 +1358,34 @@ function bindSettingsEvents() {
   document.getElementById('btn-disable-push')?.addEventListener('click', () => disableWebPush());
   document.getElementById('btn-install-app')?.addEventListener('click', () => installAppToHomeScreen());
   document.getElementById('btn-share-app')?.addEventListener('click', () => shareApp());
+}
+
+function bindModalEvents() {
+  document.getElementById('btn-open-opportunity')?.addEventListener('click', () => openOpportunityModal());
+
+  document.querySelectorAll('#chart-range-tabs button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.activeChartDays = Number(btn.dataset.days) || 30;
+      renderChartModalContent();
+    });
+  });
+
+  document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+    btn.addEventListener('click', () => closeModalById(btn.dataset.closeModal));
+  });
+
+  document.querySelectorAll('.sheet-backdrop').forEach((backdrop) => {
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeModalById(backdrop.id);
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeModalById('chart-modal');
+      closeModalById('opportunity-modal');
+    }
+  });
 }
 
 /* ==================== NAVIGACE & SERVICE WORKER ==================== */
@@ -1005,12 +1407,11 @@ function switchTab(tabName) {
     renderArchiveTab();
   } else if (tabName === 'settings') {
     refreshPushUi();
+    renderMarketPicker(state.currentEdition?.markets);
   }
 }
 
 async function fetchAndShowLatest({ showFeedback = false } = {}) {
-  const refreshBtn = document.getElementById('btn-refresh');
-  refreshBtn?.classList.add('spinning');
   try {
     const edition = await loadLatestEdition();
     state.latestEdition = edition;
@@ -1021,8 +1422,6 @@ async function fetchAndShowLatest({ showFeedback = false } = {}) {
     const heroDateEl = document.getElementById('hero-date');
     if (heroDateEl) heroDateEl.textContent = 'Chyba načítání';
     updateHeroPlayButton(false, false);
-  } finally {
-    refreshBtn?.classList.remove('spinning');
   }
 }
 
@@ -1107,11 +1506,6 @@ function init() {
     }
   });
 
-  document.getElementById('btn-refresh')?.addEventListener('click', () => {
-    fetchAndShowLatest({ showFeedback: true });
-    refreshBreakingBanner();
-  });
-
   document.getElementById('btn-close-breaking')?.addEventListener('click', () => {
     const banner = document.getElementById('breaking-banner');
     if (banner) banner.hidden = true;
@@ -1126,6 +1520,7 @@ function init() {
 
   renderSettingsUi();
   bindSettingsEvents();
+  bindModalEvents();
   setupPullToRefresh();
   registerPwaSupport();
 

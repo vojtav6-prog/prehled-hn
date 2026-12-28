@@ -146,15 +146,16 @@ def run_pipeline(
     news_bundle = fetch_all_news()
     logger.info("Sesbíráno %d unikátních zpráv z %d zdrojů.", news_bundle["count"], len(news_bundle["active_sources"]))
 
-    # 2. Vizuální tržní přehled (ČNB + Pražská burza)
-    markets = fetch_market_snapshot(settings.get("market_tickers", []))
+    # 2. Vizuální tržní přehled (Měny & komodity, Pražská burza, Světová burza + 90d grafy + Výrazné pohyby)
+    markets = fetch_market_snapshot()
 
-    # 3. Analytický briefing přes Gemini API podle procentuálních priorit
+    # 3. Analytický briefing + denní investiční příležitost (1 rok) přes Gemini API
     length_key = length_override or settings.get("briefing_length", "standard")
     briefing = generate_briefing(
         news_bundle,
         length_key=length_key,
         topic_weights=settings.get("topic_weights"),
+        markets=markets,
     )
 
     # 4. Vygenerování samostatných MP3 pro obě varianty hlasu Antonín
@@ -167,7 +168,7 @@ def run_pipeline(
 
     # 5. Sestavení výsledného vydání
     edition_payload: dict[str, Any] = {
-        "schema_version": 4,
+        "schema_version": 5,
         "is_live": True,
         "date": date_str,
         "display_date": display_date,
@@ -182,6 +183,7 @@ def run_pipeline(
         "sources_skipped": news_bundle["skipped_sources"],
         "articles_analyzed": news_bundle["count"],
         "markets": markets,
+        "investment_opportunity": briefing.get("investment_opportunity"),
         "audio": audio_meta,
         "intro_audio": briefing["intro_audio"],
         "outro_audio": briefing["outro_audio"],

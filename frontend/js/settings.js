@@ -210,6 +210,21 @@ export function rebalanceTopicWeights(currentWeights, changedKey, rawNewValue, l
   return result;
 }
 
+export const DEFAULT_PINNED_MARKETS = [
+  'EUR',
+  'USD',
+  'GOLD',
+  'BTC',
+  'CEZ',
+  'KOMB',
+  'ERBAG',
+  'MONET',
+  'SP500',
+  'NVDA',
+  'AAPL',
+  'ASML',
+];
+
 export const DEFAULT_SETTINGS = {
   theme: 'light',
   voice: 'antonin',
@@ -218,6 +233,7 @@ export const DEFAULT_SETTINGS = {
   retention_days: 5,
   include_markets_in_visual: true,
   include_markets_in_audio: false,
+  pinned_markets: [...DEFAULT_PINNED_MARKETS],
   topic_weights: { ...DEFAULT_TOPIC_WEIGHTS },
   topic_locks: { ...DEFAULT_TOPIC_LOCKS },
 };
@@ -282,6 +298,9 @@ export function loadUserSettings() {
       theme: ['light', 'dark', 'system'].includes(saved.theme) ? saved.theme : 'light',
       voice: getVoicePreset(saved.voice).id,
       retention_days: 5,
+      pinned_markets: Array.isArray(saved.pinned_markets)
+        ? saved.pinned_markets.filter((x) => typeof x === 'string')
+        : [...DEFAULT_PINNED_MARKETS],
       topic_weights: migrateLegacySectionsToWeights(saved),
       topic_locks: normalizeTopicLocks(saved.topic_locks),
     };

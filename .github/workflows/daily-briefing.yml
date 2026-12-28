@@ -164,9 +164,21 @@ jobs:
           sha = (os.getenv("BUILD_SHA", "latest") or "latest")[:8]
           index_path = Path("_site/index.html")
           html = index_path.read_text(encoding="utf-8")
-          html = re.sub(r"(\./css/styles\.css)(\?v=[^\"']+)?", rf"\1?v={sha}", html)
-          html = re.sub(r"(\./js/app\.js)(\?v=[^\"']+)?", rf"\1?v={sha}", html)
+          for asset in (
+              r"\./css/styles\.css",
+              r"\./js/app\.js",
+              r"\./manifest\.json",
+              r"\./assets/icon-192\.png",
+              r"\./assets/icon-512\.png",
+              r"\./assets/apple-touch-icon\.png",
+          ):
+              html = re.sub(rf"({asset})(\?v=[^\"']+)?", rf"\1?v={sha}", html)
           index_path.write_text(html, encoding="utf-8")
+
+          manifest_path = Path("_site/manifest.json")
+          m_txt = manifest_path.read_text(encoding="utf-8")
+          m_txt = re.sub(r"(\./assets/icon-\d+\.png)(\?v=[^\"']+)?", rf"\1?v={sha}", m_txt)
+          manifest_path.write_text(m_txt, encoding="utf-8")
           PY
           touch _site/.nojekyll
 
