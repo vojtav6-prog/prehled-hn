@@ -73,11 +73,11 @@ jobs:
 
       - name: Checkout repozitáře
         if: steps.check-time.outputs.should_run == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Nastavení Python 3.12
         if: steps.check-time.outputs.should_run == 'true'
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
           cache: 'pip'
@@ -98,6 +98,8 @@ jobs:
           VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT || 'mailto:prehled-hn@example.com' }}
+          PUSH_REGISTRY_URL: ${{ secrets.PUSH_REGISTRY_URL || 'https://script.google.com/macros/s/AKfycbzpLSjM0RqHGapYryW_45KINB_flVJe1vnbBNl-4_8QB0i3nBtM4wahB0q0707NbRZEnQ/exec' }}
+          PUSH_REGISTRY_TOKEN: ${{ secrets.PUSH_REGISTRY_TOKEN }}
           PUSH_SUBSCRIPTIONS: ${{ secrets.PUSH_SUBSCRIPTIONS }}
           APP_URL: ${{ vars.APP_URL || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
         run: |
@@ -121,35 +123,76 @@ jobs:
             echo "Žádné změny ke commitu."
           fi
 
-  deploy-pages:
+  build-pages:
     needs: [ generate-briefing ]
     if: always() && (github.event_name == 'push' || needs.generate-briefing.outputs.ran == 'true')
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
 
     steps:
       - name: Checkout nejnovějšího stavu
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
 
-      - name: Příprava statického balíčku (_site = frontend + data + veřejný VAPID klíč)
+      - name: Konfigurace GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Příprava statického balíčku (_site = frontend + data + push-config.json)
         env:
           VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          PUSH_REGISTRY_URL: ${{ secrets.PUSH_REGISTRY_URL || 'https://script.google.com/macros/s/AKfycbzpLSjM0RqHGapYryW_45KINB_flVJe1vnbBNl-4_8QB0i3nBtM4wahB0q0707NbRZEnQ/exec' }}
         run: |
+          rm -rf _site
           mkdir -p _site/data
           cp -r frontend/* _site/
           cp -r data/* _site/data/
-          python -c 'import json, os; open("_site/data/push-config.json", "w", encoding="utf-8").write(json.dumps({"vapid_public_key": os.getenv("VAPID_PUBLIC_KEY", "").strip()}, indent=2))'
+          python3 -c 'import json, os; open("_site/data/push-config.json", "w", encoding="utf-8").write(json.dumps({"vapid_public_key": os.getenv("VAPID_PUBLIC_KEY", "").strip(), "registry_url": os.getenv("PUSH_REGISTRY_URL", "").strip()}, indent=2))'
           touch _site/.nojekyll
 
-      - name: Nahrání GitHub Pages artefaktu
-        uses: actions/upload-pages-artifact@v3
+      - name: Ověření obsahu složky _site před nahráním artefaktu
+        run: |
+          test -f _site/index.html
+          test -f _site/sw.js
+          test -f _site/data/latest.json
+          test -f _site/data/push-config.json
+          echo "Počet souborů v _site: $(find _site -type f | wc -l)"
+          ls -la _site
+
+      - name: Nahrání GitHub Pages artefaktu (github-pages)
+        uses: actions/upload-pages-artifact@v5
         with:
+          name: github-pages
           path: '_site'
+
+  deploy-pages:
+    needs: [ build-pages ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment-retry.outputs.page_url }}
+
+    steps:
+      - name: Krátká pauza pro synchronizaci GitHub Artifact API
+        run: sleep 5
 
       - name: Nasazení na GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages
+
+      - name: Automatický retry nasazení (při přechodné prodlevě API)
+        id: deployment-retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages

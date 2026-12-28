@@ -16,10 +16,10 @@ jobs:
 
     steps:
       - name: Checkout repozitáře
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Nastavení Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
           cache: 'pip'
@@ -34,6 +34,8 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT || 'mailto:prehled-hn@example.com' }}
+          PUSH_REGISTRY_URL: ${{ secrets.PUSH_REGISTRY_URL || 'https://script.google.com/macros/s/AKfycbzpLSjM0RqHGapYryW_45KINB_flVJe1vnbBNl-4_8QB0i3nBtM4wahB0q0707NbRZEnQ/exec' }}
+          PUSH_REGISTRY_TOKEN: ${{ secrets.PUSH_REGISTRY_TOKEN }}
           PUSH_SUBSCRIPTIONS: ${{ secrets.PUSH_SUBSCRIPTIONS }}
           APP_URL: ${{ vars.APP_URL || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
         run: python backend/check_breaking.py

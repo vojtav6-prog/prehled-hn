@@ -197,27 +197,21 @@
           </div>
         </div>
 
-        <!-- Nativní Web Push notifikace (pro vás i rodinu) -->
+        <!-- Plně automatické Web Push notifikace (Google Apps Script registr) -->
         <div class="settings-section">
-          <h3 class="settings-heading">Ranní notifikace (Web Push · pro rodinu)</h3>
-          <p class="settings-hint">Zdarma bez externích aplikací. Každý člen rodiny si v telefonu povolí notifikace, zkopíruje svůj odběr a přidá ho do pole <code>PUSH_SUBSCRIPTIONS</code> v GitHub Secrets.</p>
+          <h3 class="settings-heading">Ranní notifikace</h3>
+          <p class="settings-hint">Ranní upozornění v 7:00 přímo do tohoto telefonu. Stačí jedno klepnutí – funguje pro vás i kohokoli z rodiny bez kopírování klíčů.</p>
 
-          <div class="push-status-line" id="push-status-line">Stav: zjišťuji podporu prohlížeče…</div>
+          <div class="push-status-line" id="push-status-line">Zjišťuji stav notifikací…</div>
 
           <div class="push-actions">
             <button type="button" class="btn-solid" id="btn-enable-push">Povolit ranní notifikace</button>
-            <button type="button" class="btn-outline" id="btn-copy-subscription" hidden>Zkopírovat PushSubscription</button>
-            <button type="button" class="btn-ghost" id="btn-disable-push" hidden>Zrušit odběr</button>
-          </div>
-
-          <div class="push-sub-box" id="push-sub-box" hidden>
-            <label class="block-label" for="push-sub-output">Váš PushSubscription JSON (přidejte do pole <code>PUSH_SUBSCRIPTIONS</code>):</label>
-            <textarea id="push-sub-output" class="push-textarea" rows="4" readonly spellcheck="false"></textarea>
+            <button type="button" class="btn-outline" id="btn-disable-push" hidden>Odhlásit notifikace</button>
           </div>
 
           <details class="vapid-manual-details" id="vapid-manual-details">
             <summary>Pokročilé: ruční zadání veřejného VAPID klíče</summary>
-            <p class="settings-hint">Na GitHub Pages se <code>VAPID_PUBLIC_KEY</code> načítá automaticky ze Secrets. Zde jej můžete zadat ručně při lokálním testování.</p>
+            <p class="settings-hint">Na GitHub Pages se <code>VAPID_PUBLIC_KEY</code> načítá automaticky ze Secrets. Zde jej můžete doplnit jen při lokálním testování.</p>
             <input type="text" id="input-vapid-public" class="text-input" placeholder="Vložte VAPID_PUBLIC_KEY…" autocomplete="off" spellcheck="false" />
           </details>
         </div>

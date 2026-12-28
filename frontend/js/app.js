@@ -6,7 +6,15 @@
  * - Archiv omezený na posledních 5 dnů
  */
 
-import { loadArchiveEdition, loadArchiveIndex, loadLatestEdition, loadPushConfig } from './data.js';
+import {
+  DEFAULT_PUSH_REGISTRY_URL,
+  loadArchiveEdition,
+  loadArchiveIndex,
+  loadLatestEdition,
+  loadPushConfig,
+  registerPushSubscription,
+  unregisterPushSubscription,
+} from './data.js';
 import { BriefingPlayer, formatTime } from './player.js';
 import {
   DEFAULT_TOPIC_WEIGHTS,
@@ -42,7 +50,7 @@ const state = {
   deferredInstallPrompt: null,
   swRegistration: null,
   serverVapidPublicKey: '',
-  currentPushSubscriptionJson: '',
+  pushRegistryUrl: DEFAULT_PUSH_REGISTRY_URL,
 };
 
 let player;
@@ -502,16 +510,16 @@ function getEffectiveVapidPublicKey() {
 async function refreshPushUi() {
   const statusEl = document.getElementById('push-status-line');
   const enableBtn = document.getElementById('btn-enable-push');
-  const copyBtn = document.getElementById('btn-copy-subscription');
   const disableBtn = document.getElementById('btn-disable-push');
-  const subBox = document.getElementById('push-sub-box');
-  const subOut = document.getElementById('push-sub-output');
 
   if (!statusEl || !enableBtn) return;
 
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
-    statusEl.textContent = 'Stav: Tento prohlížeč nepodporuje Web Push (na iOS nejprve přidejte aplikaci na plochu).';
+    statusEl.textContent = 'Tento prohlížeč nepodporuje Web Push (na iOS nejprve přidejte aplikaci na plochu).';
+    statusEl.classList.remove('is-active');
+    enableBtn.hidden = false;
     enableBtn.disabled = true;
+    if (disableBtn) disableBtn.hidden = true;
     return;
   }
 
@@ -521,29 +529,26 @@ async function refreshPushUi() {
     const existing = await reg.pushManager.getSubscription();
 
     if (existing) {
-      const jsonStr = JSON.stringify(existing.toJSON());
-      state.currentPushSubscriptionJson = jsonStr;
-      statusEl.textContent = 'Stav: Notifikace povoleny · odběr je aktivní.';
-      enableBtn.textContent = 'Obnovit odběr notifikací';
-      if (copyBtn) copyBtn.hidden = false;
+      statusEl.textContent = '✓ Ranní notifikace jsou aktivní';
+      statusEl.classList.add('is-active');
+      enableBtn.hidden = true;
       if (disableBtn) disableBtn.hidden = false;
-      if (subBox) subBox.hidden = false;
-      if (subOut) subOut.value = jsonStr;
     } else {
-      state.currentPushSubscriptionJson = '';
       const perm = Notification.permission;
       statusEl.textContent =
         perm === 'denied'
-          ? 'Stav: Notifikace jsou v prohlížeči zablokovány (povolte je v nastavení webu).'
-          : 'Stav: Zatím nepovoleno.';
+          ? 'Notifikace jsou v prohlížeči zablokovány (povolte je v nastavení webu).'
+          : 'Ranní notifikace nejsou zapnuté.';
+      statusEl.classList.remove('is-active');
+      enableBtn.hidden = false;
+      enableBtn.disabled = false;
       enableBtn.textContent = 'Povolit ranní notifikace';
-      if (copyBtn) copyBtn.hidden = true;
       if (disableBtn) disableBtn.hidden = true;
-      if (subBox) subBox.hidden = true;
     }
   } catch (err) {
     console.warn('Chyba zjišťování stavu Web Push:', err);
-    statusEl.textContent = 'Stav: Nepodařilo se ověřit stav notifikací.';
+    statusEl.textContent = 'Nepodařilo se ověřit stav notifikací.';
+    statusEl.classList.remove('is-active');
   }
 }
 
@@ -561,6 +566,12 @@ async function enableWebPush() {
     return;
   }
 
+  const enableBtn = document.getElementById('btn-enable-push');
+  if (enableBtn) {
+    enableBtn.disabled = true;
+    enableBtn.textContent = 'Aktivuji notifikace…';
+  }
+
   try {
     const permission = await Notification.requestPermission();
     if (permission !== 'granted') {
@@ -572,43 +583,53 @@ async function enableWebPush() {
     const reg = state.swRegistration || (await navigator.serviceWorker.ready);
     state.swRegistration = reg;
 
-    const existing = await reg.pushManager.getSubscription();
-    if (existing) {
-      await existing.unsubscribe();
+    let subscription = await reg.pushManager.getSubscription();
+    if (!subscription) {
+      subscription = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(vapidKey),
+      });
     }
 
-    const subscription = await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(vapidKey),
-    });
-
-    const jsonStr = JSON.stringify(subscription.toJSON());
-    state.currentPushSubscriptionJson = jsonStr;
+    await registerPushSubscription(state.pushRegistryUrl, subscription.toJSON());
     await refreshPushUi();
-
-    try {
-      await navigator.clipboard.writeText(jsonStr);
-      showToast('Notifikace povoleny a PushSubscription zkopírován!');
-    } catch {
-      showToast('Notifikace povoleny – zkopírujte PushSubscription níže.');
-    }
+    showToast('Ranní notifikace jsou aktivní');
   } catch (err) {
     console.error('Chyba aktivace Web Push:', err);
-    showToast('Aktivace notifikací selhala – zkontrolujte VAPID_PUBLIC_KEY.');
+    await refreshPushUi();
+    showToast('Aktivace notifikací se nepodařila – zkuste to prosím znovu.');
   }
 }
 
 async function disableWebPush() {
+  const disableBtn = document.getElementById('btn-disable-push');
+  if (disableBtn) {
+    disableBtn.disabled = true;
+    disableBtn.textContent = 'Odhlašuji…';
+  }
+
   try {
     const reg = state.swRegistration || (await navigator.serviceWorker.ready);
     const existing = await reg.pushManager.getSubscription();
     if (existing) {
+      const subJson = existing.toJSON();
+      try {
+        await unregisterPushSubscription(state.pushRegistryUrl, subJson);
+      } catch (err) {
+        console.warn('Odhlášení v registru selhalo (odhlásím lokálně):', err);
+      }
       await existing.unsubscribe();
     }
     await refreshPushUi();
-    showToast('Odběr notifikací zrušen');
-  } catch {
-    showToast('Nepodařilo se zrušit odběr.');
+    showToast('Ranní notifikace byly odhlášeny');
+  } catch (err) {
+    console.error('Chyba při odhlášení notifikací:', err);
+    showToast('Nepodařilo se odhlásit notifikace.');
+  } finally {
+    if (disableBtn) {
+      disableBtn.disabled = false;
+      disableBtn.textContent = 'Odhlásit notifikace';
+    }
   }
 }
 
@@ -757,18 +778,6 @@ function bindSettingsEvents() {
 
   document.getElementById('btn-enable-push')?.addEventListener('click', () => enableWebPush());
   document.getElementById('btn-disable-push')?.addEventListener('click', () => disableWebPush());
-
-  document.getElementById('btn-copy-subscription')?.addEventListener('click', async () => {
-    if (!state.currentPushSubscriptionJson) return;
-    try {
-      await navigator.clipboard.writeText(state.currentPushSubscriptionJson);
-      showToast('PushSubscription zkopírován do schránky');
-    } catch {
-      const ta = document.getElementById('push-sub-output');
-      ta?.select();
-      showToast('Označeno – zkopírujte přes Ctrl+C / Kopírovat');
-    }
-  });
 
   document.getElementById('input-vapid-public')?.addEventListener('input', (e) => {
     state.settings.vapid_public_key_manual = e.currentTarget.value.trim();
@@ -979,6 +988,7 @@ function init() {
 
   loadPushConfig().then((cfg) => {
     state.serverVapidPublicKey = cfg.vapid_public_key || '';
+    state.pushRegistryUrl = cfg.registry_url || DEFAULT_PUSH_REGISTRY_URL;
     refreshPushUi();
   });
 

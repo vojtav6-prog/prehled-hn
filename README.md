@@ -18,9 +18,9 @@ Automatický ranní briefing doručovaný každé ráno v **7:00 českého času
 
 ---
 
-## Jednorázové nastavení Web Push (VAPID klíče + rodina)
+## Jednorázové nastavení automatických Web Push notifikací
 
-1. Vygenerujte si jednorázově vlastní VAPID klíče:
+1. Vygenerujte si jednorázově VAPID klíče:
    ```powershell
    python backend/generate_vapid.py
    ```
@@ -28,14 +28,10 @@ Automatický ranní briefing doručovaný každé ráno v **7:00 českého času
    - **`GEMINI_API_KEY`** – bezplatný klíč z [Google AI Studio](https://aistudio.google.com/apikey)
    - **`VAPID_PUBLIC_KEY`** – veřejný klíč z `generate_vapid.py`
    - **`VAPID_PRIVATE_KEY`** – privátní klíč z `generate_vapid.py`
-   - **`PUSH_SUBSCRIPTIONS`** – JSON pole odběrů všech telefonů v rodině:
-     ```json
-     [
-       { "endpoint": "...", "keys": { "p256dh": "...", "auth": "..." } },
-       { "endpoint": "...", "keys": { "p256dh": "...", "auth": "..." } }
-     ]
-     ```
-3. Každý člen rodiny otevře aplikaci v mobilu → **Nastavení → Povolit ranní notifikace** → **Zkopírovat PushSubscription** a pošle vám svůj objekt, který přidáte do pole `PUSH_SUBSCRIPTIONS`.
+   - **`PUSH_REGISTRY_URL`** – URL vašeho Google Apps Script registru odběratelů
+   - **`PUSH_REGISTRY_TOKEN`** – tajný čtecí token pro `GET ?token=...` v Google Apps Scriptu
+   - *(Volitelně fallback `PUSH_SUBSCRIPTIONS` – není potřeba, pokud používáte registr)*
+3. Vy i kdokoli z rodiny pak jen v mobilu otevřete aplikaci → **Nastavení → Povolit ranní notifikace** – telefon se automaticky zaregistruje do Google Sheetu a každé ráno v 7:00 dostane notifikaci. Neplatné nebo odinstalované odběry (HTTP 404/410) se z registru automaticky odhlásí.
 
 ### Volitelné: Akutní Breaking News notifikace
 V **Settings → Secrets and variables → Actions → Variables** přidejte proměnnou `ENABLE_BREAKING_ALERTS` s hodnotou `true`. Workflow `breaking-news.yml` pak v pracovní dny každé 2 hodiny kontroluje náhlé tržní šoky a mimořádná rozhodnutí ČNB a odešle urgentní Web Push notifikaci.

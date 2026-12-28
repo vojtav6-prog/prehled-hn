@@ -1109,10 +1109,14 @@ body {
 }
 
 .push-status-line {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--text-secondary);
   margin-bottom: 10px;
+}
+
+.push-status-line.is-active {
+  color: var(--positive);
 }
 
 .push-actions {
