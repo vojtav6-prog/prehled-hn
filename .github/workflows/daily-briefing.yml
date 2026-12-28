@@ -10,11 +10,12 @@ on:
     paths:
       - 'frontend/**'
       - 'data/**'
+      - 'config/**'
       - '.github/workflows/daily-briefing.yml'
   workflow_dispatch:
     inputs:
       voice:
-        description: 'Výchozí hlas (vždy se ale vygenerují všechny 4 hlasy pro přepínání za běhu)'
+        description: 'Výchozí varianta hlasu Antonín (vždy se vygenerují obě varianty)'
         required: false
         type: choice
         default: ''
@@ -22,8 +23,6 @@ on:
           - ''
           - 'antonin'
           - 'antonin_hlubsi'
-          - 'vlasta'
-          - 'vlasta_klidna'
       length:
         description: 'Délka briefingu (volitelné přepsání)'
         required: false
@@ -35,7 +34,7 @@ on:
           - 'standard'
           - 'deep'
       skip_notify:
-        description: 'Neodesílat ntfy.sh push notifikaci'
+        description: 'Neodesílat Web Push notifikaci'
         required: false
         type: boolean
         default: false
@@ -88,15 +87,18 @@ jobs:
         if: steps.check-time.outputs.should_run == 'true'
         run: pip install -r backend/requirements.txt
 
-      - name: Generování chybějících ukázek hlasů (edge-tts)
+      - name: Generování chybějících ukázek hlasů Antonín (edge-tts)
         if: steps.check-time.outputs.should_run == 'true'
         run: python backend/generate_voice_samples.py
 
-      - name: Vygenerování ranního briefingu a všech 4 hlasových MP3 (RSS + Gemini + edge-tts + ntfy)
+      - name: Vygenerování ranního briefingu, 2 MP3 Antonín, 5denní úklid a Web Push
         if: steps.check-time.outputs.should_run == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT || 'mailto:prehled-hn@example.com' }}
+          PUSH_SUBSCRIPTIONS: ${{ secrets.PUSH_SUBSCRIPTIONS }}
           APP_URL: ${{ vars.APP_URL || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
         run: |
           ARGS=""
@@ -133,11 +135,14 @@ jobs:
         with:
           ref: main
 
-      - name: Příprava statického balíčku (_site = frontend + data)
+      - name: Příprava statického balíčku (_site = frontend + data + veřejný VAPID klíč)
+        env:
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
         run: |
           mkdir -p _site/data
           cp -r frontend/* _site/
           cp -r data/* _site/data/
+          python -c 'import json, os; open("_site/data/push-config.json", "w", encoding="utf-8").write(json.dumps({"vapid_public_key": os.getenv("VAPID_PUBLIC_KEY", "").strip()}, indent=2))'
           touch _site/.nojekyll
 
       - name: Nahrání GitHub Pages artefaktu

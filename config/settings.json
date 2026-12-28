@@ -3,41 +3,20 @@
   "voice": "antonin",
   "playback_rate": 1.0,
   "briefing_length": "standard",
-  "ntfy_topic": "",
-  "retention_days": 14,
+  "retention_days": 5,
   "include_markets_in_visual": true,
   "include_markets_in_audio": false,
-  "sections": {
-    "nemovitosti_stavba": {
-      "label": "Nemovitosti a stavba",
-      "description": "Hlavní téma: ceny bytů, hypotéky, nájmy, development, stavební náklady a územní plánování",
-      "visual": true,
-      "audio": true
-    },
-    "makro_politika": {
-      "label": "Makro a politika",
-      "description": "Makroekonomie, ČNB, úrokové sazby, daně, rozpočet, EU",
-      "visual": true,
-      "audio": true
-    },
-    "byznys_firmy": {
-      "label": "Byznys a firmy",
-      "description": "Hlavní zprávy z českého a světového byznysu a firem",
-      "visual": true,
-      "audio": true
-    },
-    "investice_trhy": {
-      "label": "Investice a trhy",
-      "description": "Trendy na trzích, akcie, dluhopisy, strategické dopady",
-      "visual": true,
-      "audio": true
-    },
-    "tech_ai": {
-      "label": "Technologie a AI",
-      "description": "Technologie a AI s praktickým dopadem na práci a byznys",
-      "visual": true,
-      "audio": true
-    }
+  "topic_weights": {
+    "nemovitosti_stavba": 35,
+    "makro_politika": 20,
+    "byznys_firmy": 20,
+    "investice_trhy": 15,
+    "tech_ai": 10
+  },
+  "breaking_alerts": {
+    "enabled": false,
+    "fx_threshold_pct": 1.8,
+    "stock_threshold_pct": 5.0
   },
   "market_tickers": [
     { "symbol": "CEZ.PR", "name": "ČEZ", "currency": "CZK" },

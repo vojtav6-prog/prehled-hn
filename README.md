@@ -1,39 +1,41 @@
 # Přehled HN – Ranní ekonomický a realitní briefing (100 % zdarma PWA)
 
-Automatický ranní briefing doručovaný každé ráno v **7:00 českého času** (CET i CEST) s **nemovitostmi a stavebnictvím jako hlavním prvním tématem**, hloubkovou AI analýzou (5–6 minut plynulého poslechu bez zdlouhavých pauz) a **4 samostatnými MP3 hlasy** pro okamžité přepínání za běhu i při zamčeném displeji telefonu (Media Session API).
+Automatický ranní briefing doručovaný každé ráno v **7:00 českého času** (CET i CEST) s procentuálními prioritami témat (výchozí hlavní téma **Nemovitosti a stavba**), 2 variantami hlasu **Antonín** s okamžitým přepínáním za běhu, **nativními Web Push notifikacemi** pro více telefonů v rodině a automatickým 5denním čištěním archivu.
 
 ---
 
-## Jak architektura funguje (0 Kč provoz)
+## Architektura (0 Kč provoz)
 
 | Část | Řešení | Cena |
 | --- | --- | --- |
-| **Sběr zpráv bez blokací** | Čisté RSS kanály s prioritou pro nemovitosti, hypotéky, development a územní plánování + `hn.cz` přes Google News, ČTK, E15, Kurzy.cz, Seznam Zprávy | Zdarma |
-| **Kurzy měn a burza** | Oficiální denní kurzovní lístek ČNB + `yfinance` (Pražská burza) – **pouze vizuálně / nečte se** | Zdarma |
-| **Analytický scénář** | Google **Gemini API (Free Tier)** – nemovitosti jako 1. hlavní sekce, celkem 5–6 minut hloubkového komentáře | Zdarma |
-| **4 hlasy za běhu (MP3)** | **`edge-tts`** + zkrácení pauz přes `ffmpeg` – každé ráno se vygenerují všechny 4 MP3 (`antonin`, `antonin_hlubsi`, `vlasta`, `vlasta_klidna`) | Zdarma |
-| **Automatizace 7:00** | **GitHub Actions** | Zdarma |
-| **Hosting mobilní PWA** | **GitHub Pages** | Zdarma |
-| **Ranní push notifikace** | **`ntfy.sh`** + mobilní aplikace ntfy | Zdarma |
+| **Sběr zpráv** | Čisté RSS kanály (nemovitosti, hypotéky, `hn.cz` přes Google News, ČTK, E15, Kurzy.cz, Seznam Zprávy) | Zdarma |
+| **Kurzy měn a burza** | Denní kurzovní lístek ČNB + `yfinance` (Pražská burza) – **pouze vizuálně / nečte se** | Zdarma |
+| **Analytický scénář** | Google **Gemini API (Free Tier)** – délka 5–6 min rozdělená podle procentuálních priorit témat | Zdarma |
+| **Hlas Antonín (MP3)** | **`edge-tts`** – `antonin` (`+8%`) a `antonin_hlubsi` (`+5%`, `-4Hz`) s okamžitým přepínáním za běhu | Zdarma |
+| **Nativní notifikace** | **Web Push (`pywebpush` + VAPID)** přímo z PWA pro více telefonů v rodině (`PUSH_SUBSCRIPTIONS`) | Zdarma |
+| **Úklid archivu** | Automatické mazání archivních JSON i MP3 starších než **5 dní** | Zdarma |
+| **Hosting & automat** | **GitHub Pages** + **GitHub Actions** (+ volitelný Breaking News workflow) | Zdarma |
 
 ---
 
-## 4 hlasy s instantním přepínáním během poslechu
+## Jednorázové nastavení Web Push (VAPID klíče + rodina)
 
-- `antonin` – **Antonín (mužský, svižný)** (`cs-CZ-AntoninNeural`, `rate="+8%"`)
-- `antonin_hlubsi` – **Antonín (hlubší, zpravodajský)** (`cs-CZ-AntoninNeural`, `rate="+5%"`, `pitch="-4Hz"`)
-- `vlasta` – **Vlasta (ženský, svižný)** (`cs-CZ-VlastaNeural`, `rate="+8%"`)
-- `vlasta_klidna` – **Vlasta (klidnější, rozhlasový)** (`cs-CZ-VlastaNeural`, `rate="+5%"`, `pitch="-3Hz"`)
+1. Vygenerujte si jednorázově vlastní VAPID klíče:
+   ```powershell
+   python backend/generate_vapid.py
+   ```
+2. V repozitáři otevřete **Settings → Secrets and variables → Actions → Secrets** a doplňte:
+   - **`GEMINI_API_KEY`** – bezplatný klíč z [Google AI Studio](https://aistudio.google.com/apikey)
+   - **`VAPID_PUBLIC_KEY`** – veřejný klíč z `generate_vapid.py`
+   - **`VAPID_PRIVATE_KEY`** – privátní klíč z `generate_vapid.py`
+   - **`PUSH_SUBSCRIPTIONS`** – JSON pole odběrů všech telefonů v rodině:
+     ```json
+     [
+       { "endpoint": "...", "keys": { "p256dh": "...", "auth": "..." } },
+       { "endpoint": "...", "keys": { "p256dh": "...", "auth": "..." } }
+     ]
+     ```
+3. Každý člen rodiny otevře aplikaci v mobilu → **Nastavení → Povolit ranní notifikace** → **Zkopírovat PushSubscription** a pošle vám svůj objekt, který přidáte do pole `PUSH_SUBSCRIPTIONS`.
 
-Přepnutí hlasu přímo v mini-přehrávači nebo v Nastavení si zapamatuje přesnou sekundu i stav přehrávání a okamžitě pokračuje v novém hlasu.
-
----
-
-## Nastavení na GitHubu (zdarma)
-
-1. Získejte bezplatný klíč na [Google AI Studio – API Keys](https://aistudio.google.com/apikey).
-2. V repozitáři přejděte do **Settings → Secrets and variables → Actions** a přidejte:
-   - **`GEMINI_API_KEY`** – klíč z Google AI Studio.
-   - **`NTFY_TOPIC`** – vámi zvolený soukromý název kanálu na `ntfy.sh`.
-3. V **Settings → Pages** nastavte *Source: **GitHub Actions***.
-4. V záložce **Actions → Ranní Přehled HN & GitHub Pages Deploy → Run workflow** spusťte čerstvé vydání.
+### Volitelné: Akutní Breaking News notifikace
+V **Settings → Secrets and variables → Actions → Variables** přidejte proměnnou `ENABLE_BREAKING_ALERTS` s hodnotou `true`. Workflow `breaking-news.yml` pak v pracovní dny každé 2 hodiny kontroluje náhlé tržní šoky a mimořádná rozhodnutí ČNB a odešle urgentní Web Push notifikaci.

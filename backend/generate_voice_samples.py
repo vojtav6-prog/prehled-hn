@@ -1,4 +1,4 @@
-"""Vygeneruje skutečné MP3 ukázky pro všechny 4 hlasy (edge-tts)."""
+"""Vygeneruje skutečné MP3 ukázky pro obě varianty hlasu Antonín (edge-tts)."""
 
 from __future__ import annotations
 
@@ -15,12 +15,6 @@ SAMPLE_TEXTS: dict[str, str] = {
     ),
     "antonin_hlubsi": (
         "Dobré ráno, tady je Přehled HN. Posloucháte hlubší zpravodajský hlas Antonín pro klidný ranní přehled ekonomiky."
-    ),
-    "vlasta": (
-        "Dobré ráno, tady je váš Přehled HN. Posloucháte svižný hlas Vlasta, podíváme se na hypotéky, ceny bytů i dnešní byznys."
-    ),
-    "vlasta_klidna": (
-        "Dobré ráno, tady je Přehled HN. Posloucháte klidnější rozhlasový hlas Vlasta pro příjemný ranní poslech."
     ),
 }
 

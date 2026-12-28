@@ -1,5 +1,5 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "is_live": true,
   "date": "2026-12-28",
   "display_date": "28.12.2026",
@@ -270,120 +270,6 @@
             "end_sec": 301.01
           }
         ]
-      },
-      "vlasta": {
-        "id": "vlasta",
-        "ready": true,
-        "file": "data/audio/2026-12-28_vlasta.mp3",
-        "latest_file": "data/audio/latest_vlasta.mp3",
-        "tts_voice": "cs-CZ-VlastaNeural",
-        "voice_label": "Vlasta (ženský, svižný)",
-        "short_label": "Vlasta",
-        "rate": "+8%",
-        "pitch": "+0Hz",
-        "duration_sec": 352.9,
-        "size_kb": 2068.0,
-        "chapters": [
-          {
-            "id": "intro",
-            "label": "Úvod",
-            "start_sec": 0.0,
-            "end_sec": 21.65
-          },
-          {
-            "id": "nemovitosti_stavba",
-            "label": "Nemovitosti a stavba",
-            "start_sec": 21.65,
-            "end_sec": 140.28
-          },
-          {
-            "id": "makro_politika",
-            "label": "Makro a politika",
-            "start_sec": 140.28,
-            "end_sec": 195.41
-          },
-          {
-            "id": "byznys_firmy",
-            "label": "Byznys a firmy",
-            "start_sec": 195.41,
-            "end_sec": 244.42
-          },
-          {
-            "id": "investice_trhy",
-            "label": "Investice a trhy",
-            "start_sec": 244.42,
-            "end_sec": 292.63
-          },
-          {
-            "id": "tech_ai",
-            "label": "Technologie a AI",
-            "start_sec": 292.63,
-            "end_sec": 338.95
-          },
-          {
-            "id": "outro",
-            "label": "Závěr",
-            "start_sec": 338.95,
-            "end_sec": 352.94
-          }
-        ]
-      },
-      "vlasta_klidna": {
-        "id": "vlasta_klidna",
-        "ready": true,
-        "file": "data/audio/2026-12-28_vlasta_klidna.mp3",
-        "latest_file": "data/audio/latest_vlasta_klidna.mp3",
-        "tts_voice": "cs-CZ-VlastaNeural",
-        "voice_label": "Vlasta (klidnější, rozhlasový)",
-        "short_label": "Vlasta klidná",
-        "rate": "+5%",
-        "pitch": "-3Hz",
-        "duration_sec": 363.0,
-        "size_kb": 2127.1,
-        "chapters": [
-          {
-            "id": "intro",
-            "label": "Úvod",
-            "start_sec": 0.0,
-            "end_sec": 22.27
-          },
-          {
-            "id": "nemovitosti_stavba",
-            "label": "Nemovitosti a stavba",
-            "start_sec": 22.27,
-            "end_sec": 144.29
-          },
-          {
-            "id": "makro_politika",
-            "label": "Makro a politika",
-            "start_sec": 144.29,
-            "end_sec": 200.98
-          },
-          {
-            "id": "byznys_firmy",
-            "label": "Byznys a firmy",
-            "start_sec": 200.98,
-            "end_sec": 251.4
-          },
-          {
-            "id": "investice_trhy",
-            "label": "Investice a trhy",
-            "start_sec": 251.4,
-            "end_sec": 301.01
-          },
-          {
-            "id": "tech_ai",
-            "label": "Technologie a AI",
-            "start_sec": 301.01,
-            "end_sec": 348.65
-          },
-          {
-            "id": "outro",
-            "label": "Závěr",
-            "start_sec": 348.65,
-            "end_sec": 363.02
-          }
-        ]
       }
     }
   },
@@ -501,5 +387,12 @@
         }
       ]
     }
-  ]
+  ],
+  "topic_weights": {
+    "nemovitosti_stavba": 35,
+    "makro_politika": 20,
+    "byznys_firmy": 20,
+    "investice_trhy": 15,
+    "tech_ai": 10
+  }
 }

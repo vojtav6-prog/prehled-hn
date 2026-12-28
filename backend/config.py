@@ -1,4 +1,4 @@
-"""Konfigurace projektu Přehled HN (4 hlasy generované denně, nemovitosti jako hlavní téma)."""
+"""Konfigurace projektu Přehled HN (pouze hlasy Antonín, procentuální priority témat, 5denní archiv)."""
 
 from __future__ import annotations
 
@@ -22,7 +22,6 @@ PRAGUE_TZ = ZoneInfo("Europe/Prague")
 
 load_dotenv(ROOT_DIR / ".env")
 
-# Nemovitosti a stavba jsou VŽDY první (hlavní sekce briefingu v audiu i na stránce)
 SECTION_ORDER = [
     "nemovitosti_stavba",
     "makro_politika",
@@ -31,44 +30,46 @@ SECTION_ORDER = [
     "tech_ai",
 ]
 
+DEFAULT_TOPIC_WEIGHTS: dict[str, int] = {
+    "nemovitosti_stavba": 35,
+    "makro_politika": 20,
+    "byznys_firmy": 20,
+    "investice_trhy": 15,
+    "tech_ai": 10,
+}
+
 SECTION_META: dict[str, dict[str, str]] = {
     "nemovitosti_stavba": {
         "label": "Nemovitosti a stavba",
         "short_label": "Nemovitosti",
-        "description": "Hlavní téma: ceny bytů, hypotéky, nájmy, development, stavební náklady a územní plánování",
-        "icon": "building",
+        "description": "Ceny bytů, hypotéky, nájmy, development, stavební náklady a územní plánování",
     },
     "makro_politika": {
         "label": "Makro a politika",
         "short_label": "Makro",
         "description": "Makroekonomie, ČNB, úrokové sazby, daně, rozpočet, EU",
-        "icon": "landmark",
     },
     "byznys_firmy": {
         "label": "Byznys a firmy",
         "short_label": "Byznys",
         "description": "Hlavní zprávy z českého a světového byznysu a firem",
-        "icon": "briefcase",
     },
     "investice_trhy": {
         "label": "Investice a trhy",
         "short_label": "Investice",
         "description": "Trendy na trzích, akcie, dluhopisy, strategické dopady",
-        "icon": "trending-up",
     },
     "tech_ai": {
         "label": "Technologie a AI",
         "short_label": "Tech & AI",
         "description": "Technologie a AI s praktickým dopadem na práci a byznys",
-        "icon": "cpu",
     },
 }
 
+# Pouze varianty hlasu Antonín (Vlasta byla odebrána)
 VOICE_ORDER = [
     "antonin",
     "antonin_hlubsi",
-    "vlasta",
-    "vlasta_klidna",
 ]
 
 VOICE_PRESETS: dict[str, dict[str, str]] = {
@@ -78,7 +79,7 @@ VOICE_PRESETS: dict[str, dict[str, str]] = {
         "rate": "+8%",
         "pitch": "+0Hz",
         "label": "Antonín (mužský, svižný)",
-        "short_label": "Antonín",
+        "short_label": "Antonín svižný",
         "sample_file": "sample-antonin.mp3",
     },
     "antonin_hlubsi": {
@@ -90,24 +91,6 @@ VOICE_PRESETS: dict[str, dict[str, str]] = {
         "short_label": "Antonín hlubší",
         "sample_file": "sample-antonin_hlubsi.mp3",
     },
-    "vlasta": {
-        "id": "vlasta",
-        "voice": "cs-CZ-VlastaNeural",
-        "rate": "+8%",
-        "pitch": "+0Hz",
-        "label": "Vlasta (ženský, svižný)",
-        "short_label": "Vlasta",
-        "sample_file": "sample-vlasta.mp3",
-    },
-    "vlasta_klidna": {
-        "id": "vlasta_klidna",
-        "voice": "cs-CZ-VlastaNeural",
-        "rate": "+5%",
-        "pitch": "-3Hz",
-        "label": "Vlasta (klidnější, rozhlasový)",
-        "short_label": "Vlasta klidná",
-        "sample_file": "sample-vlasta_klidna.mp3",
-    },
 }
 
 LEGACY_VOICE_ALIASES = {
@@ -115,20 +98,57 @@ LEGACY_VOICE_ALIASES = {
     "antonin_standard": "antonin",
     "antonin_fast": "antonin",
     "antonin_news": "antonin_hlubsi",
-    "cs-CZ-VlastaNeural": "vlasta",
-    "vlasta_standard": "vlasta",
-    "vlasta_fast": "vlasta",
-    "vlasta_radio": "vlasta_klidna",
 }
 
 DEFAULT_VOICE_PRESET = "antonin"
 
 
 def resolve_voice_preset(voice_key: str | None) -> dict[str, str]:
-    """Převede ID hlasu (nebo starý alias) na platnou konfiguraci."""
+    """Převede ID hlasu na platnou variantu hlasu Antonín."""
     raw = (voice_key or "").strip()
     mapped = LEGACY_VOICE_ALIASES.get(raw, raw)
     return VOICE_PRESETS.get(mapped, VOICE_PRESETS[DEFAULT_VOICE_PRESET])
+
+
+def normalize_topic_weights(raw_weights: dict[str, Any] | None) -> dict[str, int]:
+    """Normalizuje váhy témat tak, aby součet byl přesně 100 % (při zachování 0 % jako vypnuté)."""
+    cleaned: dict[str, float] = {}
+    for sec_id in SECTION_ORDER:
+        val = 0.0
+        if isinstance(raw_weights, dict) and sec_id in raw_weights:
+            try:
+                val = max(0.0, float(raw_weights[sec_id]))
+            except (TypeError, ValueError):
+                val = 0.0
+        else:
+            val = float(DEFAULT_TOPIC_WEIGHTS[sec_id])
+        cleaned[sec_id] = val
+
+    total = sum(cleaned.values())
+    if total <= 0:
+        return dict(DEFAULT_TOPIC_WEIGHTS)
+
+    exact = {k: (v / total) * 100.0 for k, v in cleaned.items()}
+    floored = {k: int(exact[k]) for k in SECTION_ORDER}
+    remainder = 100 - sum(floored.values())
+
+    # Metoda největších zbytků
+    by_frac = sorted(SECTION_ORDER, key=lambda k: exact[k] - floored[k], reverse=True)
+    for k in by_frac[:remainder]:
+        floored[k] += 1
+
+    return floored
+
+
+def get_ordered_active_sections(weights: dict[str, int]) -> list[tuple[str, int]]:
+    """Vrátí seznam aktivních sekcí (>0 %) seřazených sestupně podle priority (při shodě dle SECTION_ORDER)."""
+    indexed = [
+        (sec_id, int(weights.get(sec_id, 0)), SECTION_ORDER.index(sec_id))
+        for sec_id in SECTION_ORDER
+        if int(weights.get(sec_id, 0)) > 0
+    ]
+    indexed.sort(key=lambda item: (-item[1], item[2]))
+    return [(sec_id, w) for sec_id, w, _ in indexed]
 
 
 LENGTH_PROFILES = {
@@ -136,24 +156,18 @@ LENGTH_PROFILES = {
         "label": "Rychlý (~3 min)",
         "target_words": 560,
         "min_words": 470,
-        "real_estate_words": "150–180 slov v hlavní sekci Nemovitosti a stavba",
-        "other_section_words": "85–110 slov v každé další sekci",
         "est_minutes": 3,
     },
     "standard": {
         "label": "Standardní (5–6 min)",
         "target_words": 920,
         "min_words": 780,
-        "real_estate_words": "240–290 slov v hlavní sekci Nemovitosti a stavba (2–3 podrobná témata)",
-        "other_section_words": "140–175 slov v každé ze zbylých 4 sekcí",
         "est_minutes": 6,
     },
     "deep": {
         "label": "Hloubkový (~8–9 min)",
         "target_words": 1350,
         "min_words": 1120,
-        "real_estate_words": "340–400 slov v hlavní sekci Nemovitosti a stavba (3 podrobná témata)",
-        "other_section_words": "210–250 slov v každé ze zbylých 4 sekcí",
         "est_minutes": 9,
     },
 }
@@ -238,7 +252,7 @@ CURRENCY_CODES = ["EUR", "USD", "GBP", "CHF"]
 
 
 def load_settings() -> dict[str, Any]:
-    """Načte config/settings.json a doplní případné proměnné prostředí."""
+    """Načte config/settings.json, normalizuje váhy na 100 % a doplní env proměnné."""
     with CONFIG_PATH.open("r", encoding="utf-8") as f:
         settings: dict[str, Any] = json.load(f)
 
@@ -249,8 +263,7 @@ def load_settings() -> dict[str, Any]:
     if env_length in LENGTH_PROFILES:
         settings["briefing_length"] = env_length
 
-    env_ntfy = os.getenv("NTFY_TOPIC", "").strip()
-    if env_ntfy:
-        settings["ntfy_topic"] = env_ntfy
+    settings["retention_days"] = int(settings.get("retention_days", 5))
+    settings["topic_weights"] = normalize_topic_weights(settings.get("topic_weights"))
 
     return settings

@@ -104,18 +104,18 @@
           <div class="ticker-strip stocks-strip" id="stocks-grid"></div>
         </section>
 
-        <!-- Sbalené přehledné tematické karty (Nemovitosti vždy první) -->
+        <!-- Sbalené přehledné tematické karty seřazené dle procentuálních priorit -->
         <section class="articles-feed" id="sections-list" aria-label="Témata dnešního briefingu"></section>
 
         <!-- Stručná patička -->
         <footer class="edition-footer" id="edition-footer"></footer>
       </section>
 
-      <!-- ZÁLOŽKA 2: ARCHIV -->
+      <!-- ZÁLOŽKA 2: ARCHIV (posledních 5 dnů) -->
       <section class="tab-panel" id="tab-archive" role="tabpanel" aria-labelledby="nav-archive" hidden>
         <div class="panel-header">
           <h2>Archiv vydání</h2>
-          <p class="panel-desc">Předchozí ranní přehledy pro zpětné čtení i poslech.</p>
+          <p class="panel-desc">Posledních 5 dostupných dnů pro zpětné čtení i poslech.</p>
         </div>
         <div class="archive-list" id="archive-list"></div>
       </section>
@@ -124,7 +124,7 @@
       <section class="tab-panel" id="tab-settings" role="tabpanel" aria-labelledby="nav-settings" hidden>
         <div class="panel-header">
           <h2>Nastavení</h2>
-          <p class="panel-desc">Vzhled, okamžité přepínání hlasu, sekce a ranní notifikace.</p>
+          <p class="panel-desc">Vzhled, hlas Antonín, procentuální priority témat a nativní notifikace.</p>
         </div>
 
         <!-- Vzhled: Světlý / Tmavý / Podle systému -->
@@ -137,11 +137,11 @@
           </div>
         </div>
 
-        <!-- Hlasy (4 samostatné MP3 – přepínání okamžitě za běhu) -->
+        <!-- Hlas Antonín (2 varianty s okamžitým přepínáním za běhu) -->
         <div class="settings-section">
           <h3 class="settings-heading">Hlas moderátora (okamžité přepínání)</h3>
-          <p class="settings-hint">Každé ráno se generují všechny 4 hlasy zvlášť. Přepnutí hlasu okamžitě pokračuje v poslechu ze stejného místa.</p>
-          <div class="voice-list" id="voice-list" role="radiogroup" aria-label="Výběr hlasu"></div>
+          <p class="settings-hint">Přepnutí mezi variantami hlasu Antonín okamžitě pokračuje v poslechu ze stejné sekundy.</p>
+          <div class="voice-list" id="voice-list" role="radiogroup" aria-label="Výběr hlasu Antonín"></div>
         </div>
 
         <!-- Rychlost a délka -->
@@ -170,46 +170,73 @@
           </div>
         </div>
 
-        <!-- Sekce: Text vs. Audio -->
+        <!-- Procentuální priority témat (posuvníky do 100 %) -->
         <div class="settings-section">
-          <h3 class="settings-heading">Obsah: Text vs. Audio</h3>
-          <p class="settings-hint">Vypnuté kategorie pro audio přehrávač okamžitě přeskakuje.</p>
-
-          <div class="matrix-header">
-            <span>Kategorie</span>
-            <span class="matrix-col">Text</span>
-            <span class="matrix-col">Audio</span>
+          <div class="weights-header">
+            <h3 class="settings-heading">Priority témat</h3>
+            <span class="weights-total-badge" id="weights-total-badge">Celkem: 100 %</span>
           </div>
-          <div id="sections-toggles-list" class="toggles-list"></div>
+          <p class="settings-hint">Posuvníky se automaticky přepočítávají do 100 %. Téma nastavené na <strong>0 %</strong> se přeskočí v textu i v audiu.</p>
+
+          <div id="topic-weights-list" class="weights-list"></div>
+
+          <div class="weights-footer-row">
+            <button type="button" class="btn-outline btn-sm" id="btn-weights-default">Výchozí rozložení</button>
+            <button type="button" class="btn-outline btn-sm" id="btn-weights-equal">Vyrovnat po 20 %</button>
+          </div>
+
+          <div class="markets-toggle-row">
+            <div class="toggle-info">
+              <strong>Kurzy měn a Pražská burza</strong>
+              <span>Zobrazit na úvodní obrazovce (pouze vizuálně, v audiu se nečte)</span>
+            </div>
+            <label class="switch" aria-label="Zobrazit kurzy měn a Pražské burzy">
+              <input type="checkbox" id="toggle-markets-visual" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
         </div>
 
-        <!-- Push notifikace ntfy.sh -->
+        <!-- Nativní Web Push notifikace (pro vás i rodinu) -->
         <div class="settings-section">
-          <h3 class="settings-heading">Ranní push notifikace (ntfy.sh)</h3>
-          <p class="settings-hint">Zdarma bez registrace. Zadejte název svého kanálu a přihlaste se k němu v mobilní aplikaci <strong>ntfy</strong>.</p>
-          <div class="input-group">
-            <span class="input-prefix">ntfy.sh/</span>
-            <input type="text" id="input-ntfy-topic" placeholder="napr-prehled-hn-tajny-4821" autocomplete="off" spellcheck="false" />
+          <h3 class="settings-heading">Ranní notifikace (Web Push · pro rodinu)</h3>
+          <p class="settings-hint">Zdarma bez externích aplikací. Každý člen rodiny si v telefonu povolí notifikace, zkopíruje svůj odběr a přidá ho do pole <code>PUSH_SUBSCRIPTIONS</code> v GitHub Secrets.</p>
+
+          <div class="push-status-line" id="push-status-line">Stav: zjišťuji podporu prohlížeče…</div>
+
+          <div class="push-actions">
+            <button type="button" class="btn-solid" id="btn-enable-push">Povolit ranní notifikace</button>
+            <button type="button" class="btn-outline" id="btn-copy-subscription" hidden>Zkopírovat PushSubscription</button>
+            <button type="button" class="btn-ghost" id="btn-disable-push" hidden>Zrušit odběr</button>
           </div>
-          <div class="ntfy-actions">
-            <a href="https://ntfy.sh" target="_blank" rel="noopener noreferrer" class="btn-outline" id="link-ntfy-open">Otevřít kanál v ntfy.sh ↗</a>
+
+          <div class="push-sub-box" id="push-sub-box" hidden>
+            <label class="block-label" for="push-sub-output">Váš PushSubscription JSON (přidejte do pole <code>PUSH_SUBSCRIPTIONS</code>):</label>
+            <textarea id="push-sub-output" class="push-textarea" rows="4" readonly spellcheck="false"></textarea>
           </div>
+
+          <details class="vapid-manual-details" id="vapid-manual-details">
+            <summary>Pokročilé: ruční zadání veřejného VAPID klíče</summary>
+            <p class="settings-hint">Na GitHub Pages se <code>VAPID_PUBLIC_KEY</code> načítá automaticky ze Secrets. Zde jej můžete zadat ručně při lokálním testování.</p>
+            <input type="text" id="input-vapid-public" class="text-input" placeholder="Vložte VAPID_PUBLIC_KEY…" autocomplete="off" spellcheck="false" />
+          </details>
         </div>
 
-        <!-- Export pro GitHub Actions -->
+        <!-- Export & Sdílení konfigurace -->
         <div class="settings-section">
-          <h3 class="settings-heading">Synchronizace s GitHub Actions</h3>
-          <p class="settings-hint">Nastavení se ukládá lokálně v telefonu (<code>localStorage</code>). Pro uložení do ranního automatu stáhněte <code>settings.json</code> a nahraďte <code>config/settings.json</code>.</p>
+          <h3 class="settings-heading">Export a sdílení konfigurace</h3>
+          <p class="settings-hint">Nastavení se ukládá do <code>localStorage</code>. Pro ranní generátor nahraďte <code>config/settings.json</code> na GitHubu, nebo pošlete nastavení rodině odkazem.</p>
           <div class="export-actions">
             <button type="button" class="btn-solid" id="btn-export-json">Stáhnout settings.json</button>
             <button type="button" class="btn-outline" id="btn-copy-json">Zkopírovat JSON</button>
+            <button type="button" class="btn-outline" id="btn-share-config">Sdílet odkazem</button>
             <button type="button" class="btn-ghost" id="btn-reset-settings">Obnovit výchozí</button>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- Fixní spodní mini-přehrávač s přímým přepínačem hlasu -->
+    <!-- Fixní spodní mini-přehrávač s přímým přepínačem variant hlasu Antonín -->
     <aside class="mini-player" id="mini-player" aria-label="Audio přehrávač">
       <audio id="briefing-audio" preload="metadata" playsinline></audio>
 
@@ -232,7 +259,7 @@
         <div class="player-info">
           <div class="player-meta-top">
             <span class="player-title" id="player-title">Přehled HN</span>
-            <select id="player-voice-select" class="player-voice-select" aria-label="Přepnout hlas za běhu"></select>
+            <select id="player-voice-select" class="player-voice-select" aria-label="Přepnout variantu hlasu Antonín"></select>
           </div>
           <div class="player-chapter" id="player-chapter">Připraveno k poslechu</div>
         </div>

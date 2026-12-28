@@ -1,7 +1,9 @@
-"""Generování plynulých českých MP3 briefingů pro VŠECHNY 4 hlasy najednou přes edge-tts.
+"""Generování plynulých českých MP3 briefingů pro obě varianty hlasu Antonín přes edge-tts.
 
-Každý hlas dostane vlastní MP3 (data/audio/YYYY-MM-DD_<voice>.mp3 i data/audio/latest_<voice>.mp3)
-a přesné časové značky kapitol, takže uživatel může přepínat hlasy instantně za běhu.
+Vygeneruje samostatné MP3 soubory:
+- data/audio/YYYY-MM-DD_antonin.mp3 + data/audio/latest_antonin.mp3
+- data/audio/YYYY-MM-DD_antonin_hlubsi.mp3 + data/audio/latest_antonin_hlubsi.mp3
+a přesné časové značky kapitol pro okamžité přepínání za běhu.
 """
 
 from __future__ import annotations
@@ -23,12 +25,12 @@ from config import (
     SECTION_META,
     VOICE_ORDER,
     VOICE_PRESETS,
+    normalize_topic_weights,
     resolve_voice_preset,
 )
 
 logger = logging.getLogger(__name__)
 
-# Krátká svižná pauza mezi hlavními kapitolami (200 ms)
 PAUSE_MS_BETWEEN_CHAPTERS = 200
 
 CLEAN_DASH_RE = re.compile(r"\s*[—–]\s*|\s+-\s+")
@@ -64,7 +66,6 @@ async def _synthesize_segment(
 
     ffmpeg = shutil.which("ffmpeg")
     if ffmpeg:
-        # Zkrátí zdlouhavé pauzy ticha (>0.28 s) mezi větami pro plynulejší zpravodajský rytmus
         cmd = [
             ffmpeg,
             "-y",
@@ -160,7 +161,7 @@ def _merge_mp3_files(segment_paths: list[Path], output_path: Path) -> None:
 
 
 def _build_speech_blocks(briefing: dict[str, Any], settings: dict[str, Any]) -> list[tuple[str, str, str]]:
-    sections_cfg = settings.get("sections", {})
+    weights = normalize_topic_weights(settings.get("topic_weights"))
     speech_blocks: list[tuple[str, str, str]] = []
 
     intro_text = _prepare_smooth_tts_text(briefing.get("intro_audio") or "")
@@ -169,9 +170,8 @@ def _build_speech_blocks(briefing: dict[str, Any], settings: dict[str, Any]) -> 
 
     for sec in briefing.get("sections", []):
         sec_id = sec["id"]
-        sec_cfg = sections_cfg.get(sec_id, {"audio": True})
-        if not sec_cfg.get("audio", True):
-            logger.info("Sekce '%s' je v nastavení vypnuta pro audio – vynechávám.", sec_id)
+        if weights.get(sec_id, 0) <= 0:
+            logger.info("Sekce '%s' má prioritu 0 %% – vynechávám z MP3.", sec_id)
             continue
         script = _prepare_smooth_tts_text(sec.get("audio_script") or "")
         if not script:
@@ -185,7 +185,7 @@ def _build_speech_blocks(briefing: dict[str, Any], settings: dict[str, Any]) -> 
         speech_blocks.append(("outro", "Závěr", outro_text))
 
     if not speech_blocks:
-        raise RuntimeError("Žádná sekce nemá povolené audio nebo text pro syntézu řeči.")
+        raise RuntimeError("Žádná sekce nemá nenulovou prioritu nebo text pro syntézu řeči.")
 
     return speech_blocks
 
@@ -278,7 +278,6 @@ async def _generate_all_voices_async(
     primary_id = default_voice_id if default_voice_id in variants else next(iter(variants))
     primary = variants[primary_id]
 
-    # Zachováme i zpětně kompatibilní data/audio/latest.mp3 pro výchozí hlas
     shutil.copy2(AUDIO_DIR / f"{date_str}_{primary_id}.mp3", AUDIO_DIR / "latest.mp3")
 
     return {
@@ -303,7 +302,7 @@ def generate_briefing_audio(
     voice_override: str | None = None,
     only_voices: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Vygeneruje MP3 soubory pro všechny 4 hlasy (YYYY-MM-DD_<voice>.mp3 i latest_<voice>.mp3)."""
+    """Vygeneruje MP3 soubory pro obě varianty hlasu Antonín."""
     default_preset = resolve_voice_preset(voice_override or settings.get("voice"))
     return asyncio.run(
         _generate_all_voices_async(
