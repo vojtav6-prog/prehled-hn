@@ -1,13 +1,19 @@
 {
   "theme": "light",
-  "voice": "antonin_standard",
+  "voice": "antonin",
   "playback_rate": 1.0,
   "briefing_length": "standard",
   "ntfy_topic": "",
-  "retention_days": 30,
+  "retention_days": 14,
   "include_markets_in_visual": true,
   "include_markets_in_audio": false,
   "sections": {
+    "nemovitosti_stavba": {
+      "label": "Nemovitosti a stavba",
+      "description": "Hlavní téma: ceny bytů, hypotéky, nájmy, development, stavební náklady a územní plánování",
+      "visual": true,
+      "audio": true
+    },
     "makro_politika": {
       "label": "Makro a politika",
       "description": "Makroekonomie, ČNB, úrokové sazby, daně, rozpočet, EU",
@@ -17,12 +23,6 @@
     "byznys_firmy": {
       "label": "Byznys a firmy",
       "description": "Hlavní zprávy z českého a světového byznysu a firem",
-      "visual": true,
-      "audio": true
-    },
-    "nemovitosti_stavba": {
-      "label": "Nemovitosti a stavba",
-      "description": "Reality, ceny bytů, hypotéky, nájmy, stavebnictví a development",
       "visual": true,
       "audio": true
     },

@@ -1,22 +1,24 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "is_live": true,
   "date": "2026-12-28",
   "display_date": "28.12.2026",
   "generated_at": "2026-12-28T07:00:00+01:00",
-  "edition_headline": "Sazby ČNB brzdí inflace ve službách, průmysl sází na energetiku a AI míří do provozu firem",
-  "edition_teaser": "ČNB drží opatrný kurz kvůli cenám služeb, české průmyslové skupiny přesouvají kapitál mimo klasický automotive a firmy přecházejí k měřitelné automatizaci s AI.",
+  "edition_headline": "Nemovitosti pod tlakem: rostoucí nájmy, stavební náklady i zdlouhavé územní plánování",
+  "edition_teaser": "Začínáme trhem nemovitostí: jak se vyvíjejí ceny bytů, hypotéky, stavební rozpočty a povolování, a co k tomu přidávají ČNB, český byznys a AI.",
   "length_profile": "standard",
   "ai_model": "gemini-2.5-flash",
   "sources_used": [
+    "Nemovitosti, byty a hypotéky ČR (Google News)",
+    "Stavebnictví, náklady a územní plánování (Google News)",
     "Hospodářské noviny (Google News)",
     "ČTK České noviny – Ekonomika",
     "E15.cz",
     "Kurzy.cz – Ekonomika a trhy",
-    "Seznam Zprávy – Byznys"
+    "Seznam Zprávy – Byznys a reality"
   ],
   "sources_skipped": [],
-  "articles_analyzed": 46,
+  "articles_analyzed": 52,
   "markets": {
     "as_of": "2026-12-28T07:00:00+01:00",
     "cnb_date": "28.12.2026",
@@ -102,84 +104,338 @@
   },
   "audio": {
     "ready": true,
-    "file": "data/audio/2026-12-28.mp3",
-    "latest_file": "data/audio/latest.mp3",
-    "voice": "antonin_standard",
+    "default_voice": "antonin",
+    "voice": "antonin",
     "tts_voice": "cs-CZ-AntoninNeural",
-    "voice_label": "Antonín (mužský, standardní)",
-    "rate": "+0%",
-    "pitch": "+0Hz",
-    "duration_sec": 333.2,
-    "size_kb": 1952.6,
+    "voice_label": "Antonín (mužský, svižný)",
+    "file": "data/audio/2026-12-28_antonin.mp3",
+    "latest_file": "data/audio/latest_antonin.mp3",
+    "duration_sec": 292.7,
+    "size_kb": 1715.1,
     "chapters": [
       {
         "id": "intro",
         "label": "Úvod",
         "start_sec": 0.0,
-        "end_sec": 22.9
-      },
-      {
-        "id": "makro_politika",
-        "label": "Makro a politika",
-        "start_sec": 22.9,
-        "end_sec": 88.03
-      },
-      {
-        "id": "byznys_firmy",
-        "label": "Byznys a firmy",
-        "start_sec": 88.03,
-        "end_sec": 145.92
+        "end_sec": 16.99
       },
       {
         "id": "nemovitosti_stavba",
         "label": "Nemovitosti a stavba",
-        "start_sec": 145.92,
-        "end_sec": 202.06
+        "start_sec": 16.99,
+        "end_sec": 115.99
+      },
+      {
+        "id": "makro_politika",
+        "label": "Makro a politika",
+        "start_sec": 115.99,
+        "end_sec": 162.53
+      },
+      {
+        "id": "byznys_firmy",
+        "label": "Byznys a firmy",
+        "start_sec": 162.53,
+        "end_sec": 203.47
       },
       {
         "id": "investice_trhy",
         "label": "Investice a trhy",
-        "start_sec": 202.06,
-        "end_sec": 263.23
+        "start_sec": 203.47,
+        "end_sec": 243.82
       },
       {
         "id": "tech_ai",
         "label": "Technologie a AI",
-        "start_sec": 263.23,
-        "end_sec": 319.75
+        "start_sec": 243.82,
+        "end_sec": 280.94
       },
       {
         "id": "outro",
         "label": "Závěr",
-        "start_sec": 319.75,
-        "end_sec": 333.24
+        "start_sec": 280.94,
+        "end_sec": 292.7
       }
-    ]
+    ],
+    "variants": {
+      "antonin": {
+        "id": "antonin",
+        "ready": true,
+        "file": "data/audio/2026-12-28_antonin.mp3",
+        "latest_file": "data/audio/latest_antonin.mp3",
+        "tts_voice": "cs-CZ-AntoninNeural",
+        "voice_label": "Antonín (mužský, svižný)",
+        "short_label": "Antonín",
+        "rate": "+8%",
+        "pitch": "+0Hz",
+        "duration_sec": 292.7,
+        "size_kb": 1715.1,
+        "chapters": [
+          {
+            "id": "intro",
+            "label": "Úvod",
+            "start_sec": 0.0,
+            "end_sec": 16.99
+          },
+          {
+            "id": "nemovitosti_stavba",
+            "label": "Nemovitosti a stavba",
+            "start_sec": 16.99,
+            "end_sec": 115.99
+          },
+          {
+            "id": "makro_politika",
+            "label": "Makro a politika",
+            "start_sec": 115.99,
+            "end_sec": 162.53
+          },
+          {
+            "id": "byznys_firmy",
+            "label": "Byznys a firmy",
+            "start_sec": 162.53,
+            "end_sec": 203.47
+          },
+          {
+            "id": "investice_trhy",
+            "label": "Investice a trhy",
+            "start_sec": 203.47,
+            "end_sec": 243.82
+          },
+          {
+            "id": "tech_ai",
+            "label": "Technologie a AI",
+            "start_sec": 243.82,
+            "end_sec": 280.94
+          },
+          {
+            "id": "outro",
+            "label": "Závěr",
+            "start_sec": 280.94,
+            "end_sec": 292.7
+          }
+        ]
+      },
+      "antonin_hlubsi": {
+        "id": "antonin_hlubsi",
+        "ready": true,
+        "file": "data/audio/2026-12-28_antonin_hlubsi.mp3",
+        "latest_file": "data/audio/latest_antonin_hlubsi.mp3",
+        "tts_voice": "cs-CZ-AntoninNeural",
+        "voice_label": "Antonín (hlubší, zpravodajský)",
+        "short_label": "Antonín hlubší",
+        "rate": "+5%",
+        "pitch": "-4Hz",
+        "duration_sec": 301.0,
+        "size_kb": 1763.7,
+        "chapters": [
+          {
+            "id": "intro",
+            "label": "Úvod",
+            "start_sec": 0.0,
+            "end_sec": 17.47
+          },
+          {
+            "id": "nemovitosti_stavba",
+            "label": "Nemovitosti a stavba",
+            "start_sec": 17.47,
+            "end_sec": 119.28
+          },
+          {
+            "id": "makro_politika",
+            "label": "Makro a politika",
+            "start_sec": 119.28,
+            "end_sec": 167.14
+          },
+          {
+            "id": "byznys_firmy",
+            "label": "Byznys a firmy",
+            "start_sec": 167.14,
+            "end_sec": 209.23
+          },
+          {
+            "id": "investice_trhy",
+            "label": "Investice a trhy",
+            "start_sec": 209.23,
+            "end_sec": 250.73
+          },
+          {
+            "id": "tech_ai",
+            "label": "Technologie a AI",
+            "start_sec": 250.73,
+            "end_sec": 288.91
+          },
+          {
+            "id": "outro",
+            "label": "Závěr",
+            "start_sec": 288.91,
+            "end_sec": 301.01
+          }
+        ]
+      },
+      "vlasta": {
+        "id": "vlasta",
+        "ready": true,
+        "file": "data/audio/2026-12-28_vlasta.mp3",
+        "latest_file": "data/audio/latest_vlasta.mp3",
+        "tts_voice": "cs-CZ-VlastaNeural",
+        "voice_label": "Vlasta (ženský, svižný)",
+        "short_label": "Vlasta",
+        "rate": "+8%",
+        "pitch": "+0Hz",
+        "duration_sec": 352.9,
+        "size_kb": 2068.0,
+        "chapters": [
+          {
+            "id": "intro",
+            "label": "Úvod",
+            "start_sec": 0.0,
+            "end_sec": 21.65
+          },
+          {
+            "id": "nemovitosti_stavba",
+            "label": "Nemovitosti a stavba",
+            "start_sec": 21.65,
+            "end_sec": 140.28
+          },
+          {
+            "id": "makro_politika",
+            "label": "Makro a politika",
+            "start_sec": 140.28,
+            "end_sec": 195.41
+          },
+          {
+            "id": "byznys_firmy",
+            "label": "Byznys a firmy",
+            "start_sec": 195.41,
+            "end_sec": 244.42
+          },
+          {
+            "id": "investice_trhy",
+            "label": "Investice a trhy",
+            "start_sec": 244.42,
+            "end_sec": 292.63
+          },
+          {
+            "id": "tech_ai",
+            "label": "Technologie a AI",
+            "start_sec": 292.63,
+            "end_sec": 338.95
+          },
+          {
+            "id": "outro",
+            "label": "Závěr",
+            "start_sec": 338.95,
+            "end_sec": 352.94
+          }
+        ]
+      },
+      "vlasta_klidna": {
+        "id": "vlasta_klidna",
+        "ready": true,
+        "file": "data/audio/2026-12-28_vlasta_klidna.mp3",
+        "latest_file": "data/audio/latest_vlasta_klidna.mp3",
+        "tts_voice": "cs-CZ-VlastaNeural",
+        "voice_label": "Vlasta (klidnější, rozhlasový)",
+        "short_label": "Vlasta klidná",
+        "rate": "+5%",
+        "pitch": "-3Hz",
+        "duration_sec": 363.0,
+        "size_kb": 2127.1,
+        "chapters": [
+          {
+            "id": "intro",
+            "label": "Úvod",
+            "start_sec": 0.0,
+            "end_sec": 22.27
+          },
+          {
+            "id": "nemovitosti_stavba",
+            "label": "Nemovitosti a stavba",
+            "start_sec": 22.27,
+            "end_sec": 144.29
+          },
+          {
+            "id": "makro_politika",
+            "label": "Makro a politika",
+            "start_sec": 144.29,
+            "end_sec": 200.98
+          },
+          {
+            "id": "byznys_firmy",
+            "label": "Byznys a firmy",
+            "start_sec": 200.98,
+            "end_sec": 251.4
+          },
+          {
+            "id": "investice_trhy",
+            "label": "Investice a trhy",
+            "start_sec": 251.4,
+            "end_sec": 301.01
+          },
+          {
+            "id": "tech_ai",
+            "label": "Technologie a AI",
+            "start_sec": 301.01,
+            "end_sec": 348.65
+          },
+          {
+            "id": "outro",
+            "label": "Závěr",
+            "start_sec": 348.65,
+            "end_sec": 363.02
+          }
+        ]
+      }
+    }
   },
-  "intro_audio": "Dobré ráno, vítejte u Přehledu HN. Dnes je pondělí dvacátého osmého prosince. V následujících pěti minutách se podíváme na to, proč Česká národní banka zůstává opatrná se snižováním sazeb, kam přesouvají miliardy české průmyslové skupiny, jaký vývoj čeká nájmy a hypotéky ve velkých městech a kde už umělá inteligence firmám reálně šetří peníze.",
-  "outro_audio": "To byl dnešní Přehled HN. Všechny původní články i vizuální tabulku kurzů měn a Pražské burzy najdete přímo v aplikaci. Přejeme úspěšný start do dne a zítra v sedm ráno opět na slyšenou.",
+  "intro_audio": "Dobré ráno, vítejte u Přehledu HN pro pondělí dvacátého osmého prosince. Hned na úvod jdeme na hlavní téma dne, tedy podrobný vývoj českého trhu nemovitostí, hypoték, stavebních nákladů a územního plánování, a poté navážeme měnovou politikou, českým byznysem, investicemi a technologiemi.",
+  "outro_audio": "To byl dnešní Přehled HN. Všechny původní články i vizuální přehled kurzů a Pražské burzy najdete přímo v aplikaci. Přejeme úspěšný den a zítra v sedm ráno opět na slyšenou.",
   "sections": [
+    {
+      "id": "nemovitosti_stavba",
+      "label": "Nemovitosti a stavba",
+      "description": "Hlavní téma: ceny bytů, hypotéky, nájmy, development, stavební náklady a územní plánování",
+      "headline": "Byty, hypotéky, stavební rozpočty i územní plány drží trh nemovitostí v napětí",
+      "summary_points": [
+        "Ceny bytů ve velkých městech drží omezená nabídka novostaveb, zatímco nájmy dál posilují.",
+        "Stavební práce a technické profese zdražují rychleji než základní materiály a prodražují rekonstrukce.",
+        "Zdlouhavé změny územních plánů a povolování brzdí rozjezd větších rezidenčních čtvrtí."
+      ],
+      "text_body": "Český trh nemovitostí vstupuje do nového období pod trojím tlakem. Prvním je vytrvalý nesoulad mezi poptávkou a nabídkou bytů v Praze, Brně a jejich metropolitním zázemí. I když hypoteční sazby klesají jen velmi zvolna a měsíční splátka nového úvěru zůstává nad úrovní nájmu, počet zájemců o menší a střední byty roste, což tlačí vzhůru jak nájemné, tak prodejní ceny kvalitních starších nemovitostí.\n\nDruhým zásadním tématem jsou stavební náklady a marže dodavatelů. Zatímco ceny klíčových stavebních materiálů se po minulých výkyvech z velké části uklidnily, výrazně zdražuje odborná pracovní síla, řemesla a technologická výbava budov včetně tepelných čerpadel, rekuperace a přípravy na fotovoltaiku. Developeři i soukromí stavebníci proto stále častěji revidují projektovou dokumentaci, zmenšují nevýnosné plochy a pečlivěji hlídají pevné smlouvy s dodavateli.\n\nTřetí brzdou zůstává územní plánování a rychlost povolování staveb. Změny územních plánů v největších městech i napojování brownfieldů na dopravní a technickou infrastrukturu se protahují na řadu let, což snižuje konkurenci mezi novými projekty a zvyšuje fixní náklady každého povoleného bytu. Pro kupující a investory z toho plyne jasný závěr: plošné zlevnění bytů ve velkých městech nelze realisticky očekávat, rozhodující bude pečlivý výběr lokality s hotovou infrastrukturou, důkladné porovnání hypotečních marží u více bank a poctivá rezerva v rozpočtu u každé plánované rekonstrukce.",
+      "audio_script": "Začínáme hlavním tématem dne, tedy trhem nemovitostí, stavebnictvím a hypotékami. Na realitním trhu se nyní potkávají tři silné trendy, které budou určovat ceny i dostupnost bydlení v celém příštím roce. Prvním je vývoj cen bytů, nájmů a hypoték. Banky sice v tichosti soupeří o bonitní žadatele a na pobočkách lze vyjednat o něco nižší marže než v oficiálních ceníkových tabulkách, přesto měsíční splátka hypotéky dál převyšuje srovnatelný nájem. Právě to žene poptávku do nájemního bydlení v Praze, Brně i krajských městech a tlačí nájemné pozvolna nahoru, zatímco prodejní ceny menších a energeticky úsporných bytů zůstávají velmi odolné. Druhým zásadním tématem jsou stavební náklady a rozpočty na rekonstrukce. Základní materiály už sice nezdražují skokově, ale výrazně rostou ceny kvalifikovaných řemesel, technologií vytápění a vzduchotechniky, takže každá větší rekonstrukce staršího bytu nebo stavba rodinného domu vychází dráž než před dvěma lety. Developeři proto zefektivňují dispozice a snaží se vyhnout neprodaným velkým metrážím. Třetím a dlouhodobě nejdůležitějším faktorem je územní plánování a povolování nových čtvrtí. Přeměna brownfieldů a změny územních plánů se stále vlečou roky, což uměle škrtí přísun nových bytů na trh a prodražuje financování každého projektu. Co z toho vyplývá pro vaše vlastní rozhodování? Pokud zvažujete nákup vlastního či investičního bytu, sázka na plošný pád cen nedává ve velkých městech velkou šanci. Mnohem více peněz ušetříte důsledným vyjednáváním hypoteční marže, kratší tříletou fixací, výběrem lokality s už existující dopravní obslužností a pečlivým technickým prověřením stavu domu dříve, než podepíšete rezervační smlouvu.",
+      "sources": [
+        {
+          "title": "Seznam Zprávy – Ekonomika, reality a hypotéky",
+          "source": "Seznam Zprávy",
+          "url": "https://www.seznamzpravy.cz/sekce/ekonomika"
+        },
+        {
+          "title": "Hospodářské noviny – Reality a development",
+          "source": "Hospodářské noviny",
+          "url": "https://hn.cz/"
+        }
+      ]
+    },
     {
       "id": "makro_politika",
       "label": "Makro a politika",
       "description": "Makroekonomie, ČNB, úrokové sazby, daně, rozpočet, EU",
-      "headline": "ČNB drží opatrný tón: sazby zůstávají pod drobnohledem inflace ve službách",
+      "headline": "ČNB drží opatrný tón kvůli setrvačné inflaci ve službách",
       "summary_points": [
-        "Setrvačnost zdražování ve službách a růst mezd brzdí prostor pro rychlé snižování úrokových sazeb.",
-        "Spořicí účty si udrží slušný výnos déle, zlevňování úvěrů ale zůstane jen pozvolné."
+        "Zdražování ve službách a růst mezd brzdí rychlé snižování úrokových sazeb.",
+        "Spořicí účty si udrží slušný výnos déle, úvěry budou zlevňovat jen pozvolna."
       ],
-      "text_body": "Česká národní banka nadále upozorňuje, že ačkoliv ceny zboží a energií stabilizovaly, setrvačnost zdražování ve službách a solidní růst mezd omezují prostor pro razantní uvolňování měnové politiky. Centrální bankéři tak vysílají trhům jasný signál, že boj s jádrovou inflací ještě není u konce a nechtějí riskovat opětovný návrat cenových tlaků.\n\nV širším evropském kontextu hraje roli také nejistý vývoj rozpočtových deficitů a tlak na veřejné investice do obrany i energetické infrastruktury. Vyšší státní výdaje udržují v ekonomice poptávku, která sice pomáhá růstu HDP, ale zároveň komplikuje rychlý pokles dlouhodobých výnosů státních dluhopisů.\n\nPro české domácnosti a podnikatele z toho vyplývá praktický závěr: krátkodobé peníze zůstanou dražší déle, než se ještě před půl rokem očekávalo. Pokud držíte finanční rezervu na spořicím účtu nebo v krátkých státních dluhopisech, výnosy budou ještě několik měsíců zajímavé. Naopak firmy i domácnosti chystající refinancování by neměly spoléhat na rychlý návrat levných úvěrů a vyplatí se počítat spíše s pozvolnou úlevou v horizontu několika kvartálů.",
-      "audio_script": "Začneme u makroekonomie a měnové politiky. Česká národní banka nadále drží velmi opatrný tón. Ačkoliv ceny běžného zboží a energií už znatelně uklidnily své tempo, centrálním bankéřům dál dělá vrásky setrvačná inflace ve službách, od restaurací přes opravy až po pojistky, kterou navíc přiživuje solidní růst mezd. Do toho vstupují vysoké rozpočtové výdaje napříč Evropskou unií, zejména na obranu a energetickou infrastrukturu, které udržují vyšší výnosy vládních dluhopisů. Co z toho vyplývá pro vaši peněženku v příštích měsících? Za prvé, peníze na spořicích účtech a v krátkodobých fondech peněžního trhu si ještě nějakou dobu udrží slušné zhodnocení a není nutné je unáhleně přesouvat do rizikových aktiv jen ze strachu z okamžitého pádu sazeb. Za druhé, pokud vás během příštího roku čeká refixace úvěru nebo financování firemního provozu, nespoléhejte na skokové zlevnění peněz. Realističtější scénář je jen velmi pozvolný pokles sazeb, který bude citlivě reagovat na každé nové číslo o mzdách a cenách služeb.",
+      "text_body": "Česká národní banka nadále upozorňuje, že ačkoliv ceny zboží a energií stabilizovaly, setrvačnost zdražování ve službách a solidní růst mezd omezují prostor pro razantní uvolňování měnové politiky. Centrální bankéři dávají trhům jasně najevo, že nechtějí riskovat opětovný návrat jádrové inflace.\n\nV evropském měřítku do toho vstupují vyšší státní výdaje na obranu a energetickou infrastrukturu, které udržují vyšší výnosy vládních dluhopisů. Pro domácnosti a firmy to znamená delší období slušných úroků na spořicích účtech, ale také nutnost počítat u refinancování spíše s pozvolným poklesem sazeb v horizontu několika kvartálů.",
+      "audio_script": "Přesuňme se k makroekonomice a měnové politice. Česká národní banka drží velmi opatrný kurz, protože i když ceny běžného zboží a energií uklidnily své tempo, ceny ve službách od pohostinství až po pojistky dál vytrvale rostou ruku v ruce se solidním růstem mezd. Do toho se přidávají vysoké rozpočtové výdaje napříč Evropskou unií na obranu a energetické sítě, které drží výše výnosy státních dluhopisů. Pro vaši peněženku z toho plynou dva praktické závěry. Krátkodobé rezervy na spořicích účtech a ve fondech peněžního trhu si ještě nějakou dobu udrží atraktivní zhodnocení a není nutné je bezhlavě přesouvat do rizikových aktiv. Naopak u firemních úvěrů i chystaných refixací je rozumné počítat jen s pozvolnou úlevou a nenechat si rozpočet našponovaný na představu rychlého návratu levných peněz.",
       "sources": [
-        {
-          "title": "Hospodářské noviny – Ekonomika a měnová politika ČNB",
-          "source": "Hospodářské noviny",
-          "url": "https://hn.cz/"
-        },
         {
           "title": "ČTK České noviny – Ekonomické zpravodajství",
           "source": "ČTK",
           "url": "https://www.ceskenoviny.cz/ekonomika/"
+        },
+        {
+          "title": "Hospodářské noviny – Makroekonomie",
+          "source": "Hospodářské noviny",
+          "url": "https://hn.cz/"
         }
       ]
     },
@@ -189,11 +445,11 @@
       "description": "Hlavní zprávy z českého a světového byznysu a firem",
       "headline": "České průmyslové skupiny přesouvají kapitál do energetiky a obrany",
       "summary_points": [
-        "Exportéři čelí slabší poptávce z Německa a diverzifikují zakázky mimo klasický automotive.",
-        "Rostou investice do bateriových úložišť, moderní energetiky a automatizace výroby."
+        "Exportéři diverzifikují zakázky mimo tradiční německý automotive.",
+        "Rostou investice do bateriových úložišť, energetické flexibility a automatizace."
       ],
-      "text_body": "Velké tuzemské průmyslové a investiční skupiny reagují na dlouhodobější útlum německé ekonomiky zrychlenou diverzifikací zakázek. Namísto spoléhání na tradiční subdodávky pro automobilky směrují volný kapitál do energetické infrastruktury, velkokapacitních bateriových úložišť, strojírenství s vyšší přidanou hodnotou a obranného průmyslu.\n\nTento posun je patrný i v akviziční aktivitě českých podnikatelů v západní Evropě, kde využívají silné rozvahy k nákupu zavedených značek i distribučních sítí. Energetická transformace a posilování evropské bezpečnosti vytvářejí víceletý investiční cyklus, který je méně citlivý na krátkodobé výkyvy spotřebitelské nálady.\n\nPro menší dodavatelské firmy i zaměstnance v průmyslu z toho plyne jasná zpráva do budoucnosti: nejvyšší marže i dlouhodobá jistota zakázek se přesouvají k podnikům, které mají vlastní finální produkt, dokážou snižovat energetickou náročnost výroby a nevisí na jediném odběrateli ze sousedního Německa.",
-      "audio_script": "V českém byznysu pokračuje nejvýraznější přeskupování kapitálu za poslední dekádu. Velké tuzemské průmyslové a investiční skupiny přestávají čekat na rychlé oživení německého průmyslu a aktivně přesouvají miliardy do sektorů s dlouhodobými kontrakty. Nejsilněji je to vidět v moderní energetice, zejména u bateriových úložišť a řízení flexibility sítě, a současně v obranném a leteckém průmyslu, kde objednávky plní výrobní kapacity na roky dopředu. Výhodou silných českých hráčů je, že v době dražších úvěrů dokážou skupovat menší konkurenty i zavedené značky v západní Evropě. Pro menší dodavatele, podnikatele i zaměstnance v regionech to znamená důležitý signál, se kterým je potřeba počítat. Klasické subdodávky s nízkou marží pro automobilky budou pod stále silnějším cenovým tlakem, zatímco poptávka po technicích, energetických specialistech a firmách schopných dodávat kompletní řešení bude dál růst a držet nadprůměrné výdělky.",
+      "text_body": "Velké tuzemské průmyslové a investiční skupiny reagují na dlouhodobější útlum německého průmyslu rychlou diverzifikací zakázek směrem k energetické infrastruktuře, velkokapacitním bateriovým úložištím a obrannému průmyslu.\n\nPro menší dodavatele a zaměstnance v regionech to přináší jasnou změnu pravidel. Klasické subdodávky s nízkou marží pro automobilky zůstávají pod silným cenovým tlakem, zatímco stabilita zakázek i nadprůměrné marže se přesouvají k firmám s vlastním finálním produktem a nižší energetickou náročností.",
+      "audio_script": "V českém byznysu pokračuje rychlé přeskupování kapitálu. Velké tuzemské průmyslové skupiny přestávají spoléhat na brzké oživení německého automobilového sektoru a směrují miliardy do energetické infrastruktury, velkých bateriových úložišť a obranného průmyslu, kde mají zakázky zasmluvněné na několik let dopředu. Silné české rozvahy navíc umožňují nakupovat menší konkurenty a distribuční sítě v západní Evropě. Pro menší dodavatele a podnikatele to znamená jasný vzkaz do budoucna. Firmy závislé na jediném odběrateli v klasické výrobě dílů budou čelit čím dál tvrdšímu tlaku na ceny, zatímco poptávka po energetických specialistech, automatizaci a vlastních finálních produktech bude dál sílit.",
       "sources": [
         {
           "title": "E15 – Průmysl, energetika a český byznys",
@@ -201,28 +457,9 @@
           "url": "https://www.e15.cz/"
         },
         {
-          "title": "Hospodářské noviny – Sekce Byznys",
+          "title": "Hospodářské noviny – Byznys",
           "source": "Hospodářské noviny",
           "url": "https://byznys.hn.cz/"
-        }
-      ]
-    },
-    {
-      "id": "nemovitosti_stavba",
-      "label": "Nemovitosti a stavba",
-      "description": "Reality, ceny bytů, hypotéky, nájmy, stavebnictví a development",
-      "headline": "Nájmy ve velkých městech rostou rychleji než nabídka nových bytů",
-      "summary_points": [
-        "Pomalé povolování staveb nadále brzdí přísun novostaveb v Praze, Brně a okolí.",
-        "Spíše než pokles cen bytů lze při zlevňování hypoték čekat další růst poptávky."
-      ],
-      "text_body": "Nabídka dokončených bytů v krajských městech dlouhodobě zaostává za demografickou i investiční poptávkou. Pomalé povolovací procesy a vyšší ceny stavebních prací drží počet zahajovaných projektů nízko, což se okamžitě promítá do vytrvalého růstu nájemného i stabilizace prodejních cen u starších bytů.\n\nBanky sice postupně soutěží o bonitní klienty a nabízejí individuální slevy na hypotečních maržích, celková měsíční splátka nového úvěru však stále zůstává pro velkou část mladých domácností citelně nad úrovní nájmu. Právě tato mezera přesouvá poptávku do nájemního sektoru a přitahuje institucionální investory.\n\nPokud zvažujete koupi vlastního nebo investičního bytu, vyčkávání na plošný pád cen nedává v hlavních městech příliš velkou šanci na úspěch. Mnohem větší smysl má hlídat kvalitu lokality s dobrou dopravní dostupností, pečlivě porovnat celkové náklady rekonstrukce u starších nemovitostí a při vyjednávání s bankou tlačit na co nejnižší marži s kratší tříletou fixací.",
-      "audio_script": "Podívejme se na nemovitosti a stavebnictví, kde zůstává hlavní brzdou chronický nedostatek nových bytů. Povolování větších developerských projektů v Praze, Brně a jejich zázemí je stále zdlouhavé a drahé, takže na trh jednoduše nepřichází dostatek nových metrů čtverečních. Současně platí, že pro velkou část mladých rodin je měsíční splátka hypotéky stále znatelně vyšší než nájemné, což žene další zájemce do nájmů a postupně tlačí jejich ceny nahoru. Jak s tímto vývojem počítat při vlastním rozhodování? Kdo dnes čeká na výrazný pád cen bytů ve velkých městech, pravděpodobně se ho nedočká, protože jakékoliv zlevnění hypoték ihned uvolní odloženou poptávku a ceny spíše podpoří. Pokud kupujete vlastní bydlení, klíčovou pákou není časování trhu, ale důsledné porovnání nabídek více bank, vyjednání nižší marže a realistický rozpočet na případnou rekonstrukci a energetickou náročnost budovy.",
-      "sources": [
-        {
-          "title": "Seznam Zprávy – Ekonomika, reality a hypotéky",
-          "source": "Seznam Zprávy",
-          "url": "https://www.seznamzpravy.cz/sekce/ekonomika"
         }
       ]
     },
@@ -230,13 +467,13 @@
       "id": "investice_trhy",
       "label": "Investice a trhy",
       "description": "Trendy na trzích, akcie, dluhopisy, strategické dopady",
-      "headline": "Investoři preferují silné cash flow, dividendy a vyvážené dluhopisové výnosy",
+      "headline": "Investoři preferují silné cash flow, dividendy a uzamčení výnosů dluhopisů",
       "summary_points": [
-        "Středoevropské bankovní a energetické tituly zůstávají oporou dividendových strategií.",
-        "Kombinace globálních akciových ETF a střednědobých dluhopisů tlumí výkyvy trhů."
+        "Kapitál dává přednost firmám s nízkým dluhem a stabilní dividendou.",
+        "Střednědobé kvalitní dluhopisy nabízejí možnost zafixovat výnos nad inflací."
       ],
-      "text_body": "Na globálních i středoevropských finančních trzích převládá selektivní nálada. Investoři mnohem přísněji rozlišují mezi společnostmi se silným volným peněžním tokem a zdravou rozvahou na jedné straně a zadluženými růstovými tituly, kterým vyšší dlouhodobé úroky ukrajují ze ziskovosti.\n\nV našem regionu zůstávají klíčovým magnetem pro kapitál stabilní dividendové výnosy v bankovnictví a energetice. Současně však roste význam globální diverzifikace, protože vývoj amerického dolaru a výnosů zámořských státních dluhopisů dokáže rychle zahýbat oceněním technologických i průmyslových akcií po celém světě.\n\nPro dlouhodobého českého investora z toho vyplývá osvědčená strategie: držet disciplinované pravidelné nákupy širokých globálních indexů, nenechat se strhnout krátkodobými výkyvy měnových kurzů a v konzervativní části portfolia zamykat současné nadinflační výnosy kvalitních dluhopisů dříve, než centrální banky sazby výrazněji sníží.",
-      "audio_script": "Na finančních trzích dnes investoři hrají mnohem opatrnější a vybíravější hru než v éře nulových úroků. Pozornost kapitálu se soustředí na firmy se silným volným peněžním tokem, nízkým zadlužením a schopností udržet marže i při pomalejším růstu ekonomiky. Ve střední Evropě zůstávají silným lákadlem dividendové tituly v bankovnictví a energetice, zatímco na světových burzách investoři pečlivě hlídají, zda masivní výdaje velkých technologických firem skutečně přinesou odpovídající zisky. Co si z toho odnést pro vlastní investiční strategii? Zaprvé se vyplatí držet pravidelné nákupy široce diverzifikovaných akciových fondů bez snahy uhodnout krátkodobé dno. Zadruhé, pokud máte část peněz určenou na horizont tří až pěti let, současné výnosy kvalitních státních a investičních dluhopisů představují zajímavou příležitost, jak si zafixovat výnos nad inflací dříve, než sazby klesnou níž. Detailní denní pohyby měn a Pražské burzy máte jako vždy přehledně v tabulce na obrazovce.",
+      "text_body": "Na finančních trzích převládá selektivní nálada, kdy investoři odměňují firmy se silným volným peněžním tokem a zdravou rozvahou, zatímco zadlužené růstové společnosti zůstávají citlivé na vývoj dlouhodobých úrokových sazeb.\n\nPro dlouhodobého českého investora dává největší smysl držet pravidelné nákupy širokých globálních indexů, nenechat se rozhodit krátkodobým pohybem koruny a u konzervativní části portfolia zafixovat současné nadinflační výnosy kvalitních dluhopisů dříve, než sazby klesnou níž.",
+      "audio_script": "Na finančních trzích investoři dál pečlivě oddělují firmy se silným peněžním tokem a nízkým zadlužením od společností, kterým dražší úvěry ukrajují ze zisku. V našem regionu zůstávají oporou portfolií stabilní dividendové tituly v bankovnictví a energetice, zatímco na světových burzách se bedlivě sleduje, jak rychle se velkým technologickým firmám začnou vracet obří investice do datových center. Pro dlouhodobého investora zůstává nejlepší cestou držet disciplinované pravidelné nákupy širokých globálních fondů a v konzervativnější části portfolia využít současné výnosy kvalitních dluhopisů k jejich zafixování na příští roky. Přehled dnešních kurzů měn a Pražské burzy najdete přehledně v tabulce na obrazovce.",
       "sources": [
         {
           "title": "Kurzy.cz – Finanční trhy a ekonomika",
@@ -249,16 +486,16 @@
       "id": "tech_ai",
       "label": "Technologie a AI",
       "description": "Technologie a AI s praktickým dopadem na práci a byznys",
-      "headline": "Firmy přecházejí od AI experimentů k měřitelné automatizaci procesů",
+      "headline": "Firmy mění AI experimenty v měřitelnou automatizaci provozu",
       "summary_points": [
-        "Největší návratnost přinášejí AI agenti v zákaznické podpoře, fakturaci a vývoji softwaru.",
-        "Konkurenční výhodou na trhu práce je schopnost propojit AI nástroje s firemními daty."
+        "Nejrychlejší návratnost přinášejí AI procesy ve fakturaci, smlouvách, podpoře a vývoji.",
+        "Klíčovou bariérou už není kvalita modelů, ale pořádek ve firemních datech."
       ],
-      "text_body": "Éra nezávazného zkoušení chatbotů ve firmách rychle končí a finanční ředitelé nyní u technologických projektů vyžadují jasnou návratnost investic. Největší reálný přínos dnes nepřinášejí obecné chatovací asistenty, ale specializované automatizované toky napojené přímo na účetnictví, smluvní agendu, zákaznickou podporu a vývoj softwaru.\n\nPodniky zároveň zjišťují, že hlavní překážkou už není samotná kvalita jazykových modelů, ale pořádek ve vlastních interních datech a bezpečnostní pravidla. Firmy, které dokážou interní dokumentaci vyčistit a bezpečně zpřístupnit AI nástrojům, zkracují rutinní zpracování požadavků o desítky procent.\n\nPro jednotlivce i manažery z toho plyne jasné doporučení do nejbližšího roku: místo obecných obav ze ztráty práce se vyplatí soustředit na konkrétní procesy, které vám dnes berou hodiny týdně. Lidé, kteří umějí výstupy umělé inteligence kriticky ověřit, propojit je se znalostí byznysu a rychle dodat hotový výsledek, budou pro firmy mnohem cennější a hůře nahraditelní.",
-      "audio_script": "A na závěr se podívejme na technologie a umělou inteligenci, kde nastává důležitý bod zlomu. Firmy přestávají platit za obecné pilotní experimenty a od vedení IT dnes jasně požadují měřitelné úspory času a nákladů. Nejlépe se umělá inteligence osvědčuje tam, kde se přímo napojí na firemní systémy, tedy při třídění zákaznických požadavků, kontrole faktur, analýze právních smluv a při psaní a testování softwaru. Ukazuje se ale, že samotný model nestačí. Rozhoduje pořádek ve firemních datech a jasná bezpečnostní pravidla. Co z toho vyplývá pro vaši každodenní práci i podnikání? Na trhu práce nevítězí jen čistí technologové, ale především odborníci z financí, obchodu, práva nebo projektového řízení, kteří dokážou pomocí AI zpracovat rutinní rešerše a analýzy v polovičním čase a ušetřenou energii věnovat vyjednávání, strategii a osobní odpovědnosti za výsledky.",
+      "text_body": "Éra nezávazného testování chatbotů ve firmách končí a vedení podniků požaduje jasně měřitelnou úsporu času a nákladů. Největší posun nastává při napojení AI přímo na interní systémy, fakturaci, analýzu smluv, zákaznickou podporu a vývoj softwaru.\n\nPro jednotlivce i manažery z toho plyne jasná konkurenční výhoda: nejcennější jsou odborníci z financí, realit, práva či obchodu, kteří umějí pomocí AI zkrátit rutinní přípravu na polovinu a soustředit se na vyjednávání a klíčová rozhodnutí.",
+      "audio_script": "A na závěr technologie a umělá inteligence. Firmy už nechtějí platit za obecné zkoušení chatbotů, ale nasazují umělou inteligenci přímo do každodenního provozu, kde rychle šetří hodiny práce při třídění zákaznických dotazů, kontrole faktur, analýze smluv i tvorbě softwaru. Ukazuje se přitom, že nerozhoduje samotný model, ale čistota firemních dat a jasná bezpečnostní pravidla. Pro vaši práci i podnikání to znamená velkou příležitost. Největší náskok získávají lidé z byznysu, financí i realit, kteří zapojí AI do rutinních rešerší a příprav a ušetřený čas věnují strategii, obchodu a osobnímu jednání s klienty.",
       "sources": [
         {
-          "title": "Hospodářské noviny – Technologie a inovace",
+          "title": "Hospodářské noviny – Technologie a AI",
           "source": "Hospodářské noviny",
           "url": "https://hn.cz/"
         }

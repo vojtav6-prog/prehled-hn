@@ -1,4 +1,4 @@
-"""Vygeneruje skutečné MP3 ukázky pro všech 6 variant českých neurálních hlasů (edge-tts)."""
+"""Vygeneruje skutečné MP3 ukázky pro všechny 4 hlasy (edge-tts)."""
 
 from __future__ import annotations
 
@@ -7,26 +7,20 @@ from pathlib import Path
 
 import edge_tts
 
-from config import FRONTEND_DIR, VOICE_PRESETS
+from config import FRONTEND_DIR, VOICE_ORDER, VOICE_PRESETS
 
 SAMPLE_TEXTS: dict[str, str] = {
-    "antonin_standard": (
-        "Dobré ráno, tady je váš Přehled HN. Posloucháte hlas Antonín ve standardním podání pro váš ranní ekonomický briefing."
+    "antonin": (
+        "Dobré ráno, tady je váš Přehled HN. Posloucháte svižný hlas Antonín, začínáme hlavními zprávami z nemovitostí a byznysu."
     ),
-    "antonin_news": (
-        "Dobré ráno, tady je Přehled HN. Posloucháte hlubší zpravodajský styl hlasu Antonín s klidnějším tempem."
+    "antonin_hlubsi": (
+        "Dobré ráno, tady je Přehled HN. Posloucháte hlubší zpravodajský hlas Antonín pro klidný ranní přehled ekonomiky."
     ),
-    "antonin_fast": (
-        "Dobré ráno, tady je Přehled HN. Posloucháte svižnější podání hlasu Antonín, ideální když ráno spěcháte."
+    "vlasta": (
+        "Dobré ráno, tady je váš Přehled HN. Posloucháte svižný hlas Vlasta, podíváme se na hypotéky, ceny bytů i dnešní byznys."
     ),
-    "vlasta_standard": (
-        "Dobré ráno, tady je váš Přehled HN. Posloucháte hlas Vlasta ve standardním podání pro váš ranní přehled."
-    ),
-    "vlasta_radio": (
-        "Dobré ráno, tady je Přehled HN. Posloucháte klidnější rozhlasový styl hlasu Vlasta pro příjemný ranní poslech."
-    ),
-    "vlasta_fast": (
-        "Dobré ráno, tady je Přehled HN. Posloucháte svižnější podání hlasu Vlasta, abyste stihli všechny zprávy ještě rychleji."
+    "vlasta_klidna": (
+        "Dobré ráno, tady je Přehled HN. Posloucháte klidnější rozhlasový hlas Vlasta pro příjemný ranní poslech."
     ),
 }
 
@@ -35,14 +29,14 @@ async def generate_samples(force: bool = False) -> None:
     assets_dir: Path = FRONTEND_DIR / "assets"
     assets_dir.mkdir(parents=True, exist_ok=True)
 
-    for preset_id, preset in VOICE_PRESETS.items():
+    for preset_id in VOICE_ORDER:
+        preset = VOICE_PRESETS[preset_id]
         out_path = assets_dir / preset["sample_file"]
         if out_path.exists() and out_path.stat().st_size > 4000 and not force:
             print(f"Ukázka už existuje: {out_path.name}")
             continue
-        text = SAMPLE_TEXTS[preset_id]
         comm = edge_tts.Communicate(
-            text=text,
+            text=SAMPLE_TEXTS[preset_id],
             voice=preset["voice"],
             rate=preset["rate"],
             pitch=preset["pitch"],
@@ -55,5 +49,4 @@ async def generate_samples(force: bool = False) -> None:
 if __name__ == "__main__":
     import sys
 
-    force_flag = "--force" in sys.argv
-    asyncio.run(generate_samples(force=force_flag))
+    asyncio.run(generate_samples(force="--force" in sys.argv))

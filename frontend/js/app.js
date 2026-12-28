@@ -1,38 +1,25 @@
 /**
- * Hlavní řadič PWA aplikace Přehled HN (světlý/tmavý redakční styl).
+ * Hlavní řadič PWA aplikace Přehled HN.
  */
 
 import { loadArchiveEdition, loadArchiveIndex, loadLatestEdition } from './data.js';
-import { BriefingPlayer, formatDurationCz } from './player.js';
+import { BriefingPlayer, formatTime } from './player.js';
 import {
   VOICE_PRESETS,
   applyTheme,
   downloadSettingsJson,
-  getVoicePreset,
   loadUserSettings,
   resetUserSettings,
+  resolveTheme,
   saveUserSettings,
   serializeSettingsForGitHub,
 } from './settings.js';
 
-const PLAY_ICON_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
-const PAUSE_ICON_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+const PLAY_ICON_SVG = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
+const PAUSE_ICON_SVG = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
 
-const CZECH_DAYS = ['Neděle', 'Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota'];
-const CZECH_MONTHS = [
-  'ledna',
-  'února',
-  'března',
-  'dubna',
-  'května',
-  'června',
-  'července',
-  'srpna',
-  'září',
-  'října',
-  'listopadu',
-  'prosince',
-];
+const MOON_SVG = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+const SUN_SVG = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
 
 const state = {
   settings: loadUserSettings(),
@@ -41,7 +28,6 @@ const state = {
   isViewingArchive: false,
   archiveEntries: [],
   activeChapterId: null,
-  activeChapterLabel: '',
   activeSampleId: null,
   deferredInstallPrompt: null,
 };
@@ -54,7 +40,7 @@ function showToast(message) {
   el.textContent = message;
   el.classList.add('visible');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('visible'), 2800);
+  toastTimer = setTimeout(() => el.classList.remove('visible'), 2500);
 }
 
 function escapeHtml(str) {
@@ -66,15 +52,12 @@ function escapeHtml(str) {
     .replaceAll("'", '&#39;');
 }
 
-function formatFullCzechDate(isoDateStr, fallbackDisplay) {
-  if (!isoDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoDateStr)) {
-    return fallbackDisplay || 'Dnes';
+function formatSpacedCzechDate(isoDateStr, fallbackDisplay) {
+  if (isoDateStr && /^\d{4}-\d{2}-\d{2}$/.test(isoDateStr)) {
+    const [y, m, d] = isoDateStr.split('-').map(Number);
+    return `${d}. ${m}. ${y}`;
   }
-  const [y, m, d] = isoDateStr.split('-').map(Number);
-  const dt = new Date(y, m - 1, d);
-  const dayName = CZECH_DAYS[dt.getDay()];
-  const monthName = CZECH_MONTHS[m - 1];
-  return `${dayName} ${d}. ${monthName} ${y}`;
+  return fallbackDisplay || 'Dnes';
 }
 
 function formatDelta(pct) {
@@ -98,6 +81,13 @@ function formatNumberCz(val, decimals = 2) {
   });
 }
 
+function updateThemeIcon() {
+  const svg = document.getElementById('theme-toggle-svg');
+  if (!svg) return;
+  const resolved = resolveTheme(state.settings.theme);
+  svg.innerHTML = resolved === 'dark' ? SUN_SVG : MOON_SVG;
+}
+
 /* ==================== VYKRESLOVÁNÍ ZÁLOŽKY DNES ==================== */
 
 function renderEdition(edition, { isArchive = false } = {}) {
@@ -106,27 +96,16 @@ function renderEdition(edition, { isArchive = false } = {}) {
 
   const banner = document.getElementById('archive-banner');
   const bannerText = document.getElementById('archive-banner-text');
+  const formattedDate = formatSpacedCzechDate(edition.date, edition.display_date);
+
   if (isArchive) {
     banner.hidden = false;
-    bannerText.textContent = `Archivní vydání · ${formatFullCzechDate(edition.date, edition.display_date)}`;
+    bannerText.textContent = `Archivní vydání · ${formattedDate}`;
   } else {
     banner.hidden = true;
   }
 
-  document.getElementById('edition-full-date').textContent = formatFullCzechDate(
-    edition.date,
-    edition.display_date
-  );
-
-  const durSec = Number(edition.audio?.duration_sec) || 0;
-  const audioReady = edition.audio?.ready !== false && durSec > 0;
-  document.getElementById('edition-duration').textContent = audioReady
-    ? `Délka audia: ${formatDurationCz(durSec)}`
-    : 'Audio zatím nebylo vygenerováno';
-
-  const voicePreset = getVoicePreset(edition.audio?.voice);
-  document.getElementById('edition-voice').textContent =
-    edition.audio?.voice_label || voicePreset.label;
+  document.getElementById('hero-date').textContent = formattedDate;
 
   renderMarkets(edition.markets);
   renderSections(edition);
@@ -190,11 +169,19 @@ function renderMarkets(markets) {
 
 function renderSections(edition) {
   const container = document.getElementById('sections-list');
-  const chapters = edition.audio?.chapters || [];
+  const activeVariant = edition.audio?.variants?.[state.settings.voice];
+  const chapters = activeVariant?.chapters || edition.audio?.chapters || [];
   const chapterIds = new Set(chapters.map((c) => c.id));
   const sections = Array.isArray(edition.sections) ? edition.sections : [];
 
-  const visibleSections = sections.filter((sec) => {
+  // Zajistíme, že Nemovitosti a stavba jsou vždy první i u starších archivních JSONů
+  const orderedSections = [...sections].sort((a, b) => {
+    if (a.id === 'nemovitosti_stavba') return -1;
+    if (b.id === 'nemovitosti_stavba') return 1;
+    return 0;
+  });
+
+  const visibleSections = orderedSections.filter((sec) => {
     const cfg = state.settings.sections?.[sec.id];
     return cfg ? Boolean(cfg.visual) : true;
   });
@@ -211,6 +198,7 @@ function renderSections(edition) {
       const audioAllowed = cfg ? Boolean(cfg.audio) : true;
       const hasChapter = chapterIds.has(sec.id) && edition.audio?.ready !== false;
       const isPlayingHere = state.activeChapterId === sec.id && player.isPlaying();
+      const isLead = sec.id === 'nemovitosti_stavba';
 
       const pointsHtml = (sec.summary_points || [])
         .map((pt) => `<li>${escapeHtml(pt)}</li>`)
@@ -253,19 +241,20 @@ function renderSections(edition) {
             <div class="topic-top-row">
               <div class="topic-badges">
                 <span class="topic-tag">${escapeHtml(sec.label)}</span>
+                ${isLead ? '<span class="topic-lead-badge">Hlavní téma</span>' : ''}
                 <span class="topic-playing-pill">● Právě hraje</span>
                 ${!audioAllowed ? '<span class="topic-muted-pill">Pouze text</span>' : ''}
               </div>
               <svg class="topic-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </div>
             <h3 class="topic-headline">${escapeHtml(sec.headline)}</h3>
-            ${pointsHtml ? `<ul class="topic-points">${pointsHtml}</ul>` : ''}
           </button>
 
           <div class="topic-body">
             <div class="topic-toolbar">
               ${jumpButton}
             </div>
+            ${pointsHtml ? `<ul class="topic-points">${pointsHtml}</ul>` : ''}
             <div class="topic-paragraphs">${paragraphsHtml}</div>
             ${sourcesHtml}
           </div>
@@ -315,29 +304,23 @@ function updateHeroPlayButton(isPlaying, isAvailable = player.isAudioAvailable()
   const btn = document.getElementById('btn-play-briefing');
   const iconEl = document.getElementById('hero-play-icon');
   const labelEl = document.getElementById('hero-play-label');
-  const subEl = document.getElementById('hero-play-sub');
+  const durationEl = document.getElementById('hero-duration');
   const noticeEl = document.getElementById('audio-unavailable-notice');
 
   btn.classList.toggle('is-disabled', !isAvailable);
   noticeEl.hidden = isAvailable;
 
+  const durSec = player.getActiveDurationSec();
+  durationEl.textContent = isAvailable && durSec > 0 ? formatTime(durSec) : 'bez audia';
+
   if (!isAvailable) {
     iconEl.innerHTML = PLAY_ICON_SVG;
     labelEl.textContent = 'Audio zatím není k dispozici';
-    subEl.textContent = 'Spusťte první generování v GitHub Actions';
     return;
   }
 
   iconEl.innerHTML = isPlaying ? PAUSE_ICON_SVG : PLAY_ICON_SVG;
-  labelEl.textContent = isPlaying ? 'Pozastavit briefing' : 'Přehrát celý briefing';
-  if (isPlaying && state.activeChapterLabel) {
-    subEl.textContent = `Právě hraje: ${state.activeChapterLabel}`;
-  } else {
-    const durSec = Number(state.currentEdition?.audio?.duration_sec) || 0;
-    subEl.textContent = durSec
-      ? `${formatDurationCz(durSec)} · Hraje i při vypnutém displeji`
-      : 'Poslech na pozadí i při vypnutém displeji';
-  }
+  labelEl.textContent = isPlaying ? 'Pozastavit briefing' : 'Spustit briefing';
 }
 
 function highlightActiveChapterCard(chapterId, isPlaying) {
@@ -366,8 +349,8 @@ async function renderArchiveTab() {
       (entry) => `
       <article class="archive-item">
         <div class="archive-item-top">
-          <span class="archive-date">${escapeHtml(formatFullCzechDate(entry.date, entry.display_date))}</span>
-          <span class="archive-meta">${entry.duration_sec ? formatDurationCz(entry.duration_sec) : ''}</span>
+          <span class="archive-date">${escapeHtml(formatSpacedCzechDate(entry.date, entry.display_date))}</span>
+          <span class="archive-meta">${entry.duration_sec ? formatTime(entry.duration_sec) : ''}</span>
         </div>
         <h3>${escapeHtml(entry.edition_headline || 'Ranní ekonomický přehled')}</h3>
         ${entry.edition_teaser ? `<p>${escapeHtml(entry.edition_teaser)}</p>` : ''}
@@ -432,10 +415,13 @@ function renderVoiceList() {
 
   container.querySelectorAll('input[type="radio"]').forEach((radio) => {
     radio.addEventListener('change', () => {
-      state.settings.voice = radio.value;
+      const nextVoice = radio.value;
+      state.settings.voice = nextVoice;
       saveUserSettings(state.settings);
       renderVoiceList();
-      showToast('Hlas uložen pro další generování');
+      // Okamžitě přepne i aktivní přehrávač ze stejné sekundy
+      player.switchVoice(nextVoice, { notifyParent: false });
+      updateHeroPlayButton(player.isPlaying(), player.isAudioAvailable());
     });
   });
 
@@ -451,31 +437,26 @@ function renderVoiceList() {
 function renderSettingsUi() {
   const s = state.settings;
 
-  // Vzhled
   document.querySelectorAll('#theme-control button').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.themeChoice === s.theme);
   });
+  updateThemeIcon();
 
-  // 6 variant hlasů
   renderVoiceList();
 
-  // Rychlost přehrávání
   document.querySelectorAll('#speed-control button').forEach((btn) => {
     const rate = parseFloat(btn.dataset.rate);
     btn.classList.toggle('active', Math.abs(rate - s.playback_rate) < 0.01);
   });
 
-  // Délka briefingu
   document.querySelectorAll('#length-control button').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.length === s.briefing_length);
   });
 
-  // ntfy téma
   const ntfyInput = document.getElementById('input-ntfy-topic');
   ntfyInput.value = s.ntfy_topic || '';
   updateNtfyLink(s.ntfy_topic || '');
 
-  // Přepínače kategorií
   const list = document.getElementById('sections-toggles-list');
   const rows = [
     {
@@ -545,19 +526,29 @@ function updateNtfyLink(topic) {
   link.href = clean ? `https://ntfy.sh/${encodeURIComponent(clean)}` : 'https://ntfy.sh';
 }
 
+function setThemeChoice(themeChoice) {
+  state.settings.theme = themeChoice;
+  saveUserSettings(state.settings);
+  applyTheme(themeChoice);
+  renderSettingsUi();
+}
+
 function bindSettingsEvents() {
+  // Rychlý přepínač Světlý / Tmavý v horní liště
+  document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+    const currentResolved = resolveTheme(state.settings.theme);
+    const next = currentResolved === 'dark' ? 'light' : 'dark';
+    setThemeChoice(next);
+  });
+
   document.querySelectorAll('#theme-control button').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.settings.theme = btn.dataset.themeChoice;
-      saveUserSettings(state.settings);
-      applyTheme(state.settings.theme);
-      renderSettingsUi();
-    });
+    btn.addEventListener('click', () => setThemeChoice(btn.dataset.themeChoice));
   });
 
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
     if (state.settings.theme === 'system') {
       applyTheme('system');
+      updateThemeIcon();
     }
   });
 
@@ -602,6 +593,7 @@ function bindSettingsEvents() {
     state.settings = resetUserSettings();
     applyTheme(state.settings.theme);
     player.setPlaybackRate(state.settings.playback_rate);
+    player.switchVoice(state.settings.voice, { notifyParent: false });
     renderSettingsUi();
     if (state.currentEdition) {
       renderMarkets(state.currentEdition.markets);
@@ -641,7 +633,7 @@ async function fetchAndShowLatest({ showFeedback = false } = {}) {
     if (showFeedback) showToast(`Načteno vydání ${edition.display_date}`);
   } catch (err) {
     console.error(err);
-    document.getElementById('edition-full-date').textContent = 'Nepodařilo se načíst vydání';
+    document.getElementById('hero-date').textContent = 'Chyba načítání';
     updateHeroPlayButton(false, false);
   } finally {
     refreshBtn.classList.remove('spinning');
@@ -683,11 +675,15 @@ function init() {
       saveUserSettings(state.settings);
       renderSettingsUi();
     },
+    onVoiceChange: (voiceId) => {
+      state.settings.voice = voiceId;
+      saveUserSettings(state.settings);
+      renderVoiceList();
+      updateHeroPlayButton(player.isPlaying(), player.isAudioAvailable());
+    },
     onChapterChange: (chapter) => {
       state.activeChapterId = chapter ? chapter.id : null;
-      state.activeChapterLabel = chapter ? chapter.label : '';
       highlightActiveChapterCard(state.activeChapterId, player.isPlaying());
-      updateHeroPlayButton(player.isPlaying(), player.isAudioAvailable());
     },
     onPlaybackStateChange: (playing) => {
       updateHeroPlayButton(playing, player.isAudioAvailable());

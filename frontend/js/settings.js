@@ -1,5 +1,5 @@
 /**
- * Správa uživatelských preferencí (vzhled, 6 variant hlasů edge-tts, sekce, ntfy.sh)
+ * Správa uživatelských preferencí (vzhled, 4 hlasy s okamžitým přepínáním, sekce s prioritou nemovitostí, ntfy.sh)
  * v localStorage + export settings.json pro GitHub Actions.
  */
 
@@ -7,70 +7,56 @@ const STORAGE_KEY = 'prehled_hn_settings_v1';
 
 export const VOICE_PRESETS = [
   {
-    id: 'antonin_standard',
+    id: 'antonin',
     voice: 'cs-CZ-AntoninNeural',
-    rate: '+0%',
+    rate: '+8%',
     pitch: '+0Hz',
-    label: 'Antonín (mužský, standardní)',
-    shortLabel: 'Antonín · standardní',
-    meta: 'Přirozený neutrální přednes',
-    sampleFile: './assets/sample-antonin-standard.mp3',
+    label: 'Antonín (mužský, svižný)',
+    shortLabel: 'Antonín',
+    meta: 'Svižné tempo (+8 %), přirozený hlas',
+    sampleFile: './assets/sample-antonin.mp3',
   },
   {
-    id: 'antonin_news',
+    id: 'antonin_hlubsi',
     voice: 'cs-CZ-AntoninNeural',
-    rate: '-5%',
+    rate: '+5%',
     pitch: '-4Hz',
     label: 'Antonín (hlubší, zpravodajský)',
-    shortLabel: 'Antonín · zpravodajský',
-    meta: 'Klidnější tempo (-5 %), hlubší hlas (-4 Hz)',
-    sampleFile: './assets/sample-antonin-news.mp3',
+    shortLabel: 'Antonín hlubší',
+    meta: 'Zpravodajský hlubší hlas (+5 %, -4 Hz)',
+    sampleFile: './assets/sample-antonin_hlubsi.mp3',
   },
   {
-    id: 'antonin_fast',
-    voice: 'cs-CZ-AntoninNeural',
-    rate: '+10%',
-    pitch: '+0Hz',
-    label: 'Antonín (svižný)',
-    shortLabel: 'Antonín · svižný',
-    meta: 'Rychlejší dynamické čtení (+10 %)',
-    sampleFile: './assets/sample-antonin-fast.mp3',
-  },
-  {
-    id: 'vlasta_standard',
+    id: 'vlasta',
     voice: 'cs-CZ-VlastaNeural',
-    rate: '+0%',
+    rate: '+8%',
     pitch: '+0Hz',
-    label: 'Vlasta (ženský, standardní)',
-    shortLabel: 'Vlasta · standardní',
-    meta: 'Přirozený neutrální přednes',
-    sampleFile: './assets/sample-vlasta-standard.mp3',
+    label: 'Vlasta (ženský, svižný)',
+    shortLabel: 'Vlasta',
+    meta: 'Svižné tempo (+8 %), čistý ženský hlas',
+    sampleFile: './assets/sample-vlasta.mp3',
   },
   {
-    id: 'vlasta_radio',
+    id: 'vlasta_klidna',
     voice: 'cs-CZ-VlastaNeural',
-    rate: '-5%',
+    rate: '+5%',
     pitch: '-3Hz',
     label: 'Vlasta (klidnější, rozhlasový)',
-    shortLabel: 'Vlasta · rozhlasový',
-    meta: 'Klidnější rozhlasové tempo (-5 %, -3 Hz)',
-    sampleFile: './assets/sample-vlasta-radio.mp3',
-  },
-  {
-    id: 'vlasta_fast',
-    voice: 'cs-CZ-VlastaNeural',
-    rate: '+10%',
-    pitch: '+0Hz',
-    label: 'Vlasta (svižný)',
-    shortLabel: 'Vlasta · svižný',
-    meta: 'Rychlejší dynamické čtení (+10 %)',
-    sampleFile: './assets/sample-vlasta-fast.mp3',
+    shortLabel: 'Vlasta klidná',
+    meta: 'Klidnější rozhlasový přednes (+5 %, -3 Hz)',
+    sampleFile: './assets/sample-vlasta_klidna.mp3',
   },
 ];
 
 const LEGACY_VOICE_MAP = {
-  'cs-CZ-AntoninNeural': 'antonin_standard',
-  'cs-CZ-VlastaNeural': 'vlasta_standard',
+  'cs-CZ-AntoninNeural': 'antonin',
+  antonin_standard: 'antonin',
+  antonin_fast: 'antonin',
+  antonin_news: 'antonin_hlubsi',
+  'cs-CZ-VlastaNeural': 'vlasta',
+  vlasta_standard: 'vlasta',
+  vlasta_fast: 'vlasta',
+  vlasta_radio: 'vlasta_klidna',
 };
 
 export function getVoicePreset(id) {
@@ -80,14 +66,20 @@ export function getVoicePreset(id) {
 
 export const DEFAULT_SETTINGS = {
   theme: 'light',
-  voice: 'antonin_standard',
+  voice: 'antonin',
   playback_rate: 1.0,
   briefing_length: 'standard',
   ntfy_topic: '',
-  retention_days: 30,
+  retention_days: 14,
   include_markets_in_visual: true,
   include_markets_in_audio: false,
   sections: {
+    nemovitosti_stavba: {
+      label: 'Nemovitosti a stavba',
+      description: 'Hlavní téma: ceny bytů, hypotéky, nájmy, development, stavební náklady a územní plánování',
+      visual: true,
+      audio: true,
+    },
     makro_politika: {
       label: 'Makro a politika',
       description: 'Makroekonomie, ČNB, úrokové sazby, daně, rozpočet, EU',
@@ -97,12 +89,6 @@ export const DEFAULT_SETTINGS = {
     byznys_firmy: {
       label: 'Byznys a firmy',
       description: 'Hlavní zprávy z českého a světového byznysu a firem',
-      visual: true,
-      audio: true,
-    },
-    nemovitosti_stavba: {
-      label: 'Nemovitosti a stavba',
-      description: 'Reality, ceny bytů, hypotéky, nájmy, stavebnictví a development',
       visual: true,
       audio: true,
     },
@@ -133,15 +119,16 @@ function deepClone(obj) {
   return JSON.parse(JSON.stringify(obj));
 }
 
-export function applyTheme(themePref) {
+export function resolveTheme(themePref) {
   const pref = ['light', 'dark', 'system'].includes(themePref) ? themePref : 'light';
-  const resolved =
-    pref === 'system'
-      ? window.matchMedia('(prefers-color-scheme: dark)').matches
-        ? 'dark'
-        : 'light'
-      : pref;
+  if (pref === 'system') {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  return pref;
+}
 
+export function applyTheme(themePref) {
+  const resolved = resolveTheme(themePref);
   document.documentElement.setAttribute('data-theme', resolved);
   const meta = document.getElementById('meta-theme-color');
   if (meta) {

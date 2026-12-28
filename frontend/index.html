@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#f8f9fa" id="meta-theme-color" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="description" content="Přehled HN – automatický ranní ekonomický a byznysový briefing s audiem na pozadí." />
+  <meta name="description" content="Přehled HN – automatický ranní ekonomický a realitní briefing s audiem na pozadí." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Přehled HN" />
@@ -31,16 +31,19 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Redakční horní lišta -->
+    <!-- Horní lišta s rychlým přepínačem světlý / tmavý režim -->
     <header class="topbar">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">HN</span>
         <div>
           <h1 class="brand-title">Přehled HN</h1>
-          <p class="brand-sub">Ranní ekonomický briefing · 7:00</p>
+          <p class="brand-sub">Ranní briefing · 7:00</p>
         </div>
       </div>
       <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="btn-theme-toggle" title="Přepnout světlý / tmavý režim" aria-label="Přepnout světlý a tmavý režim">
+          <svg id="theme-toggle-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
         <button type="button" class="icon-btn" id="btn-install-pwa" hidden title="Přidat na plochu" aria-label="Přidat aplikaci na plochu">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         </button>
@@ -55,47 +58,42 @@
       <!-- ZÁLOŽKA 1: DNES -->
       <section class="tab-panel active" id="tab-today" role="tabpanel" aria-labelledby="nav-today">
         <div id="archive-banner" class="archive-banner" hidden>
-          <span id="archive-banner-text">Prohlížíte archivní vydání</span>
+          <span id="archive-banner-text">Archivní vydání</span>
           <button type="button" class="btn-link" id="btn-back-latest">Zpět na dnešní</button>
         </div>
 
-        <!-- Čistá redakční hlavička + dominantní tlačítko Přehrát -->
-        <section class="editorial-hero" id="hero-card">
-          <div class="hero-date-line" id="edition-full-date">Načítám datum…</div>
-          <h2 class="hero-title">Dnešní přehled toho nejdůležitějšího</h2>
-
-          <div class="hero-audio-meta">
-            <span class="meta-item" id="edition-duration">Načítám délku…</span>
-            <span class="meta-sep" aria-hidden="true">·</span>
-            <span class="meta-item" id="edition-voice">Antonín</span>
-          </div>
-
+        <!-- Jediné čisté a dominantní spouštěcí tlačítko -->
+        <section class="launch-section" id="hero-card">
           <button type="button" class="btn-play-hero" id="btn-play-briefing">
             <span class="hero-play-circle" id="hero-play-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
             </span>
-            <span class="hero-play-text">
-              <strong id="hero-play-label">Přehrát celý briefing</strong>
-              <small id="hero-play-sub">Poslech na pozadí i při vypnutém displeji</small>
+            <span class="hero-play-main">
+              <strong id="hero-play-label">Spustit briefing</strong>
+              <span class="hero-play-stats">
+                <span id="hero-date">—</span>
+                <span class="stat-dot" aria-hidden="true">·</span>
+                <span id="hero-duration">—</span>
+              </span>
             </span>
           </button>
 
           <div class="audio-notice" id="audio-unavailable-notice" hidden>
-            <strong>Audio pro dnešní vydání ještě nebylo vygenerováno.</strong>
-            Spusťte první běh v GitHub Actions (<em>Actions → Ranní Přehled HN → Run workflow</em>) nebo počkejte na ranní aktualizaci v 7:00.
+            <strong>Audio pro toto vydání zatím není vygenerované.</strong>
+            Spusťte workflow v GitHub Actions nebo počkejte na ranní aktualizaci v 7:00.
           </div>
         </section>
 
-        <!-- Kompaktní přehled kurzů a Pražské burzy (pouze vizuálně) -->
+        <!-- Kompaktní sekce: Kurzy a Pražská burza (pouze vizuálně) -->
         <section class="markets-section" id="markets-card" aria-label="Kurzy měn a Pražská burza">
           <div class="section-bar">
             <div class="section-bar-left">
-              <h3 class="section-kicker">Kurzy a Pražská burza</h3>
+              <h2 class="section-kicker">Kurzy a Pražská burza</h2>
               <span class="markets-asof" id="markets-asof">ČNB · BCPP</span>
             </div>
             <span class="visual-only-badge" title="Zobrazuje se pouze vizuálně a v audiu se nečte">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
-              Pouze vizuálně
+              Pouze vizuálně / nečte se
             </span>
           </div>
 
@@ -106,10 +104,10 @@
           <div class="ticker-strip stocks-strip" id="stocks-grid"></div>
         </section>
 
-        <!-- Redakční seznam témat podle kategorií -->
+        <!-- Sbalené přehledné tematické karty (Nemovitosti vždy první) -->
         <section class="articles-feed" id="sections-list" aria-label="Témata dnešního briefingu"></section>
 
-        <!-- Patička s metadaty zdrojů -->
+        <!-- Stručná patička -->
         <footer class="edition-footer" id="edition-footer"></footer>
       </section>
 
@@ -126,7 +124,7 @@
       <section class="tab-panel" id="tab-settings" role="tabpanel" aria-labelledby="nav-settings" hidden>
         <div class="panel-header">
           <h2>Nastavení</h2>
-          <p class="panel-desc">Vzhled, hlas moderátora, sekce briefingu a ranní notifikace.</p>
+          <p class="panel-desc">Vzhled, okamžité přepínání hlasu, sekce a ranní notifikace.</p>
         </div>
 
         <!-- Vzhled: Světlý / Tmavý / Podle systému -->
@@ -139,16 +137,16 @@
           </div>
         </div>
 
-        <!-- Hlas a styl čtení (6 variant edge-tts) -->
+        <!-- Hlasy (4 samostatné MP3 – přepínání okamžitě za běhu) -->
         <div class="settings-section">
-          <h3 class="settings-heading">Hlas a styl čtení (edge-tts)</h3>
-          <p class="settings-hint">Každá varianta má vlastní reálnou ukázku. Změna hlasu se projeví v dalším vydání po uložení do <code>config/settings.json</code>.</p>
+          <h3 class="settings-heading">Hlas moderátora (okamžité přepínání)</h3>
+          <p class="settings-hint">Každé ráno se generují všechny 4 hlasy zvlášť. Přepnutí hlasu okamžitě pokračuje v poslechu ze stejného místa.</p>
           <div class="voice-list" id="voice-list" role="radiogroup" aria-label="Výběr hlasu"></div>
         </div>
 
         <!-- Rychlost a délka -->
         <div class="settings-section">
-          <h3 class="settings-heading">Přehrávání a rozsah</h3>
+          <h3 class="settings-heading">Přehrávání a délka</h3>
 
           <div class="setting-block">
             <label class="block-label">Výchozí rychlost přehrávání</label>
@@ -175,7 +173,7 @@
         <!-- Sekce: Text vs. Audio -->
         <div class="settings-section">
           <h3 class="settings-heading">Obsah: Text vs. Audio</h3>
-          <p class="settings-hint">Vypnuté kategorie z audia přehrávač přeskočí a v dalším ranním MP3 se vynechají.</p>
+          <p class="settings-hint">Vypnuté kategorie pro audio přehrávač okamžitě přeskakuje.</p>
 
           <div class="matrix-header">
             <span>Kategorie</span>
@@ -188,7 +186,7 @@
         <!-- Push notifikace ntfy.sh -->
         <div class="settings-section">
           <h3 class="settings-heading">Ranní push notifikace (ntfy.sh)</h3>
-          <p class="settings-hint">100 % zdarma bez registrace. Zadejte název svého kanálu a přihlaste se k němu v aplikaci <strong>ntfy</strong> v telefonu.</p>
+          <p class="settings-hint">Zdarma bez registrace. Zadejte název svého kanálu a přihlaste se k němu v mobilní aplikaci <strong>ntfy</strong>.</p>
           <div class="input-group">
             <span class="input-prefix">ntfy.sh/</span>
             <input type="text" id="input-ntfy-topic" placeholder="napr-prehled-hn-tajny-4821" autocomplete="off" spellcheck="false" />
@@ -201,7 +199,7 @@
         <!-- Export pro GitHub Actions -->
         <div class="settings-section">
           <h3 class="settings-heading">Synchronizace s GitHub Actions</h3>
-          <p class="settings-hint">Nastavení se ukládá lokálně v telefonu (<code>localStorage</code>). Pro ranní automat v 7:00 na GitHub Pages si stáhněte <code>settings.json</code> a nahraďte jím <code>config/settings.json</code> v repozitáři.</p>
+          <p class="settings-hint">Nastavení se ukládá lokálně v telefonu (<code>localStorage</code>). Pro uložení do ranního automatu stáhněte <code>settings.json</code> a nahraďte <code>config/settings.json</code>.</p>
           <div class="export-actions">
             <button type="button" class="btn-solid" id="btn-export-json">Stáhnout settings.json</button>
             <button type="button" class="btn-outline" id="btn-copy-json">Zkopírovat JSON</button>
@@ -211,7 +209,7 @@
       </section>
     </main>
 
-    <!-- Fixní spodní mini-přehrávač (Media Session API) -->
+    <!-- Fixní spodní mini-přehrávač s přímým přepínačem hlasu -->
     <aside class="mini-player" id="mini-player" aria-label="Audio přehrávač">
       <audio id="briefing-audio" preload="metadata" playsinline></audio>
 
@@ -232,7 +230,10 @@
 
       <div class="player-controls-row">
         <div class="player-info">
-          <div class="player-title" id="player-title">Přehled HN</div>
+          <div class="player-meta-top">
+            <span class="player-title" id="player-title">Přehled HN</span>
+            <select id="player-voice-select" class="player-voice-select" aria-label="Přepnout hlas za běhu"></select>
+          </div>
           <div class="player-chapter" id="player-chapter">Připraveno k poslechu</div>
         </div>
 

@@ -1,11 +1,11 @@
 /**
- * Audio přehrávač na pozadí (HTML5 <audio> + Media Session API pro zamčenou obrazovku Androidu).
- * Podporuje přeskoky ±15 s, rychlost 0.8×–2.0×, časové kapitoly, automatické přeskakování vypnutých
- * sekcí, přehrávání 6 reálných edge-tts ukázek hlasů a jasné stavy při chybějícím MP3.
+ * Audio přehrávač na pozadí (HTML5 <audio> + Media Session API) s instantním přepínáním 4 hlasů za běhu.
+ * Při přepnutí hlasu uloží aktuální pozici i stav (hrálo/pauza), načte MP3 nového hlasu,
+ * skočí proporcionálně na stejné místo a okamžitě pokračuje v přehrávání.
  */
 
 import { resolveAssetUrl } from './data.js';
-import { getVoicePreset } from './settings.js';
+import { VOICE_PRESETS, getVoicePreset } from './settings.js';
 
 export const PLAYBACK_RATES = [0.8, 1.0, 1.25, 1.5, 1.75, 2.0];
 
@@ -20,20 +20,11 @@ export function formatTime(seconds) {
   return `${mins}:${secs.toString().padStart(2, '0')}`;
 }
 
-export function formatDurationCz(seconds) {
-  if (!Number.isFinite(seconds) || seconds <= 0) return 'Audio zatím není k dispozici';
-  const total = Math.round(seconds);
-  const mins = Math.floor(total / 60);
-  const secs = total % 60;
-  if (mins === 0) return `${secs} s`;
-  if (secs === 0) return `${mins} min`;
-  return `${mins} min ${secs} s`;
-}
-
 export class BriefingPlayer {
   constructor({
     getSettings,
     onRateChange,
+    onVoiceChange,
     onChapterChange,
     onPlaybackStateChange,
     onAvailabilityChange,
@@ -46,6 +37,7 @@ export class BriefingPlayer {
     this.durTimeEl = document.getElementById('player-duration-time');
     this.titleEl = document.getElementById('player-title');
     this.chapterEl = document.getElementById('player-chapter');
+    this.voiceSelectEl = document.getElementById('player-voice-select');
     this.playBtn = document.getElementById('btn-play-pause');
     this.miniPlaySvg = document.getElementById('mini-play-svg');
     this.backBtn = document.getElementById('btn-back-15');
@@ -54,6 +46,7 @@ export class BriefingPlayer {
 
     this.getSettings = getSettings;
     this.onRateChange = onRateChange;
+    this.onVoiceChange = onVoiceChange;
     this.onChapterChange = onChapterChange;
     this.onPlaybackStateChange = onPlaybackStateChange;
     this.onAvailabilityChange = onAvailabilityChange;
@@ -61,19 +54,30 @@ export class BriefingPlayer {
     this.onToast = onToast;
 
     this.edition = null;
+    this.activeVoiceId = 'antonin';
+    this.activeVariant = null;
     this.chapters = [];
     this.activeChapterId = null;
     this.isSeeking = false;
     this.audioAvailable = false;
     this.fallbackSrcTried = false;
+    this.pendingSwitch = null;
 
     this.sampleAudio = null;
     this.activeSampleId = null;
     this.lastSavedSec = -1;
 
+    this._populateVoiceSelect();
     this._bindDomEvents();
     this._bindAudioEvents();
     this._setupMediaSessionHandlers();
+  }
+
+  _populateVoiceSelect() {
+    if (!this.voiceSelectEl) return;
+    this.voiceSelectEl.innerHTML = VOICE_PRESETS.map(
+      (v) => `<option value="${v.id}">${v.shortLabel}</option>`
+    ).join('');
   }
 
   _bindDomEvents() {
@@ -81,6 +85,11 @@ export class BriefingPlayer {
     this.backBtn.addEventListener('click', () => this.skip(-15));
     this.fwdBtn.addEventListener('click', () => this.skip(15));
     this.speedBtn.addEventListener('click', () => this.cyclePlaybackRate());
+
+    this.voiceSelectEl?.addEventListener('change', () => {
+      const nextVoice = this.voiceSelectEl.value;
+      this.switchVoice(nextVoice, { notifyParent: true });
+    });
 
     this.seekEl.addEventListener('input', () => {
       this.isSeeking = true;
@@ -106,6 +115,30 @@ export class BriefingPlayer {
       this.onAvailabilityChange?.(this.audioAvailable);
       this.seekEl.max = String(dur || 100);
       this.durTimeEl.textContent = formatTime(dur);
+
+      if (this.pendingSwitch) {
+        const { ratio, exactSec, shouldPlay, voiceLabel } = this.pendingSwitch;
+        this.pendingSwitch = null;
+        let targetSec = 0;
+        if (dur > 0) {
+          targetSec = ratio > 0 ? ratio * dur : exactSec;
+          targetSec = Math.max(0, Math.min(dur - 0.5, targetSec));
+        }
+        this.audio.currentTime = targetSec;
+        this.seekEl.value = String(targetSec);
+        this.curTimeEl.textContent = formatTime(targetSec);
+        this._applyPlaybackRate(this.getSettings().playback_rate || 1.0);
+        this._updateMediaSessionMetadata();
+        this._syncPositionState();
+        if (shouldPlay) {
+          this.audio.play().catch(() => {});
+        }
+        if (voiceLabel) {
+          this.onToast?.(`Hlas přepnut: ${voiceLabel}`);
+        }
+        return;
+      }
+
       this._restorePosition();
       this._syncPositionState();
     });
@@ -147,8 +180,7 @@ export class BriefingPlayer {
     });
 
     this.audio.addEventListener('error', () => {
-      // Zkusíme ještě záložní data/audio/latest.mp3 pokud se primární archivní soubor nenačetl
-      const fallbackRel = this.edition?.audio?.latest_file;
+      const fallbackRel = this.activeVariant?.latest_file || this.edition?.audio?.latest_file;
       if (!this.fallbackSrcTried && fallbackRel) {
         this.fallbackSrcTried = true;
         const fallbackUrl = resolveAssetUrl(fallbackRel);
@@ -158,6 +190,7 @@ export class BriefingPlayer {
           return;
         }
       }
+      this.pendingSwitch = null;
       this.audioAvailable = false;
       this._updatePlayUi(false);
       this.chapterEl.textContent = 'Audio soubor ještě nebyl vygenerován';
@@ -189,21 +222,69 @@ export class BriefingPlayer {
     safeHandler('nexttrack', () => this.jumpRelativeChapter(1));
   }
 
+  _resolveVariant(edition, preferredVoiceId) {
+    const audioInfo = edition?.audio || {};
+    const variants = audioInfo.variants || {};
+    const normalized = getVoicePreset(preferredVoiceId).id;
+
+    if (variants[normalized]) {
+      return { voiceId: normalized, variant: variants[normalized] };
+    }
+    const defaultId = getVoicePreset(audioInfo.default_voice || audioInfo.voice).id;
+    if (variants[defaultId]) {
+      return { voiceId: defaultId, variant: variants[defaultId] };
+    }
+    const firstKey = Object.keys(variants)[0];
+    if (firstKey) {
+      return { voiceId: firstKey, variant: variants[firstKey] };
+    }
+    // Starší formát vydání bez mapy variants
+    if (audioInfo.file) {
+      return {
+        voiceId: defaultId,
+        variant: {
+          id: defaultId,
+          ready: audioInfo.ready !== false,
+          file: audioInfo.file,
+          latest_file: audioInfo.latest_file || 'data/audio/latest.mp3',
+          voice_label: audioInfo.voice_label || getVoicePreset(defaultId).label,
+          duration_sec: audioInfo.duration_sec || 0,
+          chapters: audioInfo.chapters || [],
+        },
+      };
+    }
+    return { voiceId: normalized, variant: null };
+  }
+
   loadEdition(edition, { autoplay = false } = {}) {
     if (!edition) return;
-    const isSame = this.edition && this.edition.date === edition.date;
+    const isSameEdition = this.edition && this.edition.date === edition.date;
     this.edition = edition;
-    this.chapters = Array.isArray(edition.audio?.chapters) ? edition.audio.chapters : [];
+
+    const preferredVoice = this.getSettings().voice;
+    const { voiceId, variant } = this._resolveVariant(edition, preferredVoice);
+    const isSameVoice = this.activeVoiceId === voiceId;
+
+    this.activeVoiceId = voiceId;
+    this.activeVariant = variant;
+    this.chapters = Array.isArray(variant?.chapters) ? variant.chapters : [];
     this.fallbackSrcTried = false;
+    this.pendingSwitch = null;
+
+    if (this.voiceSelectEl) {
+      this.voiceSelectEl.value = voiceId;
+      const variants = edition.audio?.variants || {};
+      this.voiceSelectEl.hidden = Object.keys(variants).length < 2;
+    }
 
     const displayDate = edition.display_date || edition.date || '';
-    this.titleEl.textContent = `Přehled HN – ${displayDate}`;
+    this.titleEl.textContent = `Přehled HN · ${displayDate}`;
 
     const rate = this.getSettings().playback_rate || 1.0;
     this._applyPlaybackRate(rate);
 
-    const readyFlag = edition.audio?.ready !== false;
-    const primaryRel = edition.audio?.file || edition.audio?.latest_file || '';
+    const readyFlag = edition.audio?.ready !== false && variant?.ready !== false;
+    const primaryRel = variant?.file || variant?.latest_file || '';
     const src = readyFlag ? resolveAssetUrl(primaryRel) : '';
 
     if (!src) {
@@ -221,13 +302,13 @@ export class BriefingPlayer {
     this.audioAvailable = true;
     this.onAvailabilityChange?.(true);
 
-    const preset = getVoicePreset(edition.audio?.voice);
-    this.chapterEl.textContent = `${edition.audio?.voice_label || preset.shortLabel} · Připraveno k poslechu`;
+    const preset = getVoicePreset(voiceId);
+    this.chapterEl.textContent = `${preset.shortLabel} · Připraveno k poslechu`;
 
-    if (!isSame || !this.audio.src.endsWith(primaryRel.replace(/^\.?\//, ''))) {
+    if (!isSameEdition || !isSameVoice || !this.audio.src.endsWith(primaryRel.replace(/^\.?\//, ''))) {
       this.audio.src = src;
       this.audio.load();
-      const knownDur = Number(edition.audio?.duration_sec) || 0;
+      const knownDur = Number(variant?.duration_sec) || 0;
       if (knownDur > 0) {
         this.seekEl.max = String(knownDur);
         this.durTimeEl.textContent = formatTime(knownDur);
@@ -241,9 +322,68 @@ export class BriefingPlayer {
     }
   }
 
+  /**
+   * Instantní přepnutí hlasu během poslechu se zachováním přesné pozice a stavu (hrálo/pauza).
+   */
+  switchVoice(newVoiceId, { notifyParent = false } = {}) {
+    const normalized = getVoicePreset(newVoiceId).id;
+    const preset = getVoicePreset(normalized);
+
+    if (this.voiceSelectEl) {
+      this.voiceSelectEl.value = normalized;
+    }
+
+    if (notifyParent) {
+      this.onVoiceChange?.(normalized);
+    }
+
+    if (!this.edition) {
+      this.activeVoiceId = normalized;
+      return;
+    }
+
+    const variants = this.edition.audio?.variants || {};
+    const targetVariant = variants[normalized];
+    if (!targetVariant || !targetVariant.file) {
+      this.onToast?.('Toto vydání nemá samostatnou stopu pro zvolený hlas.');
+      return;
+    }
+
+    if (normalized === this.activeVoiceId && this.audio.src.endsWith(targetVariant.file.replace(/^\.?\//, ''))) {
+      return;
+    }
+
+    const wasPlaying = this.isPlaying();
+    const prevTime = this.audio.currentTime || 0;
+    const prevDur = this._getDuration();
+    const ratio = prevDur > 0 && prevTime > 0 ? Math.min(0.995, prevTime / prevDur) : 0;
+
+    this.activeVoiceId = normalized;
+    this.activeVariant = targetVariant;
+    this.chapters = Array.isArray(targetVariant.chapters) ? targetVariant.chapters : [];
+    this.fallbackSrcTried = false;
+    this.pendingSwitch = {
+      ratio,
+      exactSec: prevTime,
+      shouldPlay: wasPlaying,
+      voiceLabel: preset.shortLabel,
+    };
+
+    const nextSrc = resolveAssetUrl(targetVariant.file);
+    this.chapterEl.textContent = `Přepínám na hlas ${preset.shortLabel}…`;
+    this.audio.pause();
+    this.audio.src = nextSrc;
+    this.audio.load();
+  }
+
+  getActiveDurationSec() {
+    const fromAudio = Number.isFinite(this.audio.duration) && this.audio.duration > 0 ? this.audio.duration : 0;
+    return fromAudio || Number(this.activeVariant?.duration_sec) || Number(this.edition?.audio?.duration_sec) || 0;
+  }
+
   async play() {
     if (!this.audioAvailable || !this.audio.src) {
-      this.onToast?.('Audio pro toto vydání ještě není vygenerované. Spusťte workflow v GitHub Actions.');
+      this.onToast?.('Audio pro toto vydání zatím není dostupné.');
       return;
     }
     this.stopVoiceSample();
@@ -252,7 +392,7 @@ export class BriefingPlayer {
       await this.audio.play();
     } catch (err) {
       console.warn('Přehrávání blokováno nebo selhalo:', err);
-      this.onToast?.('Nepodařilo se spustit audio – zkuste klepnout ještě jednou.');
+      this.onToast?.('Klepněte prosím ještě jednou pro spuštění zvuku.');
     }
   }
 
@@ -262,7 +402,7 @@ export class BriefingPlayer {
 
   togglePlay() {
     if (!this.audioAvailable) {
-      this.onToast?.('Audio soubor ještě nebyl vygenerován (spusťte běh v GitHub Actions).');
+      this.onToast?.('Audio soubor ještě nebyl vygenerován (spusťte workflow v GitHub Actions).');
       return;
     }
     if (this.audio.paused) {
@@ -348,7 +488,6 @@ export class BriefingPlayer {
   }
 
   playVoiceSample(presetId) {
-    // Opětovné kliknutí na právě hrající ukázku ji zastaví
     if (this.activeSampleId === presetId && this.sampleAudio) {
       this.stopVoiceSample();
       return;
@@ -360,7 +499,7 @@ export class BriefingPlayer {
     }
 
     const preset = getVoicePreset(presetId);
-    const audio = new Audio(`${preset.sampleFile}?v=2`);
+    const audio = new Audio(`${preset.sampleFile}?v=3`);
     this.sampleAudio = audio;
     this.activeSampleId = preset.id;
     this.onSampleStateChange?.(preset.id);
@@ -375,7 +514,7 @@ export class BriefingPlayer {
       if (this.activeSampleId === preset.id) {
         this.stopVoiceSample();
       }
-      this.onToast?.(`Ukázka hlasu „${preset.shortLabel}“ není v balíčku dostupná.`);
+      this.onToast?.(`Ukázka hlasu „${preset.shortLabel}“ není dostupná.`);
     });
 
     audio.play().catch(() => {
@@ -410,7 +549,7 @@ export class BriefingPlayer {
     if (Number.isFinite(this.audio.duration) && this.audio.duration > 0) {
       return this.audio.duration;
     }
-    return Number(this.edition?.audio?.duration_sec) || 0;
+    return Number(this.activeVariant?.duration_sec) || Number(this.edition?.audio?.duration_sec) || 0;
   }
 
   _isChapterEnabled(chapterId) {
@@ -465,10 +604,10 @@ export class BriefingPlayer {
     if (!('mediaSession' in navigator) || !this.edition) return;
 
     const displayDate = this.edition.display_date || this.edition.date || '';
-    const voiceName = this.edition.audio?.voice_label || 'Přehled HN';
+    const preset = getVoicePreset(this.activeVoiceId);
     const artistLine = activeChapter
-      ? `${activeChapter.label} · ${voiceName}`
-      : `${voiceName} · Ranní ekonomický briefing`;
+      ? `${activeChapter.label} · ${preset.shortLabel}`
+      : `${preset.label} · Přehled HN`;
 
     const icon192 = new URL('./assets/icon-192.png', window.location.href).href;
     const icon512 = new URL('./assets/icon-512.png', window.location.href).href;

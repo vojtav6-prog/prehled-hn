@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import re
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -30,18 +31,26 @@ logging.basicConfig(
 )
 logger = logging.getLogger("prehled_hn")
 
+DATE_PREFIX_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})(?:_.*)?$")
+
 
 def _cleanup_old_audio(retention_days: int, keep_date: str) -> None:
-    """Smaže archivní MP3 soubory starší než retention_days (latest.mp3 a JSON archiv zůstávají)."""
+    """Smaže archivní MP3 soubory starší než retention_days (latest*.mp3 a JSON archiv zůstávají)."""
     if not AUDIO_DIR.exists() or retention_days <= 0:
         return
 
     cutoff = datetime.now(PRAGUE_TZ).date() - timedelta(days=retention_days)
     for mp3_file in AUDIO_DIR.glob("*.mp3"):
-        if mp3_file.stem in (keep_date, "latest"):
+        if mp3_file.stem.startswith("latest"):
+            continue
+        match = DATE_PREFIX_RE.match(mp3_file.stem)
+        if not match:
+            continue
+        date_part = match.group(1)
+        if date_part == keep_date:
             continue
         try:
-            file_date = datetime.strptime(mp3_file.stem, "%Y-%m-%d").date()
+            file_date = datetime.strptime(date_part, "%Y-%m-%d").date()
         except ValueError:
             continue
         if file_date < cutoff:
@@ -64,10 +73,15 @@ def _rebuild_archive_index() -> list[dict[str, Any]]:
         date_str = data.get("date", json_file.stem)
         audio_info = data.get("audio", {})
         audio_rel = audio_info.get("file", "")
+        variants = audio_info.get("variants", {})
+        any_variant_exists = any(
+            (DATA_DIR.parent / v.get("file", "")).exists()
+            for v in variants.values()
+            if isinstance(v, dict) and v.get("file")
+        )
         audio_ready = bool(
             audio_info.get("ready", True)
-            and audio_rel
-            and (DATA_DIR.parent / audio_rel).exists()
+            and (any_variant_exists or (audio_rel and (DATA_DIR.parent / audio_rel).exists()))
         )
 
         entries.append(
@@ -78,6 +92,7 @@ def _rebuild_archive_index() -> list[dict[str, Any]]:
                 "edition_teaser": data.get("edition_teaser", ""),
                 "duration_sec": audio_info.get("duration_sec", 0),
                 "voice_label": audio_info.get("voice_label", ""),
+                "voices_count": len(variants) if variants else (1 if audio_ready else 0),
                 "has_audio": audio_ready,
                 "file": f"data/archive/{date_str}.json",
             }
@@ -103,18 +118,18 @@ def run_pipeline(
 
     logger.info("=== Spouštím generování Přehled HN pro %s ===", display_date)
 
-    # 1. Sběr zpráv (RSS + fallbacky)
+    # 1. Sběr zpráv (RSS + fallbacky s prioritou pro nemovitosti a stavebnictví)
     news_bundle = fetch_all_news()
     logger.info("Sesbíráno %d unikátních zpráv z %d zdrojů.", news_bundle["count"], len(news_bundle["active_sources"]))
 
-    # 2. Vizuální tržní přehled (ČNB + Pražská burza) – nikdy se necpou do TTS tabulky
+    # 2. Vizuální tržní přehled (ČNB + Pražská burza)
     markets = fetch_market_snapshot(settings.get("market_tickers", []))
 
-    # 3. Analytický briefing přes Gemini API (cíleno na 5–6+ minut poslechu)
+    # 3. Analytický briefing přes Gemini API (Nemovitosti jako 1. hlavní téma, 5–6 min)
     length_key = length_override or settings.get("briefing_length", "standard")
     briefing = generate_briefing(news_bundle, length_key=length_key)
 
-    # 4. Vygenerování MP3 (archivní i latest.mp3) přes edge-tts + časové kapitoly
+    # 4. Vygenerování samostatných MP3 souborů pro všechny 4 hlasy najednou
     audio_meta = generate_briefing_audio(
         briefing=briefing,
         settings=settings,
@@ -122,9 +137,9 @@ def run_pipeline(
         voice_override=voice_override,
     )
 
-    # 5. Sestavení výsledného vydání (oddělená vizuální a audio struktura)
+    # 5. Sestavení výsledného vydání
     edition_payload: dict[str, Any] = {
-        "schema_version": 2,
+        "schema_version": 3,
         "is_live": True,
         "date": date_str,
         "display_date": display_date,
@@ -155,7 +170,7 @@ def run_pipeline(
     latest_file.write_text(serialized, encoding="utf-8")
 
     # 6. Úklid starých MP3 a přegenerování archivu
-    _cleanup_old_audio(int(settings.get("retention_days", 30)), keep_date=date_str)
+    _cleanup_old_audio(int(settings.get("retention_days", 14)), keep_date=date_str)
     _rebuild_archive_index()
 
     # 7. Ranní push notifikace přes ntfy.sh
@@ -163,7 +178,7 @@ def run_pipeline(
         send_morning_notification(edition_payload, ntfy_topic=settings.get("ntfy_topic"))
 
     logger.info(
-        "=== Hotovo! Výstup uložen do %s (audio: %.0fs, %d slov) ===",
+        "=== Hotovo! Výstup uložen do %s (4 hlasy, výchozí délka: %.0fs, %d slov) ===",
         latest_file,
         audio_meta["duration_sec"],
         briefing.get("spoken_word_count", 0),
@@ -174,7 +189,7 @@ def run_pipeline(
 def main() -> None:
     valid_voices = list(VOICE_PRESETS.keys()) + list(LEGACY_VOICE_ALIASES.keys())
     parser = argparse.ArgumentParser(description="Generátor ranního briefingu Přehled HN")
-    parser.add_argument("--voice", choices=valid_voices, default=None)
+    parser.add_argument("--voice", choices=valid_voices, default=None, help="Výchozí hlas vydání")
     parser.add_argument("--length", choices=["short", "standard", "deep"], default=None)
     parser.add_argument("--skip-notify", action="store_true", help="Neodesílat ntfy.sh notifikaci")
     args = parser.parse_args()

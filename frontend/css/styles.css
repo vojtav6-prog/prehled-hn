@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Přehled HN – Redakční novinový design (výchozí Světlý režim + Tmavý režim)
+   Přehled HN – Čistý redakční styl (Světlý výchozí + Tmavý režim)
    ========================================================================== */
 
 :root,
@@ -7,7 +7,7 @@
   --bg: #f8f9fa;
   --surface: #ffffff;
   --surface-subtle: #f1f3f5;
-  --surface-hover: #eceff2;
+  --surface-hover: #e9ecef;
 
   --divider: #e5e7eb;
   --divider-strong: #d1d5db;
@@ -23,7 +23,7 @@
   --accent-soft: rgba(15, 61, 94, 0.08);
 
   --kicker: #9a3412;
-  --kicker-bg: rgba(154, 52, 18, 0.08);
+  --kicker-bg: rgba(154, 52, 18, 0.09);
 
   --positive: #15803d;
   --positive-bg: rgba(21, 128, 61, 0.1);
@@ -42,7 +42,7 @@
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
 
   --nav-height: 62px;
-  --player-height: 96px;
+  --player-height: 102px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
@@ -97,7 +97,7 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 15.5px;
-  line-height: 1.58;
+  line-height: 1.56;
   min-height: 100%;
   overscroll-behavior-y: none;
   transition: background-color 0.2s ease, color 0.2s ease;
@@ -112,7 +112,7 @@ body {
   background-color: var(--bg);
 }
 
-/* ==================== HORNÍ REDAKČNÍ LIŠTA ==================== */
+/* ==================== HORNÍ LIŠTA ==================== */
 
 .topbar {
   position: sticky;
@@ -121,7 +121,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 18px;
+  padding: 11px 18px;
   background: var(--surface);
   border-bottom: 2px solid var(--masthead-rule);
 }
@@ -129,7 +129,7 @@ body {
 .brand {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
 }
 
 .brand-mark {
@@ -200,7 +200,7 @@ body {
 
 .main-content {
   flex: 1;
-  padding: 0 18px calc(var(--nav-height) + var(--player-height) + var(--safe-bottom) + 28px);
+  padding: 0 18px calc(var(--nav-height) + var(--player-height) + var(--safe-bottom) + 26px);
 }
 
 .tab-panel[hidden] {
@@ -230,57 +230,24 @@ body {
   padding: 4px;
 }
 
-/* ==================== HLAVIČKA DNES + VELKÉ TLAČÍTKO PŘEHRÁT ==================== */
+/* ==================== ZJEDNODUŠENÁ ÚVODNÍ KARTA – VELKÉ TLAČÍTKO PLAY ==================== */
 
-.editorial-hero {
-  padding: 22px 0 20px;
+.launch-section {
+  padding: 18px 0 16px;
   border-bottom: 1px solid var(--divider-strong);
-}
-
-.hero-date-line {
-  font-size: 12.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--kicker);
-  margin-bottom: 6px;
-}
-
-.hero-title {
-  margin: 0 0 10px;
-  font-family: var(--font-serif);
-  font-size: 27px;
-  line-height: 1.18;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--text);
-}
-
-.hero-audio-meta {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 7px;
-  font-size: 13.5px;
-  color: var(--text-muted);
-  margin-bottom: 18px;
-}
-
-.meta-sep {
-  opacity: 0.5;
 }
 
 .btn-play-hero {
   width: 100%;
-  min-height: 66px;
-  padding: 12px 18px;
+  min-height: 76px;
+  padding: 14px 20px;
   border: none;
   border-radius: 14px;
   background: var(--accent);
   color: var(--accent-ink);
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 16px;
   text-align: left;
   cursor: pointer;
   box-shadow: 0 6px 20px rgba(15, 61, 94, 0.18);
@@ -288,7 +255,7 @@ body {
 }
 
 [data-theme="dark"] .btn-play-hero {
-  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.42);
 }
 
 .btn-play-hero:hover {
@@ -305,35 +272,45 @@ body {
 }
 
 .hero-play-circle {
-  width: 44px;
-  height: 44px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.2);
   display: grid;
   place-items: center;
   flex-shrink: 0;
 }
 
 [data-theme="dark"] .hero-play-circle {
-  background: rgba(15, 20, 27, 0.18);
+  background: rgba(15, 20, 27, 0.2);
 }
 
-.hero-play-text {
+.hero-play-main {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 3px;
   min-width: 0;
 }
 
-.hero-play-text strong {
-  font-size: 17px;
-  font-weight: 700;
+.hero-play-main strong {
+  font-size: 19px;
+  font-weight: 750;
   line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 
-.hero-play-text small {
-  font-size: 12.5px;
-  opacity: 0.86;
+.hero-play-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.9;
+}
+
+.stat-dot {
+  opacity: 0.65;
 }
 
 .audio-notice {
@@ -352,10 +329,10 @@ body {
   margin-bottom: 2px;
 }
 
-/* ==================== KURZY A PRAŽSKÁ BURZA (PLOCHÁ REDAKČNÍ SEKCE) ==================== */
+/* ==================== KURZY A PRAŽSKÁ BURZA ==================== */
 
 .markets-section {
-  padding: 16px 0 18px;
+  padding: 15px 0 16px;
   border-bottom: 1px solid var(--divider-strong);
 }
 
@@ -365,7 +342,7 @@ body {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .section-bar-left {
@@ -402,13 +379,13 @@ body {
   font-size: 11px;
   font-weight: 600;
   color: var(--text-muted);
-  margin: 10px 0 6px;
+  margin: 9px 0 5px;
 }
 
 .ticker-strip {
   display: grid;
   border-top: 1px solid var(--divider);
-  border-bottom: 1px solid var(--divider);
+  border-left: 1px solid var(--divider);
   background: var(--surface);
 }
 
@@ -430,7 +407,7 @@ body {
 }
 
 .ticker-cell {
-  padding: 9px 10px;
+  padding: 8px 10px;
   border-right: 1px solid var(--divider);
   border-bottom: 1px solid var(--divider);
   display: flex;
@@ -477,7 +454,7 @@ body {
 }
 
 .ticker-value {
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--text);
@@ -490,7 +467,7 @@ body {
   margin-left: 2px;
 }
 
-/* ==================== REDAKČNÍ SEZNAM ČLÁNKŮ (JEMNÉ LINKY, ŽÁDNÉ KRABICE) ==================== */
+/* ==================== SBALENÝ REDAKČNÍ SEZNAM ČLÁNKŮ ==================== */
 
 .articles-feed {
   display: flex;
@@ -499,8 +476,7 @@ body {
 
 .topic-item {
   border-bottom: 1px solid var(--divider);
-  padding: 18px 0;
-  transition: background-color 0.15s ease;
+  padding: 15px 0;
 }
 
 .topic-item.is-playing-chapter {
@@ -519,7 +495,7 @@ body {
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 5px;
 }
 
 .topic-top-row {
@@ -533,7 +509,7 @@ body {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 7px;
 }
 
 .topic-tag {
@@ -544,6 +520,17 @@ body {
   color: var(--kicker);
 }
 
+.topic-lead-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--kicker);
+  background: var(--kicker-bg);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
 .topic-playing-pill {
   display: none;
   align-items: center;
@@ -552,7 +539,7 @@ body {
   font-weight: 700;
   color: var(--accent-ink);
   background: var(--accent);
-  padding: 2px 8px;
+  padding: 1px 8px;
   border-radius: 999px;
 }
 
@@ -578,15 +565,24 @@ body {
 .topic-headline {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 20px;
+  font-size: 18.5px;
   font-weight: 700;
-  line-height: 1.26;
+  line-height: 1.28;
   letter-spacing: -0.015em;
   color: var(--text);
 }
 
+.topic-body {
+  display: none;
+  padding-top: 12px;
+}
+
+.topic-item.open .topic-body {
+  display: block;
+}
+
 .topic-points {
-  margin: 2px 0 0;
+  margin: 0 0 12px;
   padding-left: 18px;
   color: var(--text-secondary);
   font-size: 14px;
@@ -595,21 +591,12 @@ body {
   gap: 4px;
 }
 
-.topic-body {
-  display: none;
-  padding-top: 14px;
-}
-
-.topic-item.open .topic-body {
-  display: block;
-}
-
 .topic-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 11px;
 }
 
 .btn-jump-chapter {
@@ -632,10 +619,10 @@ body {
 }
 
 .topic-paragraphs p {
-  margin: 0 0 12px;
+  margin: 0 0 11px;
   color: var(--text-secondary);
-  font-size: 15.5px;
-  line-height: 1.68;
+  font-size: 15px;
+  line-height: 1.66;
 }
 
 .topic-paragraphs p:last-child {
@@ -643,8 +630,8 @@ body {
 }
 
 .topic-sources {
-  margin-top: 14px;
-  padding-top: 12px;
+  margin-top: 13px;
+  padding-top: 10px;
   border-top: 1px dashed var(--divider-strong);
 }
 
@@ -653,14 +640,14 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-muted);
-  margin-bottom: 7px;
+  margin-bottom: 6px;
   font-weight: 700;
 }
 
 .source-links {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .source-link {
@@ -668,7 +655,7 @@ body {
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
-  padding: 6px 0;
+  padding: 5px 0;
   color: var(--text);
   text-decoration: none;
   font-size: 13.5px;
@@ -691,7 +678,7 @@ body {
 }
 
 .edition-footer {
-  padding: 18px 0 8px;
+  padding: 16px 0 8px;
   font-size: 12px;
   color: var(--text-muted);
   line-height: 1.6;
@@ -700,7 +687,7 @@ body {
 /* ==================== ARCHIV ==================== */
 
 .panel-header {
-  padding: 20px 0 14px;
+  padding: 18px 0 12px;
   border-bottom: 1px solid var(--divider-strong);
 }
 
@@ -1193,12 +1180,37 @@ body {
   flex: 1;
 }
 
+.player-meta-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
 .player-title {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.player-voice-select {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--divider-strong);
+  border-radius: 6px;
+  padding: 2px 5px;
+  max-width: 125px;
+  cursor: pointer;
+  outline: none;
+}
+
+.player-voice-select option {
+  background: var(--surface);
+  color: var(--text);
 }
 
 .player-chapter {
@@ -1207,19 +1219,20 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  margin-top: 2px;
 }
 
 .player-buttons {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-shrink: 0;
 }
 
 .player-btn {
   position: relative;
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 9px;
   border: 1px solid var(--divider);
   background: var(--surface-subtle);
@@ -1235,8 +1248,8 @@ body {
 
 .player-btn.speed-btn {
   width: auto;
-  padding: 0 8px;
-  font-size: 12px;
+  padding: 0 7px;
+  font-size: 11.5px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);

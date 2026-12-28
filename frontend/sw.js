@@ -1,5 +1,5 @@
-const CACHE_NAME = 'prehled-hn-shell-v2';
-const DATA_CACHE = 'prehled-hn-data-v2';
+const CACHE_NAME = 'prehled-hn-shell-v3';
+const DATA_CACHE = 'prehled-hn-data-v3';
 
 const SHELL_ASSETS = [
   './',
@@ -45,7 +45,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // MP3 soubory a Range požadavky propouštíme přímo – nutné pro přetáčení a pozadí na Androidu
+  // MP3 soubory a Range požadavky propouštíme přímo – nutné pro přetáčení, pozadí a přepínání hlasů
   if (request.headers.has('range') || url.pathname.endsWith('.mp3')) {
     return;
   }
@@ -66,7 +66,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Aplikační shell: Network-first s okamžitým fallbackem do cache (rychlé nasazování změn na GH Pages)
+  // Aplikační shell: Network-first s fallbackem do cache
   event.respondWith(
     fetch(request)
       .then((response) => {

@@ -2,7 +2,7 @@ name: Ranní Přehled HN & GitHub Pages Deploy
 
 on:
   schedule:
-    # Spouští se v 5:00 a 6:00 UTC – krok níže ověří, že je v Praze 07:xx (funguje v zimním CET i letním CEST)
+    # Spouští se v 5:00 a 6:00 UTC – krok níže ověří, že je v Praze 07:xx (zimní CET i letní CEST)
     - cron: '0 5 * * *'
     - cron: '0 6 * * *'
   push:
@@ -14,18 +14,16 @@ on:
   workflow_dispatch:
     inputs:
       voice:
-        description: 'Hlas a styl moderátora (volitelné přepsání config/settings.json)'
+        description: 'Výchozí hlas (vždy se ale vygenerují všechny 4 hlasy pro přepínání za běhu)'
         required: false
         type: choice
         default: ''
         options:
           - ''
-          - 'antonin_standard'
-          - 'antonin_news'
-          - 'antonin_fast'
-          - 'vlasta_standard'
-          - 'vlasta_radio'
-          - 'vlasta_fast'
+          - 'antonin'
+          - 'antonin_hlubsi'
+          - 'vlasta'
+          - 'vlasta_klidna'
       length:
         description: 'Délka briefingu (volitelné přepsání)'
         required: false
@@ -94,7 +92,7 @@ jobs:
         if: steps.check-time.outputs.should_run == 'true'
         run: python backend/generate_voice_samples.py
 
-      - name: Vygenerování ranního briefingu (RSS + Gemini + edge-tts + ntfy)
+      - name: Vygenerování ranního briefingu a všech 4 hlasových MP3 (RSS + Gemini + edge-tts + ntfy)
         if: steps.check-time.outputs.should_run == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -112,7 +110,7 @@ jobs:
         run: |
           git config user.name "Přehled HN Bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/ frontend/assets/sample-*.mp3
+          git add -A data/ frontend/assets/sample-*.mp3
           if ! git diff --cached --quiet; then
             DATE_LABEL=$(TZ="Europe/Prague" date +%Y-%m-%d)
             git commit -m "chore(briefing): ranní vydání $DATE_LABEL"
