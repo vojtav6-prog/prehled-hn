@@ -31,8 +31,8 @@ import {
   saveUserSettings,
 } from './settings.js';
 
-const PLAY_ICON_SVG = '<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
-const PAUSE_ICON_SVG = '<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+const PLAY_ICON_SVG = '<svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
+const PAUSE_ICON_SVG = '<svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
 
 const LOCK_CLOSED_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
 const LOCK_OPEN_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';
@@ -48,6 +48,7 @@ const state = {
   archiveEntries: [],
   activeChapterId: null,
   activeSampleId: null,
+  deferredInstallPrompt: null,
   swRegistration: null,
   serverVapidPublicKey: '',
   pushRegistryUrl: DEFAULT_PUSH_REGISTRY_URL,
@@ -870,6 +871,44 @@ function setThemeChoice(themeChoice) {
   renderSettingsUi();
 }
 
+async function installAppToHomeScreen() {
+  const hintEl = document.getElementById('install-hint');
+  const isStandalone =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+
+  if (isStandalone) {
+    showToast('Aplikace je už přidaná na ploše');
+    return;
+  }
+
+  if (state.deferredInstallPrompt) {
+    try {
+      state.deferredInstallPrompt.prompt();
+      const choice = await state.deferredInstallPrompt.userChoice;
+      state.deferredInstallPrompt = null;
+      if (choice?.outcome === 'accepted') {
+        showToast('Aplikace byla přidána na plochu');
+        if (hintEl) hintEl.hidden = true;
+      }
+      return;
+    } catch {
+      // fallback na stručný návod níže
+    }
+  }
+
+  const isIos = /iPad|iPhone|iPod/i.test(navigator.userAgent);
+  const guide = isIos
+    ? 'Na iPhonu klepněte v Safari dole na ikonu Sdílet (čtvereček se šipkou nahoru) a vyberte „Přidat na plochu“.'
+    : 'V menu prohlížeče (⋮ vpravo nahoře) zvolte „Přidat na plochu“ nebo „Instalovat aplikaci“.';
+
+  if (hintEl) {
+    hintEl.textContent = guide;
+    hintEl.hidden = false;
+  }
+  showToast('Zobrazen postup pro přidání na plochu');
+}
+
 async function shareApp() {
   if (navigator.share) {
     try {
@@ -943,6 +982,7 @@ function bindSettingsEvents() {
 
   document.getElementById('btn-enable-push')?.addEventListener('click', () => enableWebPush());
   document.getElementById('btn-disable-push')?.addEventListener('click', () => disableWebPush());
+  document.getElementById('btn-install-app')?.addEventListener('click', () => installAppToHomeScreen());
   document.getElementById('btn-share-app')?.addEventListener('click', () => shareApp());
 }
 
@@ -1012,6 +1052,11 @@ function registerPwaSupport() {
       }
     });
   }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    state.deferredInstallPrompt = e;
+  });
 }
 
 function init() {

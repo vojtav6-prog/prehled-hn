@@ -96,6 +96,7 @@ jobs:
 
   deploy-breaking-banner:
     needs: [ publish-breaking-banner ]
+    if: always() && needs.publish-breaking-banner.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
