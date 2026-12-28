@@ -23,6 +23,7 @@ from pydantic import BaseModel, Field
 from config import DATA_DIR, PRAGUE_TZ, load_settings
 from fetch_markets import fetch_market_snapshot
 from fetch_news import fetch_all_news
+from generate_briefing import GEMINI_MODELS, discover_fallback_models
 from notify import send_breaking_notification
 
 logging.basicConfig(
@@ -142,18 +143,43 @@ def _detect_urgent_news() -> list[tuple[str, str, str]]:
             "kvůli které stojí za to vyrušit uživatele mimořádnou push notifikací. Běžné denní zprávy označ jako is_breaking=false.\n\n"
             + json.dumps(candidates[:5], ensure_ascii=False)
         )
-        resp = client.models.generate_content(
-            model="gemini-2.5-flash-lite",
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                temperature=0.1,
-                response_mime_type="application/json",
-                response_schema=BreakingDecision,
-            ),
-        )
-        decision = BreakingDecision.model_validate_json(resp.text)
-        if decision.is_breaking:
-            return [(_alert_id("news", decision.title), decision.title, decision.summary)]
+        candidate_models = list(GEMINI_MODELS)
+        resp = None
+        for model_name in candidate_models:
+            try:
+                resp = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        temperature=0.1,
+                        response_mime_type="application/json",
+                        response_schema=BreakingDecision,
+                    ),
+                )
+                break
+            except Exception as exc:
+                logger.warning("Breaking News model '%s' selhal: %s", model_name, exc)
+
+        if resp is None:
+            for model_name in discover_fallback_models(client, exclude=set(candidate_models))[:3]:
+                try:
+                    resp = client.models.generate_content(
+                        model=model_name,
+                        contents=prompt,
+                        config=types.GenerateContentConfig(
+                            temperature=0.1,
+                            response_mime_type="application/json",
+                            response_schema=BreakingDecision,
+                        ),
+                    )
+                    break
+                except Exception as exc:
+                    logger.warning("Breaking News fallback model '%s' selhal: %s", model_name, exc)
+
+        if resp is not None and resp.text:
+            decision = BreakingDecision.model_validate_json(resp.text)
+            if decision.is_breaking:
+                return [(_alert_id("news", decision.title), decision.title, decision.summary)]
     except Exception as exc:
         logger.warning("Ověření Breaking News přes Gemini selhalo: %s", exc)
 

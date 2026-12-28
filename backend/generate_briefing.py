@@ -31,10 +31,22 @@ from config import (
 logger = logging.getLogger(__name__)
 
 GEMINI_MODELS = [
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
-    "gemini-2.0-flash",
+    "gemini-3.0-flash",
+    "gemini-3.5-flash-lite",
 ]
+
+EXCLUDED_MODEL_SUBSTRINGS = (
+    "embedding",
+    "imagen",
+    "veo",
+    "tts",
+    "audio",
+    "robotics",
+    "aqa",
+    "bison",
+    "image-generation",
+    "computer-use",
+)
 
 MARKDOWN_NOISE_RE = re.compile(r"[*_`#•▪◦\[\]]+")
 DASH_PAUSE_RE = re.compile(r"\s*[—–]\s*|\s+-\s+")
@@ -185,9 +197,67 @@ VSTUPNÍ ZPRÁVY ZA POSLEDNÍCH 24 HODIN:
 """
 
 
-def _call_gemini_once(client: genai.Client, prompt: str) -> tuple[BriefingOutput, str]:
+def _is_not_found_error(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    return "404" in msg or "not_found" in msg or "not found" in msg
+
+
+def _is_quota_error(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    return "429" in msg or "quota" in msg or "resource_exhausted" in msg
+
+
+def discover_fallback_models(client: genai.Client, exclude: set[str] | None = None) -> list[str]:
+    """Dynamicky najde dostupné modely podporující generateContent přes client.models.list() (preferuje flash)."""
+    excluded = {name.removeprefix("models/").lower() for name in (exclude or set())}
+    candidates: list[str] = []
+
+    try:
+        for model in client.models.list():
+            raw_name = getattr(model, "name", "") or ""
+            short_name = raw_name.removeprefix("models/").strip()
+            lower = short_name.lower()
+            if not short_name or lower in excluded:
+                continue
+            if "gemini" not in lower:
+                continue
+            if any(bad in lower for bad in EXCLUDED_MODEL_SUBSTRINGS):
+                continue
+
+            actions = (
+                getattr(model, "supported_actions", None)
+                or getattr(model, "supported_generation_methods", None)
+                or []
+            )
+            supports_generate = any("generatecontent" in str(a).lower() for a in actions)
+            if not supports_generate:
+                continue
+            candidates.append(short_name)
+    except Exception as exc:
+        logger.warning("Automatické zjištění dostupných Gemini modelů (models.list) selhalo: %s", exc)
+        return []
+
+    def _sort_key(name: str) -> tuple[int, int, tuple[int, ...], str]:
+        low = name.lower()
+        is_flash = 0 if "flash" in low else 1
+        is_preview = 1 if ("preview" in low or "exp" in low) else 0
+        nums = tuple(-int(n) for n in re.findall(r"\d+", low)[:3]) or (0,)
+        return (is_flash, is_preview, nums, low)
+
+    candidates.sort(key=_sort_key)
+    logger.info("Automatický fallback přes models.list() našel %d modelů: %s", len(candidates), candidates[:6])
+    return candidates
+
+
+def _try_model_list(
+    client: genai.Client,
+    prompt: str,
+    models: list[str],
+) -> tuple[BriefingOutput | None, str | None, Exception | None, bool]:
     last_error: Exception | None = None
-    for model_name in GEMINI_MODELS:
+    saw_not_found = False
+
+    for model_name in models:
         for attempt in range(2):
             try:
                 logger.info("Generuji briefing přes Gemini model '%s' (pokus %d)…", model_name, attempt + 1)
@@ -204,14 +274,36 @@ def _call_gemini_once(client: genai.Client, prompt: str) -> tuple[BriefingOutput
                 raw_text = response.text
                 if not raw_text:
                     raise RuntimeError("Gemini vrátil prázdnou odpověď.")
-                return BriefingOutput.model_validate_json(raw_text), model_name
+                return BriefingOutput.model_validate_json(raw_text), model_name, None, saw_not_found
             except Exception as exc:
                 last_error = exc
                 logger.warning("Model '%s' (pokus %d) selhal: %s", model_name, attempt + 1, exc)
-                if "429" in str(exc) or "quota" in str(exc).lower() or "resource_exhausted" in str(exc).lower():
+                if _is_not_found_error(exc):
+                    saw_not_found = True
+                    break  # 404 nemá smysl opakovat, rovnou jdeme na další model
+                if _is_quota_error(exc):
                     time.sleep(4)
                     break
                 time.sleep(2)
+
+    return None, None, last_error, saw_not_found
+
+
+def _call_gemini_once(client: genai.Client, prompt: str) -> tuple[BriefingOutput, str]:
+    parsed, used_model, last_error, saw_not_found = _try_model_list(client, prompt, GEMINI_MODELS)
+    if parsed is not None and used_model is not None:
+        return parsed, used_model
+
+    if saw_not_found or last_error is not None:
+        logger.warning("Pevně zadané Gemini modely selhaly – spouštím automatický fallback přes client.models.list()…")
+        discovered = discover_fallback_models(client, exclude=set(GEMINI_MODELS))
+        if discovered:
+            parsed_fb, used_fb, fb_err, _ = _try_model_list(client, prompt, discovered[:5])
+            if parsed_fb is not None and used_fb is not None:
+                return parsed_fb, used_fb
+            if fb_err is not None:
+                last_error = fb_err
+
     raise RuntimeError(f"Generování přes Gemini selhalo u všech modelů: {last_error}")
 
 
