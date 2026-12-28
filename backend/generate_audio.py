@@ -12,18 +12,25 @@ from typing import Any
 import edge_tts
 from mutagen.mp3 import MP3
 
-from config import AUDIO_DIR, BACKEND_DIR, SECTION_META, VOICE_OPTIONS
+from config import AUDIO_DIR, BACKEND_DIR, SECTION_META, resolve_voice_preset
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_VOICE = "cs-CZ-AntoninNeural"
 PAUSE_MS_BETWEEN_CHAPTERS = 450
 
 
-async def _synthesize_segment(text: str, voice: str, output_path: Path, rate: str = "+0%") -> float:
-    """Vygeneruje jeden MP3 segment přes edge-tts a vrátí jeho přesnou délku v sekundách."""
-    communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate)
+async def _synthesize_segment(
+    text: str,
+    voice: str,
+    output_path: Path,
+    rate: str = "+0%",
+    pitch: str = "+0Hz",
+) -> float:
+    """Vygeneruje jeden MP3 segment přes edge-tts (včetně rate a pitch) a vrátí jeho délku v sekundách."""
+    communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate, pitch=pitch)
     await communicate.save(str(output_path))
+    if not output_path.exists() or output_path.stat().st_size < 1000:
+        raise RuntimeError(f"edge-tts vygeneroval prázdný audio soubor pro hlas {voice}.")
     audio_info = MP3(str(output_path))
     return float(audio_info.info.length)
 
@@ -91,7 +98,6 @@ def _merge_mp3_files(segment_paths: list[Path], output_path: Path) -> None:
             if concat_list.exists():
                 concat_list.unlink()
 
-    # Záložní čistě Python řešení: edge-tts vrací jednotný 24kHz/48kbps mono MP3 stream
     with output_path.open("wb") as out_f:
         for seg in segment_paths:
             out_f.write(seg.read_bytes())
@@ -101,13 +107,13 @@ async def _generate_all_segments_async(
     briefing: dict[str, Any],
     settings: dict[str, Any],
     date_str: str,
-    voice: str,
+    preset: dict[str, str],
 ) -> dict[str, Any]:
     tmp_dir = BACKEND_DIR / ".tmp_audio" / date_str
     tmp_dir.mkdir(parents=True, exist_ok=True)
 
     sections_cfg = settings.get("sections", {})
-    speech_blocks: list[tuple[str, str, str]] = []  # (chapter_id, label, text)
+    speech_blocks: list[tuple[str, str, str]] = []
 
     intro_text = (briefing.get("intro_audio") or "").strip()
     if intro_text:
@@ -123,7 +129,6 @@ async def _generate_all_segments_async(
         if not script:
             continue
         label = SECTION_META.get(sec_id, {}).get("label", sec.get("label", sec_id))
-        # Přirozený přechodový název sekce pro posluchače
         spoken = f"{label}. {script}"
         speech_blocks.append((sec_id, label, spoken))
 
@@ -144,8 +149,22 @@ async def _generate_all_segments_async(
 
     for idx, (chap_id, chap_label, text) in enumerate(speech_blocks):
         seg_path = tmp_dir / f"{idx:02d}_{chap_id}.mp3"
-        logger.info("Syntetizuji audio kapitolu '%s' (%d znaků, hlas %s)…", chap_id, len(text), voice)
-        duration = await _synthesize_segment(text=text, voice=voice, output_path=seg_path)
+        logger.info(
+            "Syntetizuji kapitolu '%s' (%d znaků, %s [%s, rate=%s, pitch=%s])…",
+            chap_id,
+            len(text),
+            preset["id"],
+            preset["voice"],
+            preset["rate"],
+            preset["pitch"],
+        )
+        duration = await _synthesize_segment(
+            text=text,
+            voice=preset["voice"],
+            output_path=seg_path,
+            rate=preset["rate"],
+            pitch=preset["pitch"],
+        )
         start_sec = round(cursor_sec, 2)
         end_sec = round(cursor_sec + duration, 2)
         chapters.append(
@@ -164,19 +183,26 @@ async def _generate_all_segments_async(
             cursor_sec += silence_dur
 
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
-    final_mp3 = AUDIO_DIR / f"{date_str}.mp3"
-    _merge_mp3_files(segment_paths, final_mp3)
+    archive_mp3 = AUDIO_DIR / f"{date_str}.mp3"
+    latest_mp3 = AUDIO_DIR / "latest.mp3"
 
-    final_duration = float(MP3(str(final_mp3)).info.length)
-    file_size_kb = round(final_mp3.stat().st_size / 1024.0, 1)
+    _merge_mp3_files(segment_paths, archive_mp3)
+    shutil.copy2(archive_mp3, latest_mp3)
 
-    # Úklid dočasných segmentů
+    final_duration = float(MP3(str(archive_mp3)).info.length)
+    file_size_kb = round(archive_mp3.stat().st_size / 1024.0, 1)
+
     shutil.rmtree(tmp_dir, ignore_errors=True)
 
     return {
+        "ready": True,
         "file": f"data/audio/{date_str}.mp3",
-        "voice": voice,
-        "voice_label": VOICE_OPTIONS.get(voice, voice),
+        "latest_file": "data/audio/latest.mp3",
+        "voice": preset["id"],
+        "tts_voice": preset["voice"],
+        "voice_label": preset["label"],
+        "rate": preset["rate"],
+        "pitch": preset["pitch"],
         "duration_sec": round(final_duration, 1),
         "size_kb": file_size_kb,
         "chapters": chapters,
@@ -189,10 +215,6 @@ def generate_briefing_audio(
     date_str: str,
     voice_override: str | None = None,
 ) -> dict[str, Any]:
-    """Synchronní vstupní bod pro vygenerování ranního MP3 a časových kapitol."""
-    voice = voice_override or settings.get("voice") or DEFAULT_VOICE
-    if voice not in VOICE_OPTIONS:
-        logger.warning("Neznámý hlas '%s', používám výchozí %s.", voice, DEFAULT_VOICE)
-        voice = DEFAULT_VOICE
-
-    return asyncio.run(_generate_all_segments_async(briefing, settings, date_str, voice))
+    """Synchronní vstupní bod pro vygenerování ranního MP3 (archivní i latest.mp3) a časových kapitol."""
+    preset = resolve_voice_preset(voice_override or settings.get("voice"))
+    return asyncio.run(_generate_all_segments_async(briefing, settings, date_str, preset))

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'prehled-hn-shell-v1';
-const DATA_CACHE = 'prehled-hn-data-v1';
+const CACHE_NAME = 'prehled-hn-shell-v2';
+const DATA_CACHE = 'prehled-hn-data-v2';
 
 const SHELL_ASSETS = [
   './',
@@ -45,7 +45,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // MP3 soubory a Range požadavky propouštíme přímo – nutné pro spolehlivé přetáčení a pozadí na Androidu
+  // MP3 soubory a Range požadavky propouštíme přímo – nutné pro přetáčení a pozadí na Androidu
   if (request.headers.has('range') || url.pathname.endsWith('.mp3')) {
     return;
   }
@@ -66,20 +66,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Aplikační shell: Stale-while-revalidate
+  // Aplikační shell: Network-first s okamžitým fallbackem do cache (rychlé nasazování změn na GH Pages)
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const networkFetch = fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
-
-      return cached || networkFetch;
-    })
+    fetch(request)
+      .then((response) => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(request))
   );
 });

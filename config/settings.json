@@ -1,5 +1,6 @@
 {
-  "voice": "cs-CZ-AntoninNeural",
+  "theme": "light",
+  "voice": "antonin_standard",
   "playback_rate": 1.0,
   "briefing_length": "standard",
   "ntfy_topic": "",

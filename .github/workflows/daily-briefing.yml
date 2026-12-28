@@ -14,14 +14,18 @@ on:
   workflow_dispatch:
     inputs:
       voice:
-        description: 'Hlas moderátora (volitelné přepsání config/settings.json)'
+        description: 'Hlas a styl moderátora (volitelné přepsání config/settings.json)'
         required: false
         type: choice
         default: ''
         options:
           - ''
-          - 'cs-CZ-AntoninNeural'
-          - 'cs-CZ-VlastaNeural'
+          - 'antonin_standard'
+          - 'antonin_news'
+          - 'antonin_fast'
+          - 'vlasta_standard'
+          - 'vlasta_radio'
+          - 'vlasta_fast'
       length:
         description: 'Délka briefingu (volitelné přepsání)'
         required: false
@@ -86,12 +90,9 @@ jobs:
         if: steps.check-time.outputs.should_run == 'true'
         run: pip install -r backend/requirements.txt
 
-      - name: Generování ukázek hlasů (pokud chybí)
+      - name: Generování chybějících ukázek hlasů (edge-tts)
         if: steps.check-time.outputs.should_run == 'true'
-        run: |
-          if [ ! -f frontend/assets/sample-antonin.mp3 ] || [ ! -f frontend/assets/sample-vlasta.mp3 ]; then
-            python backend/generate_voice_samples.py
-          fi
+        run: python backend/generate_voice_samples.py
 
       - name: Vygenerování ranního briefingu (RSS + Gemini + edge-tts + ntfy)
         if: steps.check-time.outputs.should_run == 'true'

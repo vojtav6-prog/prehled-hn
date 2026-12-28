@@ -63,29 +63,100 @@ SECTION_META: dict[str, dict[str, str]] = {
     },
 }
 
-VOICE_OPTIONS = {
-    "cs-CZ-AntoninNeural": "Antonín (mužský)",
-    "cs-CZ-VlastaNeural": "Vlasta (ženský)",
+VOICE_PRESETS: dict[str, dict[str, str]] = {
+    "antonin_standard": {
+        "id": "antonin_standard",
+        "voice": "cs-CZ-AntoninNeural",
+        "rate": "+0%",
+        "pitch": "+0Hz",
+        "label": "Antonín (mužský, standardní)",
+        "short_label": "Antonín · standardní",
+        "sample_file": "sample-antonin-standard.mp3",
+    },
+    "antonin_news": {
+        "id": "antonin_news",
+        "voice": "cs-CZ-AntoninNeural",
+        "rate": "-5%",
+        "pitch": "-4Hz",
+        "label": "Antonín (hlubší, zpravodajský)",
+        "short_label": "Antonín · zpravodajský",
+        "sample_file": "sample-antonin-news.mp3",
+    },
+    "antonin_fast": {
+        "id": "antonin_fast",
+        "voice": "cs-CZ-AntoninNeural",
+        "rate": "+10%",
+        "pitch": "+0Hz",
+        "label": "Antonín (svižný)",
+        "short_label": "Antonín · svižný",
+        "sample_file": "sample-antonin-fast.mp3",
+    },
+    "vlasta_standard": {
+        "id": "vlasta_standard",
+        "voice": "cs-CZ-VlastaNeural",
+        "rate": "+0%",
+        "pitch": "+0Hz",
+        "label": "Vlasta (ženský, standardní)",
+        "short_label": "Vlasta · standardní",
+        "sample_file": "sample-vlasta-standard.mp3",
+    },
+    "vlasta_radio": {
+        "id": "vlasta_radio",
+        "voice": "cs-CZ-VlastaNeural",
+        "rate": "-5%",
+        "pitch": "-3Hz",
+        "label": "Vlasta (klidnější, rozhlasový)",
+        "short_label": "Vlasta · rozhlasový",
+        "sample_file": "sample-vlasta-radio.mp3",
+    },
+    "vlasta_fast": {
+        "id": "vlasta_fast",
+        "voice": "cs-CZ-VlastaNeural",
+        "rate": "+10%",
+        "pitch": "+0Hz",
+        "label": "Vlasta (svižný)",
+        "short_label": "Vlasta · svižný",
+        "sample_file": "sample-vlasta-fast.mp3",
+    },
 }
+
+# Zpětná kompatibilita pro původní názvy hlasů
+LEGACY_VOICE_ALIASES = {
+    "cs-CZ-AntoninNeural": "antonin_standard",
+    "cs-CZ-VlastaNeural": "vlasta_standard",
+}
+
+DEFAULT_VOICE_PRESET = "antonin_standard"
+
+
+def resolve_voice_preset(voice_key: str | None) -> dict[str, str]:
+    """Převede ID presetu (nebo starý název edge-tts hlasu) na plnou konfiguraci."""
+    raw = (voice_key or "").strip()
+    mapped = LEGACY_VOICE_ALIASES.get(raw, raw)
+    return VOICE_PRESETS.get(mapped, VOICE_PRESETS[DEFAULT_VOICE_PRESET])
+
 
 LENGTH_PROFILES = {
     "short": {
-        "label": "Rychlý (~2 min)",
-        "target_words": 320,
-        "words_per_section": "50–70 slov na sekci",
-        "est_minutes": 2,
+        "label": "Rychlý (~3 min)",
+        "target_words": 500,
+        "min_words": 420,
+        "words_per_section": "90–115 slov v každé z 5 sekcí",
+        "est_minutes": 3,
     },
     "standard": {
-        "label": "Standardní (~5 min)",
-        "target_words": 720,
-        "words_per_section": "120–160 slov na sekci",
-        "est_minutes": 5,
+        "label": "Standardní (5–6 min)",
+        "target_words": 850,
+        "min_words": 720,
+        "words_per_section": "155–190 slov v každé z 5 sekcí",
+        "est_minutes": 6,
     },
     "deep": {
-        "label": "Hloubkový (~8 min)",
-        "target_words": 1150,
-        "words_per_section": "200–250 slov na sekci",
-        "est_minutes": 8,
+        "label": "Hloubkový (~8–9 min)",
+        "target_words": 1280,
+        "min_words": 1050,
+        "words_per_section": "230–270 slov v každé z 5 sekcí",
+        "est_minutes": 9,
     },
 }
 
@@ -141,7 +212,6 @@ RSS_SOURCES: list[dict[str, Any]] = [
     },
 ]
 
-# Záložní zdroje pro případ, že některé primární kanály selžou / vrátí 403
 FALLBACK_RSS_SOURCES: list[dict[str, Any]] = [
     {
         "id": "gnews_cz_business_topic",
@@ -167,9 +237,9 @@ def load_settings() -> dict[str, Any]:
     with CONFIG_PATH.open("r", encoding="utf-8") as f:
         settings: dict[str, Any] = json.load(f)
 
-    env_voice = os.getenv("TTS_VOICE", "").strip()
-    if env_voice in VOICE_OPTIONS:
-        settings["voice"] = env_voice
+    # Normalizace voice presetu
+    preset = resolve_voice_preset(os.getenv("TTS_VOICE", "").strip() or settings.get("voice"))
+    settings["voice"] = preset["id"]
 
     env_length = os.getenv("BRIEFING_LENGTH", "").strip()
     if env_length in LENGTH_PROFILES:

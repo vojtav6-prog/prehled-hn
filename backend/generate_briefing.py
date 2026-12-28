@@ -1,4 +1,8 @@
-"""Generování hloubkového analytického ranního briefingu přes Gemini API (Free Tier)."""
+"""Generování hloubkového analytického ranního briefingu přes Gemini API (Free Tier).
+
+Zajišťuje plnohodnotný 5–6minutový mluvený komentář (750–900+ slov ve standardním režimu)
+s jasnou analytickou strukturou: co se stalo -> kontext -> co z toho vyplývá do budoucnosti.
+"""
 
 from __future__ import annotations
 
@@ -38,15 +42,15 @@ class BriefingSection(BaseModel):
     id: str = Field(
         description="Přesný identifikátor sekce: makro_politika | byznys_firmy | nemovitosti_stavba | investice_trhy | tech_ai"
     )
-    headline: str = Field(description="Úderný analytický titulek celé sekce (max 90 znaků).")
+    headline: str = Field(description="Úderný redakční titulek sekce (max 95 znaků).")
     summary_points: list[str] = Field(
-        description="2 až 3 stručné klíčové poznatky pro rychlé vizuální přečtení (každý max 140 znaků)."
+        description="2 až 3 stručné klíčové poznatky pro rychlé přečtení (každý max 145 znaků)."
     )
     text_body: str = Field(
-        description="Plný analytický text pro čtení v aplikaci (2–3 plynulé odstavce: co se stalo, kontext, co z toho vyplývá do budoucnosti)."
+        description="Plný hloubkový analytický text (3 ucelené odstavce: fakta, širší souvislosti a konkrétní dopad do budoucnosti)."
     )
     audio_script: str = Field(
-        description="Plynulý mluvený komentář pro TTS čtení bez odrážek, bez markdownu, bez symbolů a bez recitování tabulek kurzů."
+        description="Rozsáhlý, plynulý mluvený komentář pro TTS (v režimu standard povinně 155–190 slov na sekci!), bez odrážek, bez markdownu a bez čtení kurzovních tabulek."
     )
     sources: list[SourceRef] = Field(
         description="2 až 4 původní zdrojové články použité v této sekci (pouze platné URL ze vstupu)."
@@ -54,16 +58,16 @@ class BriefingSection(BaseModel):
 
 
 class BriefingOutput(BaseModel):
-    edition_headline: str = Field(description="Hlavní titulek dnešního ranního vydání (max 100 znaků).")
-    edition_teaser: str = Field(description="Krátký 1–2větý souhrn pro push notifikaci a kartu vydání.")
+    edition_headline: str = Field(description="Hlavní redakční titulek dnešního vydání (max 105 znaků).")
+    edition_teaser: str = Field(description="Krátké 1–2věté shrnutí dnešních klíčových událostí pro notifikaci.")
     intro_audio: str = Field(
-        description="Přirozený ranní pozdrav moderátora s datem a 1–2větým uvedením hlavního tématu dne (bez markdownu)."
+        description="Přirozený ranní úvod moderátora (cca 45–60 slov): pozdrav, datum a přehled 2–3 nejzásadnějších témat, která dnes posluchač uslyší."
     )
     sections: list[BriefingSection] = Field(
-        description="Přesně 5 sekcí v pořadí: makro_politika, byznys_firmy, nemovitosti_stavba, investice_trhy, tech_ai."
+        description="Přesně 5 hloubkových sekcí v pořadí: makro_politika, byznys_firmy, nemovitosti_stavba, investice_trhy, tech_ai."
     )
     outro_audio: str = Field(
-        description="Krátké lidské rozloučení moderátora na konec ranního přehledu (1–2 věty, bez markdownu)."
+        description="Krátké přirozené rozloučení moderátora (cca 25–35 slov, bez markdownu)."
     )
 
 
@@ -73,6 +77,11 @@ def _sanitize_spoken_text(text: str) -> str:
     cleaned = cleaned.replace("—", ", ").replace("–", ", ")
     cleaned = MULTISPACE_RE.sub(" ", cleaned).strip()
     return cleaned
+
+
+def _count_spoken_words(parsed: BriefingOutput) -> int:
+    parts = [parsed.intro_audio, parsed.outro_audio] + [s.audio_script for s in parsed.sections]
+    return sum(len(_sanitize_spoken_text(p).split()) for p in parts)
 
 
 def _format_czech_date(dt: datetime) -> str:
@@ -95,13 +104,17 @@ def _format_czech_date(dt: datetime) -> str:
     return f"{days[dt.weekday()]} {dt.day}. {months[dt.month]} {dt.year}"
 
 
-def _build_prompt(news_bundle: dict[str, Any], length_key: str, now_prague: datetime) -> str:
+def _build_prompt(
+    news_bundle: dict[str, Any],
+    length_key: str,
+    now_prague: datetime,
+    extra_expansion_note: str = "",
+) -> str:
     profile = LENGTH_PROFILES.get(length_key, LENGTH_PROFILES["standard"])
     czech_date = _format_czech_date(now_prague)
 
-    compact_articles = []
-    for idx, item in enumerate(news_bundle["items"], start=1):
-        entry = {
+    compact_articles = [
+        {
             "id": idx,
             "source": item["source"],
             "hint": item["category_hint"],
@@ -109,60 +122,48 @@ def _build_prompt(news_bundle: dict[str, Any], length_key: str, now_prague: date
             "summary": item["summary"],
             "url": item["link"],
         }
-        compact_articles.append(entry)
+        for idx, item in enumerate(news_bundle["items"], start=1)
+    ]
 
     articles_json = json.dumps(compact_articles, ensure_ascii=False)
 
-    return f"""Jsi elitní český ekonomický redaktor a moderátor ranního audio briefingu „Přehled HN“.
+    return f"""Jsi elitní český ekonomický komentátor a moderátor ranního audio briefingu „Přehled HN“.
 Dnes je {czech_date}.
 
-Tvým úkolem je vytvořit hloubkový, srozumitelný a praktický ranní ekonomický a byznysový briefing z níže uvedených čerstvých zpráv za posledních 24 hodin.
+Tvým úkolem je vytvořit plnohodnotný, hloubkový a praktický ranní ekonomický a byznysový briefing ze zpráv za posledních 24 hodin. Posluchač si tento briefing pouští ráno u snídaně nebo cestou v MHD a očekává kvalitní 5 až 6 minut dlouhý poslech plný souvislostí – NIKOLIV krátký jednominutový výtah!
 
-CÍLOVÁ DÉLKA:
-- Profil: {profile['label']} (celkem zhruba {profile['target_words']} slov mluveného slova, tj. {profile['words_per_section']}).
+POVÍNNÁ DÉLKA MLUVENÉHO SCÉNÁŘE (VELMI DŮLEŽITÉ):
+- Zvolený profil: {profile['label']}.
+- Celkový rozsah mluveného slova (`intro_audio` + všech 5 polí `audio_script` + `outro_audio`) MUSÍ dosáhnout minimálně **{profile['min_words']} slov** a ideálně kolem **{profile['target_words']} slov** (~{profile['est_minutes']} minut čtení nahlas).
+- Každé jedno pole `audio_script` musí mít **{profile['words_per_section']}**! Nerozepisuj se jen v jedné větě – u vybraných hlavních zpráv v každé sekci jdi opravdu do hloubky a rozeber všechny souvislosti.
+{extra_expansion_note}
 
 KLÍČOVÁ REDAKČNÍ PRAVIDLA:
-1. ŽÁDNÝ holý výčet titulků. U každého důležitého tématu musí jasně a přirozeně zaznít:
-   - Co se stalo (stručná a přesná fakta),
-   - Proč je to důležité / širší ekonomický kontext,
-   - Co z toho vyplývá do budoucnosti a s čím počítat (konkrétní dopad na peněženku, hypotéky, ceny nemovitostí, investice, podnikání nebo práci).
+1. ŽÁDNÝ povrchní výčet titulků. Vyber v každé sekci 1 až 2 nejdůležitější události dne a u každé se pořádně rozpovídej ve třech vrstvách:
+   - **Co se stalo**: přesná, srozumitelná fakta a klíčová čísla.
+   - **Proč je to důležité / širší kontext**: jak to zapadá do vývoje české i evropské ekonomiky, regulace, chování firem nebo centrálních bank.
+   - **Co z toho vyplývá do budoucnosti a s čím počítat**: konkrétní praktický dopad pro běžného posluchače, podnikatele a investora (peněženka, ceny energií, hypotéky, nájmy, sazby na spoření, strategie portfolia, trh práce).
 2. Styl pro `intro_audio`, `audio_script` a `outro_audio`:
-   - Přirozená, plynulá mluvená čeština jako kvalitní ranní podcast nebo rozhlasový komentář k snídani či do MHD.
+   - Přirozená, poutavá, plynulá mluvená čeština jako ranní komentář v kvalitním ekonomickém podcastu. Používej přirozené slovní přechody mezi myšlenkami.
    - ZAKÁZÁNO: jakékoliv odrážky, hvězdičky, markdown, závorky s URL nebo suché recitování kurzovního lístku a tabulek akciových cen.
-   - V sekci `investice_trhy` komentuj trendy, náladu investorů, výnosy dluhopisů a strategické dopady, NIKOLIV mechanické čtení seznamu kurzů měn a tickerů (ty má uživatel zvlášť v tabulce na obrazovce).
+   - V sekci `investice_trhy` komentuj trendy, náladu investorů, výnosy dluhopisů a strategické dopady, NIKOLIV mechanické čtení seznamu kurzů měn a tickerů (ty má uživatel zvlášť v přehledové tabulce na obrazovce).
 3. Struktura 5 povinných sekcí (použij přesné `id` v tomto pořadí):
    - `makro_politika` – Makroekonomie, ČNB, úrokové sazby, inflace, daně, státní rozpočet, EU.
    - `byznys_firmy` – Hlavní zprávy z českého a světového byznysu, klíčové firmy, energetika, průmysl.
    - `nemovitosti_stavba` – Reality, ceny bytů, hypotéky, nájmy, stavebnictví, development.
    - `investice_trhy` – Trendy na finančních trzích, akcie, dluhopisy, komodity, strategické dopady pro investory.
    - `tech_ai` – Technologie a AI s praktickým dopadem na práci, produktivitu a byznys.
-   (Pokud v některé kategorii bylo za 24h méně zpráv, využij nejbližší relevantní ekonomické či technologické souvislosti ze vstupního seznamu a nikdy nenechávej sekci prázdnou.)
+   (Pokud v některé kategorii bylo za posledních 24 hodin méně zpráv, rozveď nejbližší relevantní ekonomické či technologické souvislosti ze vstupních článků a vysvětli jejich delší trend, aby žádná sekce nebyla krátká ani prázdná.)
 4. Zdroje (`sources`): Používej VÝHRADNĚ skutečné URL adresy ze vstupního JSON níže. Nikdy nevymýšlej URL.
-5. V `text_body` piš čtivé analytické odstavce oddělené prázdným řádkem (bez markdown hvězdiček).
+5. V `text_body` piš plnohodnotné čtivé novinové odstavce oddělené prázdným řádkem (bez markdown hvězdiček).
 
 VSTUPNÍ ZPRÁVY ZA POSLEDNÍCH 24 HODIN:
 {articles_json}
 """
 
 
-def generate_briefing(
-    news_bundle: dict[str, Any],
-    length_key: str = "standard",
-) -> dict[str, Any]:
-    """Vygeneruje strukturovaný briefing pomocí Gemini API Free Tier."""
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        raise RuntimeError("Chybí proměnná prostředí GEMINI_API_KEY.")
-
-    now_prague = datetime.now(PRAGUE_TZ)
-    prompt = _build_prompt(news_bundle, length_key=length_key, now_prague=now_prague)
-    valid_urls = {item["link"]: item for item in news_bundle["items"]}
-
-    client = genai.Client(api_key=api_key)
+def _call_gemini_once(client: genai.Client, prompt: str) -> tuple[BriefingOutput, str]:
     last_error: Exception | None = None
-    parsed: BriefingOutput | None = None
-    used_model = ""
-
     for model_name in GEMINI_MODELS:
         for attempt in range(2):
             try:
@@ -171,7 +172,8 @@ def generate_briefing(
                     model=model_name,
                     contents=prompt,
                     config=types.GenerateContentConfig(
-                        temperature=0.45,
+                        temperature=0.5,
+                        max_output_tokens=8192,
                         response_mime_type="application/json",
                         response_schema=BriefingOutput,
                     ),
@@ -179,23 +181,66 @@ def generate_briefing(
                 raw_text = response.text
                 if not raw_text:
                     raise RuntimeError("Gemini vrátil prázdnou odpověď.")
-                parsed = BriefingOutput.model_validate_json(raw_text)
-                used_model = model_name
-                break
+                return BriefingOutput.model_validate_json(raw_text), model_name
             except Exception as exc:
                 last_error = exc
                 logger.warning("Model '%s' (pokus %d) selhal: %s", model_name, attempt + 1, exc)
                 if "429" in str(exc) or "quota" in str(exc).lower() or "resource_exhausted" in str(exc).lower():
                     time.sleep(4)
-                    break  # Zkusíme hned další model v řetězci
+                    break
                 time.sleep(2)
-        if parsed is not None:
-            break
+    raise RuntimeError(f"Generování přes Gemini selhalo u všech modelů: {last_error}")
 
-    if parsed is None:
-        raise RuntimeError(f"Generování přes Gemini selhalo u všech modelů: {last_error}")
 
-    # Seřadíme a validujeme všech 5 sekcí a ověříme zdrojové URL
+def generate_briefing(
+    news_bundle: dict[str, Any],
+    length_key: str = "standard",
+) -> dict[str, Any]:
+    """Vygeneruje strukturovaný hloubkový briefing (cca 5–6 min) pomocí Gemini API Free Tier."""
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("Chybí proměnná prostředí GEMINI_API_KEY.")
+
+    profile = LENGTH_PROFILES.get(length_key, LENGTH_PROFILES["standard"])
+    now_prague = datetime.now(PRAGUE_TZ)
+    valid_urls = {item["link"]: item for item in news_bundle["items"]}
+    client = genai.Client(api_key=api_key)
+
+    prompt = _build_prompt(news_bundle, length_key=length_key, now_prague=now_prague)
+    parsed, used_model = _call_gemini_once(client, prompt)
+    spoken_words = _count_spoken_words(parsed)
+    logger.info("První návrh vygenerován: %d mluvených slov (cíl min %d slov).", spoken_words, profile["min_words"])
+
+    # Pokud Gemini vygeneroval příliš stručný scénář, spustíme jedno cílené rozšíření
+    if spoken_words < int(profile["min_words"] * 0.82):
+        logger.warning(
+            "Scénář má jen %d slov (méně než cílových %d) – spouštím rozšíření do plné 5–6min délky…",
+            spoken_words,
+            profile["min_words"],
+        )
+        expansion_note = (
+            f"\nPOZOR: Předchozí pokus byl příliš krátký ({spoken_words} slov). "
+            f"Tentokrát napiš každou z 5 sekcí výrazně podrobněji (skutečně {profile['words_per_section']}), "
+            f"rozveď dopady na české domácnosti, firmy, hypotéky a investory tak, aby celkový audio scénář měl spolehlivě "
+            f"alespoň {profile['target_words']} slov (~{profile['est_minutes']} minut poslechu)!\n"
+        )
+        retry_prompt = _build_prompt(
+            news_bundle,
+            length_key=length_key,
+            now_prague=now_prague,
+            extra_expansion_note=expansion_note,
+        )
+        try:
+            retry_parsed, retry_model = _call_gemini_once(client, retry_prompt)
+            retry_words = _count_spoken_words(retry_parsed)
+            logger.info("Rozšířený návrh má %d mluvených slov.", retry_words)
+            if retry_words > spoken_words:
+                parsed = retry_parsed
+                used_model = retry_model
+                spoken_words = retry_words
+        except Exception as exc:
+            logger.warning("Rozšíření scénáře selhalo, ponechávám první návrh: %s", exc)
+
     section_map = {sec.id: sec for sec in parsed.sections}
     normalized_sections: list[dict[str, Any]] = []
 
@@ -208,7 +253,7 @@ def generate_briefing(
                     "id": sec_id,
                     "label": meta["label"],
                     "description": meta["description"],
-                    "headline": f"{meta['label']} – bez zásadních mimořádných zpráv",
+                    "headline": f"{meta['label']} – klidnější den na trzích",
                     "summary_points": ["Za posledních 24 hodin nepřišla v této kategorii žádná mimořádná událost."],
                     "text_body": "Za posledních 24 hodin se v této oblasti neobjevila zásadní mimořádná událost.",
                     "audio_script": "",
@@ -246,6 +291,7 @@ def generate_briefing(
     return {
         "model": used_model,
         "length_profile": length_key,
+        "spoken_word_count": spoken_words,
         "edition_headline": parsed.edition_headline.strip(),
         "edition_teaser": parsed.edition_teaser.strip(),
         "intro_audio": _sanitize_spoken_text(parsed.intro_audio),

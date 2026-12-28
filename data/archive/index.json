@@ -4,10 +4,10 @@
     {
       "date": "2026-12-28",
       "display_date": "28.12.2026",
-      "edition_headline": "Úvodní ukázkové vydání: sazby ČNB, hypotéky a nová vlna AI ve firmách",
-      "edition_teaser": "Ukázkové vydání připravené k okamžitému vyzkoušení PWA. Jakmile doplníte GEMINI_API_KEY v GitHub Actions, každé ráno v 7:00 jej nahradí aktuální přehled.",
-      "duration_sec": 45.0,
-      "voice_label": "Antonín (mužský)",
+      "edition_headline": "Sazby ČNB brzdí inflace ve službách, průmysl sází na energetiku a AI míří do provozu firem",
+      "edition_teaser": "ČNB drží opatrný kurz kvůli cenám služeb, české průmyslové skupiny přesouvají kapitál mimo klasický automotive a firmy přecházejí k měřitelné automatizaci s AI.",
+      "duration_sec": 333.2,
+      "voice_label": "Antonín (mužský, standardní)",
       "has_audio": true,
       "file": "data/archive/2026-12-28.json"
     }

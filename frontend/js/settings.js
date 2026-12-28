@@ -1,11 +1,86 @@
 /**
- * Správa uživatelských preferencí v localStorage + export settings.json pro GitHub Actions.
+ * Správa uživatelských preferencí (vzhled, 6 variant hlasů edge-tts, sekce, ntfy.sh)
+ * v localStorage + export settings.json pro GitHub Actions.
  */
 
 const STORAGE_KEY = 'prehled_hn_settings_v1';
 
+export const VOICE_PRESETS = [
+  {
+    id: 'antonin_standard',
+    voice: 'cs-CZ-AntoninNeural',
+    rate: '+0%',
+    pitch: '+0Hz',
+    label: 'Antonín (mužský, standardní)',
+    shortLabel: 'Antonín · standardní',
+    meta: 'Přirozený neutrální přednes',
+    sampleFile: './assets/sample-antonin-standard.mp3',
+  },
+  {
+    id: 'antonin_news',
+    voice: 'cs-CZ-AntoninNeural',
+    rate: '-5%',
+    pitch: '-4Hz',
+    label: 'Antonín (hlubší, zpravodajský)',
+    shortLabel: 'Antonín · zpravodajský',
+    meta: 'Klidnější tempo (-5 %), hlubší hlas (-4 Hz)',
+    sampleFile: './assets/sample-antonin-news.mp3',
+  },
+  {
+    id: 'antonin_fast',
+    voice: 'cs-CZ-AntoninNeural',
+    rate: '+10%',
+    pitch: '+0Hz',
+    label: 'Antonín (svižný)',
+    shortLabel: 'Antonín · svižný',
+    meta: 'Rychlejší dynamické čtení (+10 %)',
+    sampleFile: './assets/sample-antonin-fast.mp3',
+  },
+  {
+    id: 'vlasta_standard',
+    voice: 'cs-CZ-VlastaNeural',
+    rate: '+0%',
+    pitch: '+0Hz',
+    label: 'Vlasta (ženský, standardní)',
+    shortLabel: 'Vlasta · standardní',
+    meta: 'Přirozený neutrální přednes',
+    sampleFile: './assets/sample-vlasta-standard.mp3',
+  },
+  {
+    id: 'vlasta_radio',
+    voice: 'cs-CZ-VlastaNeural',
+    rate: '-5%',
+    pitch: '-3Hz',
+    label: 'Vlasta (klidnější, rozhlasový)',
+    shortLabel: 'Vlasta · rozhlasový',
+    meta: 'Klidnější rozhlasové tempo (-5 %, -3 Hz)',
+    sampleFile: './assets/sample-vlasta-radio.mp3',
+  },
+  {
+    id: 'vlasta_fast',
+    voice: 'cs-CZ-VlastaNeural',
+    rate: '+10%',
+    pitch: '+0Hz',
+    label: 'Vlasta (svižný)',
+    shortLabel: 'Vlasta · svižný',
+    meta: 'Rychlejší dynamické čtení (+10 %)',
+    sampleFile: './assets/sample-vlasta-fast.mp3',
+  },
+];
+
+const LEGACY_VOICE_MAP = {
+  'cs-CZ-AntoninNeural': 'antonin_standard',
+  'cs-CZ-VlastaNeural': 'vlasta_standard',
+};
+
+export function getVoicePreset(id) {
+  const mapped = LEGACY_VOICE_MAP[id] || id;
+  return VOICE_PRESETS.find((v) => v.id === mapped) || VOICE_PRESETS[0];
+}
+
 export const DEFAULT_SETTINGS = {
-  voice: 'cs-CZ-AntoninNeural',
+  theme: 'light',
+  voice: 'antonin_standard',
   playback_rate: 1.0,
   briefing_length: 'standard',
   ntfy_topic: '',
@@ -58,6 +133,23 @@ function deepClone(obj) {
   return JSON.parse(JSON.stringify(obj));
 }
 
+export function applyTheme(themePref) {
+  const pref = ['light', 'dark', 'system'].includes(themePref) ? themePref : 'light';
+  const resolved =
+    pref === 'system'
+      ? window.matchMedia('(prefers-color-scheme: dark)').matches
+        ? 'dark'
+        : 'light'
+      : pref;
+
+  document.documentElement.setAttribute('data-theme', resolved);
+  const meta = document.getElementById('meta-theme-color');
+  if (meta) {
+    meta.setAttribute('content', resolved === 'dark' ? '#0f141b' : '#f8f9fa');
+  }
+  return resolved;
+}
+
 export function loadUserSettings() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -67,6 +159,8 @@ export function loadUserSettings() {
     const merged = {
       ...deepClone(DEFAULT_SETTINGS),
       ...saved,
+      theme: ['light', 'dark', 'system'].includes(saved.theme) ? saved.theme : 'light',
+      voice: getVoicePreset(saved.voice).id,
       sections: deepClone(DEFAULT_SETTINGS.sections),
     };
 

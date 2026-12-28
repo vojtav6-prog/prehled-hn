@@ -1,19 +1,38 @@
 /**
- * Hlavní řadič PWA aplikace Přehled HN.
+ * Hlavní řadič PWA aplikace Přehled HN (světlý/tmavý redakční styl).
  */
 
 import { loadArchiveEdition, loadArchiveIndex, loadLatestEdition } from './data.js';
-import { BriefingPlayer, formatTime } from './player.js';
+import { BriefingPlayer, formatDurationCz } from './player.js';
 import {
+  VOICE_PRESETS,
+  applyTheme,
   downloadSettingsJson,
+  getVoicePreset,
   loadUserSettings,
   resetUserSettings,
   saveUserSettings,
   serializeSettingsForGitHub,
 } from './settings.js';
 
-const PLAY_ICON_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
-const PAUSE_ICON_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+const PLAY_ICON_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
+const PAUSE_ICON_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+
+const CZECH_DAYS = ['Neděle', 'Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota'];
+const CZECH_MONTHS = [
+  'ledna',
+  'února',
+  'března',
+  'dubna',
+  'května',
+  'června',
+  'července',
+  'srpna',
+  'září',
+  'října',
+  'listopadu',
+  'prosince',
+];
 
 const state = {
   settings: loadUserSettings(),
@@ -21,8 +40,9 @@ const state = {
   currentEdition: null,
   isViewingArchive: false,
   archiveEntries: [],
-  expandedAll: false,
   activeChapterId: null,
+  activeChapterLabel: '',
+  activeSampleId: null,
   deferredInstallPrompt: null,
 };
 
@@ -34,7 +54,7 @@ function showToast(message) {
   el.textContent = message;
   el.classList.add('visible');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('visible'), 2600);
+  toastTimer = setTimeout(() => el.classList.remove('visible'), 2800);
 }
 
 function escapeHtml(str) {
@@ -44,6 +64,17 @@ function escapeHtml(str) {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
+}
+
+function formatFullCzechDate(isoDateStr, fallbackDisplay) {
+  if (!isoDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoDateStr)) {
+    return fallbackDisplay || 'Dnes';
+  }
+  const [y, m, d] = isoDateStr.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  const dayName = CZECH_DAYS[dt.getDay()];
+  const monthName = CZECH_MONTHS[m - 1];
+  return `${dayName} ${d}. ${monthName} ${y}`;
 }
 
 function formatDelta(pct) {
@@ -77,28 +108,32 @@ function renderEdition(edition, { isArchive = false } = {}) {
   const bannerText = document.getElementById('archive-banner-text');
   if (isArchive) {
     banner.hidden = false;
-    bannerText.textContent = `Archivní vydání z ${edition.display_date || edition.date}`;
+    bannerText.textContent = `Archivní vydání · ${formatFullCzechDate(edition.date, edition.display_date)}`;
   } else {
     banner.hidden = true;
   }
 
-  document.getElementById('edition-date').textContent = edition.display_date || edition.date || 'Dnes';
+  document.getElementById('edition-full-date').textContent = formatFullCzechDate(
+    edition.date,
+    edition.display_date
+  );
+
   const durSec = Number(edition.audio?.duration_sec) || 0;
-  document.getElementById('edition-duration').textContent = durSec
-    ? `Poslech ${formatTime(durSec)}`
-    : '~5 min';
+  const audioReady = edition.audio?.ready !== false && durSec > 0;
+  document.getElementById('edition-duration').textContent = audioReady
+    ? `Délka audia: ${formatDurationCz(durSec)}`
+    : 'Audio zatím nebylo vygenerováno';
+
+  const voicePreset = getVoicePreset(edition.audio?.voice);
   document.getElementById('edition-voice').textContent =
-    edition.audio?.voice_label || 'Antonín (mužský)';
-  document.getElementById('edition-headline').textContent =
-    edition.edition_headline || 'Ranní ekonomický přehled';
-  document.getElementById('edition-teaser').textContent = edition.edition_teaser || '';
+    edition.audio?.voice_label || voicePreset.label;
 
   renderMarkets(edition.markets);
   renderSections(edition);
   renderFooter(edition);
 
   player.loadEdition(edition);
-  updateHeroPlayButton(player.isPlaying());
+  updateHeroPlayButton(player.isPlaying(), player.isAudioAvailable());
 }
 
 function renderMarkets(markets) {
@@ -110,7 +145,7 @@ function renderMarkets(markets) {
   card.hidden = false;
 
   const asOfEl = document.getElementById('markets-asof');
-  asOfEl.textContent = `ČNB (${markets.cnb_date || 'aktuální'}) · Pražská burza`;
+  asOfEl.textContent = `ČNB ${markets.cnb_date || ''} · BCPP`;
 
   const currenciesGrid = document.getElementById('currencies-grid');
   const currencies = Array.isArray(markets.currencies) ? markets.currencies : [];
@@ -119,7 +154,7 @@ function renderMarkets(markets) {
         .map((c) => {
           const delta = formatDelta(c.change_pct);
           return `
-            <div class="ticker-tile">
+            <div class="ticker-cell">
               <div class="ticker-top">
                 <span class="ticker-name">${escapeHtml(c.code)}</span>
                 <span class="ticker-delta ${delta.cls}">${delta.text}</span>
@@ -140,7 +175,7 @@ function renderMarkets(markets) {
           const unit = s.currency === 'EUR' ? '€' : 'Kč';
           const priceTxt = s.price !== null && s.price !== undefined ? formatNumberCz(s.price, 1) : 'N/A';
           return `
-            <div class="ticker-tile">
+            <div class="ticker-cell">
               <div class="ticker-top">
                 <span class="ticker-name" title="${escapeHtml(s.symbol)}">${escapeHtml(s.name)}</span>
                 <span class="ticker-delta ${delta.cls}">${delta.text}</span>
@@ -166,17 +201,16 @@ function renderSections(edition) {
 
   if (!visibleSections.length) {
     container.innerHTML =
-      '<div class="empty-state">V Nastavení máte vypnuty všechny textové kategorie. Zapněte alespoň jednu v záložce Nastavení.</div>';
+      '<div class="empty-state">V Nastavení máte vypnuté všechny textové kategorie.</div>';
     return;
   }
 
   container.innerHTML = visibleSections
-    .map((sec, index) => {
+    .map((sec) => {
       const cfg = state.settings.sections?.[sec.id];
       const audioAllowed = cfg ? Boolean(cfg.audio) : true;
-      const hasChapter = chapterIds.has(sec.id);
+      const hasChapter = chapterIds.has(sec.id) && edition.audio?.ready !== false;
       const isPlayingHere = state.activeChapterId === sec.id && player.isPlaying();
-      const openClass = state.expandedAll || index === 0 ? 'open' : '';
 
       const pointsHtml = (sec.summary_points || [])
         .map((pt) => `<li>${escapeHtml(pt)}</li>`)
@@ -211,11 +245,11 @@ function renderSections(edition) {
       const jumpButton =
         hasChapter && audioAllowed
           ? `<button type="button" class="btn-jump-chapter" data-jump-chapter="${escapeHtml(sec.id)}">▶ Přehrát od této sekce</button>`
-          : `<span class="topic-muted-pill">${audioAllowed ? 'Není v audiu tohoto vydání' : 'Vypnuto v audiu (Nastavení)'}</span>`;
+          : `<span class="topic-muted-pill">${audioAllowed ? 'Audio není u tohoto vydání dostupné' : 'Vypnuto v audiu (Nastavení)'}</span>`;
 
       return `
-        <article class="topic-card ${openClass} ${isPlayingHere ? 'is-playing-chapter' : ''}" data-section-id="${escapeHtml(sec.id)}">
-          <button type="button" class="topic-header" aria-expanded="${openClass ? 'true' : 'false'}">
+        <article class="topic-item ${isPlayingHere ? 'is-playing-chapter' : ''}" data-section-id="${escapeHtml(sec.id)}">
+          <button type="button" class="topic-header" aria-expanded="false">
             <div class="topic-top-row">
               <div class="topic-badges">
                 <span class="topic-tag">${escapeHtml(sec.label)}</span>
@@ -242,7 +276,7 @@ function renderSections(edition) {
 
   container.querySelectorAll('.topic-header').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const card = btn.closest('.topic-card');
+      const card = btn.closest('.topic-item');
       const willOpen = !card.classList.contains('open');
       card.classList.toggle('open', willOpen);
       btn.setAttribute('aria-expanded', String(willOpen));
@@ -271,21 +305,43 @@ function renderFooter(edition) {
       })
     : '';
   footer.innerHTML = `
-    <strong>Vygenerováno:</strong> ${escapeHtml(generatedTime || edition.display_date)}
-    ${count ? ` · Analyzováno ${count} článků` : ''}<br/>
-    ${sources ? `<strong>Aktivní RSS zdroje:</strong> ${escapeHtml(sources)}` : ''}
+    <strong>Aktualizováno:</strong> ${escapeHtml(generatedTime || edition.display_date)}
+    ${count ? ` · Zpracováno ${count} zpráv` : ''}<br/>
+    ${sources ? `<strong>Zdroje:</strong> ${escapeHtml(sources)}` : ''}
   `;
 }
 
-function updateHeroPlayButton(isPlaying) {
+function updateHeroPlayButton(isPlaying, isAvailable = player.isAudioAvailable()) {
+  const btn = document.getElementById('btn-play-briefing');
   const iconEl = document.getElementById('hero-play-icon');
   const labelEl = document.getElementById('hero-play-label');
+  const subEl = document.getElementById('hero-play-sub');
+  const noticeEl = document.getElementById('audio-unavailable-notice');
+
+  btn.classList.toggle('is-disabled', !isAvailable);
+  noticeEl.hidden = isAvailable;
+
+  if (!isAvailable) {
+    iconEl.innerHTML = PLAY_ICON_SVG;
+    labelEl.textContent = 'Audio zatím není k dispozici';
+    subEl.textContent = 'Spusťte první generování v GitHub Actions';
+    return;
+  }
+
   iconEl.innerHTML = isPlaying ? PAUSE_ICON_SVG : PLAY_ICON_SVG;
   labelEl.textContent = isPlaying ? 'Pozastavit briefing' : 'Přehrát celý briefing';
+  if (isPlaying && state.activeChapterLabel) {
+    subEl.textContent = `Právě hraje: ${state.activeChapterLabel}`;
+  } else {
+    const durSec = Number(state.currentEdition?.audio?.duration_sec) || 0;
+    subEl.textContent = durSec
+      ? `${formatDurationCz(durSec)} · Hraje i při vypnutém displeji`
+      : 'Poslech na pozadí i při vypnutém displeji';
+  }
 }
 
 function highlightActiveChapterCard(chapterId, isPlaying) {
-  document.querySelectorAll('.topic-card').forEach((card) => {
+  document.querySelectorAll('.topic-item').forEach((card) => {
     const match = Boolean(chapterId && isPlaying && card.dataset.sectionId === chapterId);
     card.classList.toggle('is-playing-chapter', match);
   });
@@ -310,14 +366,14 @@ async function renderArchiveTab() {
       (entry) => `
       <article class="archive-item">
         <div class="archive-item-top">
-          <span class="date-pill">${escapeHtml(entry.display_date || entry.date)}</span>
-          <span class="duration-pill">${entry.duration_sec ? formatTime(entry.duration_sec) : '~5 min'}${entry.voice_label ? ` · ${escapeHtml(entry.voice_label.split(' ')[0])}` : ''}</span>
+          <span class="archive-date">${escapeHtml(formatFullCzechDate(entry.date, entry.display_date))}</span>
+          <span class="archive-meta">${entry.duration_sec ? formatDurationCz(entry.duration_sec) : ''}</span>
         </div>
         <h3>${escapeHtml(entry.edition_headline || 'Ranní ekonomický přehled')}</h3>
         ${entry.edition_teaser ? `<p>${escapeHtml(entry.edition_teaser)}</p>` : ''}
         <div class="archive-item-actions">
-          <button type="button" class="btn-secondary" data-open-archive="${escapeHtml(entry.date)}">Číst vydání</button>
-          ${entry.has_audio !== false ? `<button type="button" class="btn-primary" data-play-archive="${escapeHtml(entry.date)}">▶ Přehrát audio</button>` : ''}
+          <button type="button" class="btn-outline" data-open-archive="${escapeHtml(entry.date)}">Číst vydání</button>
+          ${entry.has_audio ? `<button type="button" class="btn-solid" data-play-archive="${escapeHtml(entry.date)}">▶ Přehrát audio</button>` : ''}
         </div>
       </article>
     `
@@ -351,16 +407,57 @@ async function openArchiveEdition(dateStr, autoplay) {
 
 /* ==================== ZÁLOŽKA NASTAVENÍ ==================== */
 
+function renderVoiceList() {
+  const container = document.getElementById('voice-list');
+  const selectedId = state.settings.voice;
+
+  container.innerHTML = VOICE_PRESETS.map((preset) => {
+    const isSelected = preset.id === selectedId;
+    const isPlayingSample = state.activeSampleId === preset.id;
+    return `
+      <div class="voice-row ${isSelected ? 'selected' : ''}" data-voice="${escapeHtml(preset.id)}">
+        <label class="voice-radio">
+          <input type="radio" name="voice" value="${escapeHtml(preset.id)}" ${isSelected ? 'checked' : ''} />
+          <div>
+            <strong>${escapeHtml(preset.label)}</strong>
+            <span>${escapeHtml(preset.meta)}</span>
+          </div>
+        </label>
+        <button type="button" class="btn-sample ${isPlayingSample ? 'is-playing' : ''}" data-sample="${escapeHtml(preset.id)}">
+          ${isPlayingSample ? '■ Stop' : '▶ Ukázka'}
+        </button>
+      </div>
+    `;
+  }).join('');
+
+  container.querySelectorAll('input[type="radio"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      state.settings.voice = radio.value;
+      saveUserSettings(state.settings);
+      renderVoiceList();
+      showToast('Hlas uložen pro další generování');
+    });
+  });
+
+  container.querySelectorAll('[data-sample]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      player.playVoiceSample(btn.dataset.sample);
+    });
+  });
+}
+
 function renderSettingsUi() {
   const s = state.settings;
 
-  // Výběr hlasu
-  document.querySelectorAll('.voice-option').forEach((opt) => {
-    const isSelected = opt.dataset.voice === s.voice;
-    opt.classList.toggle('selected', isSelected);
-    const radio = opt.querySelector('input[type="radio"]');
-    if (radio) radio.checked = isSelected;
+  // Vzhled
+  document.querySelectorAll('#theme-control button').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.themeChoice === s.theme);
   });
+
+  // 6 variant hlasů
+  renderVoiceList();
 
   // Rychlost přehrávání
   document.querySelectorAll('#speed-control button').forEach((btn) => {
@@ -378,13 +475,13 @@ function renderSettingsUi() {
   ntfyInput.value = s.ntfy_topic || '';
   updateNtfyLink(s.ntfy_topic || '');
 
-  // Přepínače kategorií (Kurzy + 5 témat)
+  // Přepínače kategorií
   const list = document.getElementById('sections-toggles-list');
   const rows = [
     {
       key: '__markets__',
       label: 'Kurzy měn a Pražská burza',
-      description: 'EUR, USD, GBP, CHF + ČEZ, KB, Erste, Moneta, Colt CZ, CSG (výchozí nečíst v audiu)',
+      description: 'EUR, USD, GBP, CHF + ČEZ, KB, Erste, Moneta, Colt CZ, CSG (v audiu výchozí vypnuto)',
       visual: s.include_markets_in_visual,
       audio: s.include_markets_in_audio,
     },
@@ -449,21 +546,19 @@ function updateNtfyLink(topic) {
 }
 
 function bindSettingsEvents() {
-  document.querySelectorAll('.voice-option input[type="radio"]').forEach((radio) => {
-    radio.addEventListener('change', () => {
-      state.settings.voice = radio.value;
+  document.querySelectorAll('#theme-control button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.settings.theme = btn.dataset.themeChoice;
       saveUserSettings(state.settings);
+      applyTheme(state.settings.theme);
       renderSettingsUi();
-      showToast('Hlas uložen pro další vydání');
     });
   });
 
-  document.querySelectorAll('.btn-sample').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      player.playVoiceSample(btn.dataset.sample);
-    });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if (state.settings.theme === 'system') {
+      applyTheme('system');
+    }
   });
 
   document.querySelectorAll('#speed-control button').forEach((btn) => {
@@ -505,6 +600,7 @@ function bindSettingsEvents() {
 
   document.getElementById('btn-reset-settings').addEventListener('click', () => {
     state.settings = resetUserSettings();
+    applyTheme(state.settings.theme);
     player.setPlaybackRate(state.settings.playback_rate);
     renderSettingsUi();
     if (state.currentEdition) {
@@ -545,9 +641,8 @@ async function fetchAndShowLatest({ showFeedback = false } = {}) {
     if (showFeedback) showToast(`Načteno vydání ${edition.display_date}`);
   } catch (err) {
     console.error(err);
-    document.getElementById('edition-headline').textContent = 'Nepodařilo se načíst vydání';
-    document.getElementById('edition-teaser').textContent =
-      'Zkontrolujte připojení nebo spusťte generátor v GitHub Actions.';
+    document.getElementById('edition-full-date').textContent = 'Nepodařilo se načíst vydání';
+    updateHeroPlayButton(false, false);
   } finally {
     refreshBtn.classList.remove('spinning');
   }
@@ -579,6 +674,8 @@ function registerPwaSupport() {
 }
 
 function init() {
+  applyTheme(state.settings.theme);
+
   player = new BriefingPlayer({
     getSettings: () => state.settings,
     onRateChange: (rate) => {
@@ -588,11 +685,20 @@ function init() {
     },
     onChapterChange: (chapter) => {
       state.activeChapterId = chapter ? chapter.id : null;
+      state.activeChapterLabel = chapter ? chapter.label : '';
       highlightActiveChapterCard(state.activeChapterId, player.isPlaying());
+      updateHeroPlayButton(player.isPlaying(), player.isAudioAvailable());
     },
     onPlaybackStateChange: (playing) => {
-      updateHeroPlayButton(playing);
+      updateHeroPlayButton(playing, player.isAudioAvailable());
       highlightActiveChapterCard(state.activeChapterId, playing);
+    },
+    onAvailabilityChange: (available) => {
+      updateHeroPlayButton(player.isPlaying(), available);
+    },
+    onSampleStateChange: (sampleId) => {
+      state.activeSampleId = sampleId;
+      renderVoiceList();
     },
     onToast: showToast,
   });
@@ -603,16 +709,6 @@ function init() {
 
   document.getElementById('btn-play-briefing').addEventListener('click', () => {
     player.togglePlay();
-  });
-
-  document.getElementById('btn-toggle-expand-all').addEventListener('click', (e) => {
-    state.expandedAll = !state.expandedAll;
-    e.currentTarget.textContent = state.expandedAll ? 'Sbalit vše' : 'Rozbalit vše';
-    e.currentTarget.setAttribute('aria-expanded', String(state.expandedAll));
-    document.querySelectorAll('.topic-card').forEach((card) => {
-      card.classList.toggle('open', state.expandedAll);
-      card.querySelector('.topic-header')?.setAttribute('aria-expanded', String(state.expandedAll));
-    });
   });
 
   document.getElementById('btn-back-latest').addEventListener('click', () => {
