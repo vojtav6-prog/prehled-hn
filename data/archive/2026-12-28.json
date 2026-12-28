@@ -3,57 +3,67 @@
   "is_live": true,
   "date": "2026-12-28",
   "display_date": "28.12.2026",
-  "generated_at": "2026-12-28T07:00:00+01:00",
-  "edition_headline": "Nemovitosti pod tlakem: rostoucí nájmy, stavební náklady i zdlouhavé územní plánování",
-  "edition_teaser": "Začínáme trhem nemovitostí: jak se vyvíjejí ceny bytů, hypotéky, stavební rozpočty a povolování, a co k tomu přidávají ČNB, český byznys a AI.",
+  "generated_at": "2026-12-28T22:32:33.073753+01:00",
+  "edition_headline": "Přehled HN: Ceny nemovitostí a hypotéky rostou, český byznys čelí vlně kyberútoků",
+  "edition_teaser": "Dnešní ranní briefing rozebírá situaci na realitním trhu, zpřísňování hypoték a aktuální vlnu kybernetických útoků na české finanční instituce.",
   "length_profile": "standard",
-  "ai_model": "gemini-2.5-flash",
+  "topic_weights": {
+    "nemovitosti_stavba": 35,
+    "makro_politika": 20,
+    "byznys_firmy": 20,
+    "investice_trhy": 15,
+    "tech_ai": 10
+  },
+  "spoken_word_count": 892,
+  "ai_model": "gemini-3.5-flash-lite",
   "sources_used": [
-    "Nemovitosti, byty a hypotéky ČR (Google News)",
-    "Stavebnictví, náklady a územní plánování (Google News)",
-    "Hospodářské noviny (Google News)",
-    "ČTK České noviny – Ekonomika",
     "E15.cz",
-    "Kurzy.cz – Ekonomika a trhy",
-    "Seznam Zprávy – Byznys a reality"
+    "Hospodářské noviny (Google News)",
+    "Nemovitosti, byty a hypotéky ČR (Google News)",
+    "Seznam Zprávy – Byznys a reality",
+    "Stavebnictví, náklady a územní plánování (Google News)",
+    "Technologie a AI byznys (Google News)",
+    "ČTK České noviny – Ekonomika"
   ],
-  "sources_skipped": [],
-  "articles_analyzed": 52,
+  "sources_skipped": [
+    "Kurzy.cz – Ekonomika a trhy"
+  ],
+  "articles_analyzed": 65,
   "markets": {
-    "as_of": "2026-12-28T07:00:00+01:00",
+    "as_of": "2026-12-28T22:32:38.090393+01:00",
     "cnb_date": "28.12.2026",
     "audio_excluded": true,
     "currencies": [
       {
         "code": "EUR",
         "name": "Euro",
-        "rate": 25.18,
+        "rate": 24.52,
         "unit": "Kč",
-        "change_pct": -0.12,
+        "change_pct": 0.2,
         "source": "ČNB"
       },
       {
         "code": "USD",
         "name": "Americký dolar",
-        "rate": 23.94,
+        "rate": 22.963,
         "unit": "Kč",
-        "change_pct": 0.24,
+        "change_pct": 0.21,
         "source": "ČNB"
       },
       {
         "code": "GBP",
         "name": "Britská libra",
-        "rate": 30.15,
+        "rate": 29.359,
         "unit": "Kč",
-        "change_pct": -0.08,
+        "change_pct": 0.41,
         "source": "ČNB"
       },
       {
         "code": "CHF",
         "name": "Švýcarský frank",
-        "rate": 26.82,
+        "rate": 26.553,
         "unit": "Kč",
-        "change_pct": 0.15,
+        "change_pct": 0.36,
         "source": "ČNB"
       }
     ],
@@ -61,44 +71,44 @@
       {
         "symbol": "CEZ.PR",
         "name": "ČEZ",
-        "price": 985.0,
+        "price": 1296.0,
         "currency": "CZK",
-        "change_pct": 0.82
+        "change_pct": 1.73
       },
       {
         "symbol": "KOMB.PR",
         "name": "Komerční banka",
-        "price": 864.0,
+        "price": 1004.0,
         "currency": "CZK",
-        "change_pct": 0.45
+        "change_pct": 0.65
       },
       {
         "symbol": "ERBAG.PR",
         "name": "Erste Group",
-        "price": 1412.0,
+        "price": 2595.0,
         "currency": "CZK",
-        "change_pct": 1.15
+        "change_pct": 0.78
       },
       {
         "symbol": "MONET.PR",
         "name": "Moneta",
-        "price": 124.6,
+        "price": 180.0,
         "currency": "CZK",
-        "change_pct": -0.32
+        "change_pct": -1.48
       },
       {
         "symbol": "CZG.PR",
         "name": "Colt CZ",
-        "price": 672.0,
+        "price": null,
         "currency": "CZK",
-        "change_pct": 0.6
+        "change_pct": null
       },
       {
         "symbol": "CSG.AS",
         "name": "CSG",
-        "price": 34.8,
+        "price": 8.83,
         "currency": "EUR",
-        "change_pct": 1.4
+        "change_pct": 2.17
       }
     ]
   },
@@ -110,50 +120,50 @@
     "voice_label": "Antonín (mužský, svižný)",
     "file": "data/audio/2026-12-28_antonin.mp3",
     "latest_file": "data/audio/latest_antonin.mp3",
-    "duration_sec": 292.7,
-    "size_kb": 1715.1,
+    "duration_sec": 353.8,
+    "size_kb": 2073.2,
     "chapters": [
       {
         "id": "intro",
         "label": "Úvod",
         "start_sec": 0.0,
-        "end_sec": 16.99
+        "end_sec": 17.09
       },
       {
         "id": "nemovitosti_stavba",
         "label": "Nemovitosti a stavba",
-        "start_sec": 16.99,
-        "end_sec": 115.99
+        "start_sec": 17.09,
+        "end_sec": 102.05
       },
       {
         "id": "makro_politika",
         "label": "Makro a politika",
-        "start_sec": 115.99,
-        "end_sec": 162.53
+        "start_sec": 102.05,
+        "end_sec": 166.9
       },
       {
         "id": "byznys_firmy",
         "label": "Byznys a firmy",
-        "start_sec": 162.53,
-        "end_sec": 203.47
+        "start_sec": 166.9,
+        "end_sec": 238.06
       },
       {
         "id": "investice_trhy",
         "label": "Investice a trhy",
-        "start_sec": 203.47,
-        "end_sec": 243.82
+        "start_sec": 238.06,
+        "end_sec": 292.78
       },
       {
         "id": "tech_ai",
         "label": "Technologie a AI",
-        "start_sec": 243.82,
-        "end_sec": 280.94
+        "start_sec": 292.78,
+        "end_sec": 344.18
       },
       {
         "id": "outro",
         "label": "Závěr",
-        "start_sec": 280.94,
-        "end_sec": 292.7
+        "start_sec": 344.18,
+        "end_sec": 353.83
       }
     ],
     "variants": {
@@ -164,53 +174,53 @@
         "latest_file": "data/audio/latest_antonin.mp3",
         "tts_voice": "cs-CZ-AntoninNeural",
         "voice_label": "Antonín (mužský, svižný)",
-        "short_label": "Antonín",
+        "short_label": "Antonín svižný",
         "rate": "+8%",
         "pitch": "+0Hz",
-        "duration_sec": 292.7,
-        "size_kb": 1715.1,
+        "duration_sec": 353.8,
+        "size_kb": 2073.2,
         "chapters": [
           {
             "id": "intro",
             "label": "Úvod",
             "start_sec": 0.0,
-            "end_sec": 16.99
+            "end_sec": 17.09
           },
           {
             "id": "nemovitosti_stavba",
             "label": "Nemovitosti a stavba",
-            "start_sec": 16.99,
-            "end_sec": 115.99
+            "start_sec": 17.09,
+            "end_sec": 102.05
           },
           {
             "id": "makro_politika",
             "label": "Makro a politika",
-            "start_sec": 115.99,
-            "end_sec": 162.53
+            "start_sec": 102.05,
+            "end_sec": 166.9
           },
           {
             "id": "byznys_firmy",
             "label": "Byznys a firmy",
-            "start_sec": 162.53,
-            "end_sec": 203.47
+            "start_sec": 166.9,
+            "end_sec": 238.06
           },
           {
             "id": "investice_trhy",
             "label": "Investice a trhy",
-            "start_sec": 203.47,
-            "end_sec": 243.82
+            "start_sec": 238.06,
+            "end_sec": 292.78
           },
           {
             "id": "tech_ai",
             "label": "Technologie a AI",
-            "start_sec": 243.82,
-            "end_sec": 280.94
+            "start_sec": 292.78,
+            "end_sec": 344.18
           },
           {
             "id": "outro",
             "label": "Závěr",
-            "start_sec": 280.94,
-            "end_sec": 292.7
+            "start_sec": 344.18,
+            "end_sec": 353.83
           }
         ]
       },
@@ -224,175 +234,197 @@
         "short_label": "Antonín hlubší",
         "rate": "+5%",
         "pitch": "-4Hz",
-        "duration_sec": 301.0,
-        "size_kb": 1763.7,
+        "duration_sec": 363.9,
+        "size_kb": 2132.4,
         "chapters": [
           {
             "id": "intro",
             "label": "Úvod",
             "start_sec": 0.0,
-            "end_sec": 17.47
+            "end_sec": 17.59
           },
           {
             "id": "nemovitosti_stavba",
             "label": "Nemovitosti a stavba",
-            "start_sec": 17.47,
-            "end_sec": 119.28
+            "start_sec": 17.59,
+            "end_sec": 104.98
           },
           {
             "id": "makro_politika",
             "label": "Makro a politika",
-            "start_sec": 119.28,
-            "end_sec": 167.14
+            "start_sec": 104.98,
+            "end_sec": 171.67
           },
           {
             "id": "byznys_firmy",
             "label": "Byznys a firmy",
-            "start_sec": 167.14,
-            "end_sec": 209.23
+            "start_sec": 171.67,
+            "end_sec": 244.87
           },
           {
             "id": "investice_trhy",
             "label": "Investice a trhy",
-            "start_sec": 209.23,
-            "end_sec": 250.73
+            "start_sec": 244.87,
+            "end_sec": 301.15
           },
           {
             "id": "tech_ai",
             "label": "Technologie a AI",
-            "start_sec": 250.73,
-            "end_sec": 288.91
+            "start_sec": 301.15,
+            "end_sec": 354.02
           },
           {
             "id": "outro",
             "label": "Závěr",
-            "start_sec": 288.91,
-            "end_sec": 301.01
+            "start_sec": 354.02,
+            "end_sec": 363.94
           }
         ]
       }
     }
   },
-  "intro_audio": "Dobré ráno, vítejte u Přehledu HN pro pondělí dvacátého osmého prosince. Hned na úvod jdeme na hlavní téma dne, tedy podrobný vývoj českého trhu nemovitostí, hypoték, stavebních nákladů a územního plánování, a poté navážeme měnovou politikou, českým byznysem, investicemi a technologiemi.",
-  "outro_audio": "To byl dnešní Přehled HN. Všechny původní články i vizuální přehled kurzů a Pražské burzy najdete přímo v aplikaci. Přejeme úspěšný den a zítra v sedm ráno opět na slyšenou.",
+  "intro_audio": "Dobré ráno a vítejte u poslechového ekonomického briefingu Hospodářských novin pro dnešní pondělí dvacátého osmého prosince roku 2026. Dnes se podrobně podíváme na situaci na realitním trhu, vývoj hypotečních sazeb, novinky v českém byznysu a nejnovější kybernetické útoky na finanční domy.",
+  "outro_audio": "Tímto jsme vyčerpali všechna hlavní ekonomická témata dnešního rána. Děkuji vám za pozornost, přejím úspěšný start do nového týdne a uslyšíme se opět zítra.",
   "sections": [
     {
       "id": "nemovitosti_stavba",
+      "weight": 35,
       "label": "Nemovitosti a stavba",
-      "description": "Hlavní téma: ceny bytů, hypotéky, nájmy, development, stavební náklady a územní plánování",
-      "headline": "Byty, hypotéky, stavební rozpočty i územní plány drží trh nemovitostí v napětí",
+      "description": "Ceny bytů, hypotéky, nájmy, development, stavební náklady a územní plánování",
+      "headline": "Realitní trh pod tlakem: Ceny bytů rostou a hypotéky dál zpřísňují podmínky",
       "summary_points": [
-        "Ceny bytů ve velkých městech drží omezená nabídka novostaveb, zatímco nájmy dál posilují.",
-        "Stavební práce a technické profese zdražují rychleji než základní materiály a prodražují rekonstrukce.",
-        "Zdlouhavé změny územních plánů a povolování brzdí rozjezd větších rezidenčních čtvrtí."
+        "Češi dluží za nemovitosti již přes dva biliony korun a ve velkém si berou hypotéky před dalším plánovaným zpřísněním podmínek.",
+        "Nájmy v Brně v uplynulém období rostly ještě rychleji než v samotné Praze, což nutí investory hledat nové příležitosti v regionech.",
+        "Pojišťovny na příští rok kompletně překreslují povodňové mapy, což mnoha vlastníkům nemovitostí výrazně prodraží pojistné."
       ],
-      "text_body": "Český trh nemovitostí vstupuje do nového období pod trojím tlakem. Prvním je vytrvalý nesoulad mezi poptávkou a nabídkou bytů v Praze, Brně a jejich metropolitním zázemí. I když hypoteční sazby klesají jen velmi zvolna a měsíční splátka nového úvěru zůstává nad úrovní nájmu, počet zájemců o menší a střední byty roste, což tlačí vzhůru jak nájemné, tak prodejní ceny kvalitních starších nemovitostí.\n\nDruhým zásadním tématem jsou stavební náklady a marže dodavatelů. Zatímco ceny klíčových stavebních materiálů se po minulých výkyvech z velké části uklidnily, výrazně zdražuje odborná pracovní síla, řemesla a technologická výbava budov včetně tepelných čerpadel, rekuperace a přípravy na fotovoltaiku. Developeři i soukromí stavebníci proto stále častěji revidují projektovou dokumentaci, zmenšují nevýnosné plochy a pečlivěji hlídají pevné smlouvy s dodavateli.\n\nTřetí brzdou zůstává územní plánování a rychlost povolování staveb. Změny územních plánů v největších městech i napojování brownfieldů na dopravní a technickou infrastrukturu se protahují na řadu let, což snižuje konkurenci mezi novými projekty a zvyšuje fixní náklady každého povoleného bytu. Pro kupující a investory z toho plyne jasný závěr: plošné zlevnění bytů ve velkých městech nelze realisticky očekávat, rozhodující bude pečlivý výběr lokality s hotovou infrastrukturou, důkladné porovnání hypotečních marží u více bank a poctivá rezerva v rozpočtu u každé plánované rekonstrukce.",
-      "audio_script": "Začínáme hlavním tématem dne, tedy trhem nemovitostí, stavebnictvím a hypotékami. Na realitním trhu se nyní potkávají tři silné trendy, které budou určovat ceny i dostupnost bydlení v celém příštím roce. Prvním je vývoj cen bytů, nájmů a hypoték. Banky sice v tichosti soupeří o bonitní žadatele a na pobočkách lze vyjednat o něco nižší marže než v oficiálních ceníkových tabulkách, přesto měsíční splátka hypotéky dál převyšuje srovnatelný nájem. Právě to žene poptávku do nájemního bydlení v Praze, Brně i krajských městech a tlačí nájemné pozvolna nahoru, zatímco prodejní ceny menších a energeticky úsporných bytů zůstávají velmi odolné. Druhým zásadním tématem jsou stavební náklady a rozpočty na rekonstrukce. Základní materiály už sice nezdražují skokově, ale výrazně rostou ceny kvalifikovaných řemesel, technologií vytápění a vzduchotechniky, takže každá větší rekonstrukce staršího bytu nebo stavba rodinného domu vychází dráž než před dvěma lety. Developeři proto zefektivňují dispozice a snaží se vyhnout neprodaným velkým metrážím. Třetím a dlouhodobě nejdůležitějším faktorem je územní plánování a povolování nových čtvrtí. Přeměna brownfieldů a změny územních plánů se stále vlečou roky, což uměle škrtí přísun nových bytů na trh a prodražuje financování každého projektu. Co z toho vyplývá pro vaše vlastní rozhodování? Pokud zvažujete nákup vlastního či investičního bytu, sázka na plošný pád cen nedává ve velkých městech velkou šanci. Mnohem více peněz ušetříte důsledným vyjednáváním hypoteční marže, kratší tříletou fixací, výběrem lokality s už existující dopravní obslužností a pečlivým technickým prověřením stavu domu dříve, než podepíšete rezervační smlouvu.",
+      "text_body": "Český realitní trh se nachází v období silné dynamiky a rostoucí nervozity. Objem dluhů českých domácností za bydlení již pokořil hranici dvou bilionů korun, přičemž lidé masivně obíhají banky a sjednávají si hypotéky ve strachu z blížícího se zpřísnění pravidel a růstu sazeb. Tento masivní zájem o úvěry na bydlení tlačí ceny rezidenčních nemovitostí neustále vzhůru a odborníci potvrzují, že výrazné zlevnění hypoték v roce 2027 rozhodně nelze očekávat.\n\nZatímco metropole nadále lákají pozornost velkých fondů a developerů, regionální trhy vykazují specifické trendy. Například v Brně rostly ceny nájmů v posledních měsících dokonce rychleji než v Praze, což přitahuje institucionální investory. Ti rozšiřují svá portfolia o desítky nových nájemních bytů. Na straně stavebních nákladů se mezitím objevují tlaky na zdražování materiálů, jako jsou dřevní pelety nebo stavební komponenty, což v kombinaci s administrativními průtahy při územním plánování komplikuje zahajování nových projektů.\n\nDo budoucna se musí kupující i majitelé nemovitostí připravit na přísnější pravidla ze strany bank a na zcela nové oceňování rizik ze strany pojišťoven. Ty na rok 2027 připravují aktualizované povodňové mapy, což pro tisíce domácností v ohrožených oblastech znamená skokové navýšení nákladů na pojištění majetku. Investice do bydlení tak budou vyžadovat mnohem pečlivější finanční plánování a hlubší analýzu budoucích provozních nákladů.",
+      "audio_script": "Vítám vás u prvního a zároveň stěžejního tématu našeho dnešního přehledu, kterým je vývoj na trhu nemovitostí a stavebnictví. Český realitní trh prožívá velmi rušné období, na což jasně ukazuje statistika celkového zadlužení domácností, které již překonalo hranici dvou bilionů korun. Lidé v současnosti vyrážejí do bank ve velkém počtu, aby stihli uzavřít výhodnější smlouvy na hypotéky, než dojde k dalšímu očekávanému zpřísnění podmínek a zvednutí úrokových sazeb. Analytici shodně varují, že v příštím roce 2027 k žádnému zásadnímu zlevnění hypoték nedojde a ceny nemovitostí budou i nadále růst. Tento vývoj má bezprostřední dopad na dostupnost vlastního bydlení, která pro průměrné domácnosti zůstává velkou výzvou. Zajímavým trendem je také situace v regionech, kde například nájmy v Brně rostly ještě rychleji než v Praze, což motivuje investiční fondy k rozšiřování rezidentních portfolií o nové bytové jednotky. Na straně stavebnictví a provozu domů mezitím majitelé čelí další zátěži v podobě rostoucích cen materiálů a také faktu, že pojišťovny na příští rok kompletně překreslují povodňové mapy. To pro řadu lidí znamená, že si za ochranu svého majetku připlatí tisíce korun navíc, případně budou muset počítat s tím, že některé škody půjdou čistě z jejich vlastní kapsy. Z pohledu budoucího vývoje to znamená, že pořízení a provoz vlastního bydlení budou vyžadovat mnohem obezřetnější přístup, detailní kalkulaci všech fixních nákladů a důkladnou prověrku pojistných smluv před příchodem nového roku.",
       "sources": [
         {
-          "title": "Seznam Zprávy – Ekonomika, reality a hypotéky",
-          "source": "Seznam Zprávy",
-          "url": "https://www.seznamzpravy.cz/sekce/ekonomika"
+          "title": "Hypotéky v roce 2027 zřejmě výrazně nezlevní, ceny nemovitostí dál porostou",
+          "source": "www.ibrno.cz",
+          "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQUHJ0RUptb0tITGplcDVqM3h5Z2ozTjA5TkVlS0lqeU1HYkE0Z2hjbVV5elk0c01UTjdSTHdVWDVmYTdoUmdhRm1HaGV1TFpNeko5ZDZKaC02U3A1Q1dvbGMxZFRWRlQwX2lrcDdmSDUtX2l5QTJBZjRQNkdMVmZ5ZlZ0Uk50czBVLThheUZqV3ltcHV1WlhaQU40N0p5TzFCdno4N0RVRnpSRDcwTERtU3FxZDNqQQ?oc=5"
         },
         {
-          "title": "Hospodářské noviny – Reality a development",
-          "source": "Hospodářské noviny",
-          "url": "https://hn.cz/"
+          "title": "Nájmy v Brně rostly rychleji než v Praze. Fidurock do fondu přidal dalších 48 bytů z Brna",
+          "source": "E15.cz",
+          "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxObFk2Z0M1RHhEQ2hQeXRVNE1JQTNFU0VhdXhOUjFtQTdCZmc5TkpBTzhsVm9LNW9SSE81LXBfWVBEb1lrbjVJbVNaNE5wQnlJN2M5ZE1WTDZMZjBfUHdTQzZNNFlrcjRvX1E4SDBoQWdrbTVWTkQwZlB4QWVkN1VGd2d2RnVlUUkySkRtSFFSWUIxUDFOd0FrTUtBVGVBdVRNd3JXQ2pIZGdsTkpEWDZiZl95SlVVZG55ZXBHMlY5X1pwSVpnTVRxSkZIaGRPbkdE?oc=5"
+        },
+        {
+          "title": "Pojišťovny v roce 2027 překreslí povodňovou mapy. Někteří lidé si kvůli tomu připlatí tisíce, jiní naopak ušetří",
+          "source": "EnergoZrouti.cz",
+          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE8yTUdxRUxqblNtU3lTQzd6cGxjSzdMc3VJemJPY0VCTzMtbWg2dW9Ydm1seHI1SmsyUFo2MVBhajdKVDNPWWFoQU5JM3FYLXNCV25GMEFUbHlqUXpsdmlaRmxOT2U4cUV5dWdhbFpPcXRJVm5NMUE?oc=5"
         }
       ]
     },
     {
       "id": "makro_politika",
+      "weight": 20,
       "label": "Makro a politika",
       "description": "Makroekonomie, ČNB, úrokové sazby, daně, rozpočet, EU",
-      "headline": "ČNB drží opatrný tón kvůli setrvačné inflaci ve službách",
+      "headline": "Makroekonomika a legislativa: Startuje nová verze EET a ministerstvo mění strategii",
       "summary_points": [
-        "Zdražování ve službách a růst mezd brzdí rychlé snižování úrokových sazeb.",
-        "Spořicí účty si udrží slušný výnos déle, úvěry budou zlevňovat jen pozvolna."
+        "V pátek začíná platit nová elektronická evidence tržeb, která se zaměřuje i na bezhotovostní platby, ale nevyžaduje papírové účtenky.",
+        "Vláda přejmenovává resort průmyslu a obchodu na ministerstvo hospodářství s cílem lépe koncentrovat hospodářskou politiku státu.",
+        "Rusko reaguje na evropský zákaz dovozu plynu přesměrováním dodávek zkapalněného plynu na jiné světové trhy."
       ],
-      "text_body": "Česká národní banka nadále upozorňuje, že ačkoliv ceny zboží a energií stabilizovaly, setrvačnost zdražování ve službách a solidní růst mezd omezují prostor pro razantní uvolňování měnové politiky. Centrální bankéři dávají trhům jasně najevo, že nechtějí riskovat opětovný návrat jádrové inflace.\n\nV evropském měřítku do toho vstupují vyšší státní výdaje na obranu a energetickou infrastrukturu, které udržují vyšší výnosy vládních dluhopisů. Pro domácnosti a firmy to znamená delší období slušných úroků na spořicích účtech, ale také nutnost počítat u refinancování spíše s pozvolným poklesem sazeb v horizontu několika kvartálů.",
-      "audio_script": "Přesuňme se k makroekonomice a měnové politice. Česká národní banka drží velmi opatrný kurz, protože i když ceny běžného zboží a energií uklidnily své tempo, ceny ve službách od pohostinství až po pojistky dál vytrvale rostou ruku v ruce se solidním růstem mezd. Do toho se přidávají vysoké rozpočtové výdaje napříč Evropskou unií na obranu a energetické sítě, které drží výše výnosy státních dluhopisů. Pro vaši peněženku z toho plynou dva praktické závěry. Krátkodobé rezervy na spořicích účtech a ve fondech peněžního trhu si ještě nějakou dobu udrží atraktivní zhodnocení a není nutné je bezhlavě přesouvat do rizikových aktiv. Naopak u firemních úvěrů i chystaných refixací je rozumné počítat jen s pozvolnou úlevou a nenechat si rozpočet našponovaný na představu rychlého návratu levných peněz.",
+      "text_body": "Na poli makroekonomie a státní správy se schyluje k několika zásadním změnám. Od pátku začíná oficiálně platit nová podoba elektronické evidence tržeb. Oproti předchozí verzi přináší modernější pojetí, kdy odpadá povinnost tisknout fyzické účtenky, avšak nově dopadá i na bezhotovostní platby v osobním obchodním styku. Podle vládních představitelů jde o krok k větší transparence trhu, který však podnikatele postaví před nutnost aktualizovat své pokladní systémy.\n\nZměny se odehrávají také na institucionální úrovni. Ministerstvo průmyslu a obchodu se oficiálně mění na ministerstvo hospodářství, což ministr vysvětluje snahou o silnější koncentraci celé hospodářské politiky pod jednu střechu a efektivnější podporu ekonomického růstu. V širším mezinárodním kontextu pak rezonují kroky energetické politiky, kdy Rusko v reakci na evropské sankce a chystaný zákaz dovozu plynu definitivně přesměrovává své dodávky zkapalněného zemního plynu na jiné světové trhy, což ovlivňuje globální komoditní toky.\n\nTyto regulatorní a politické kroky budou mít přímý dopad na podnikatelské prostředí v zemi. Firmy se budou muset vyrovnat s novými pravidly vykazování tržeb a zároveň sledovat vývoj cen energií na mezinárodních trzích. Pro podnikatele to znamená nutnost včasné adaptace interních procesů, aby předešli případným sankcím a udrželi si konkurenceschopnost v novém regulatorním rámci.",
+      "audio_script": "Nyní se přesuneme k makroekonomickým a politickým událostem, které zásadním způsobem ovlivňují fungování českého státu i podnikatelské sféry. Velkou novinkou, která vstoupí v platnost už v průběhu tohoto týdne, je spuštění nové verze elektronické evidence tržeb. Na rozdíl od starého systému sice nová úprava nepožaduje povinný tisk papírových účtenek, avšak výrazně rozšiřuje svůj záběr na bezhotovostní transakce v maloobchodě. Podnikatelé se tak musí připravit na technické úpravy svých systémů. Na vládní úrovni pak probíhají strukturální změny, kdy se ministerstvo průmyslu a obchodu přejmenovává na ministerstvo hospodářství, což má za cíl vytvořit silné centrální místo pro řízení hospodářského růstu a podporu podniků. V oblasti energetiky a mezinárodního obchodu sledujeme reakce na evropskou politiku, kdy Moskva kvůli sankcím přesměrovává své dodávky zkapalněného zemního plynu mimo Evropu. Z těchto kroků vyplývá, že podnikatelské prostředí v Česku čeká období zvýšené administrativní pozornosti a nutnosti flexibilně reagovat na nové legislativní a tržní podmínky, což se promítne do nákladů firem i do každodenní praxe obchodníků.",
       "sources": [
         {
-          "title": "ČTK České noviny – Ekonomické zpravodajství",
-          "source": "ČTK",
-          "url": "https://www.ceskenoviny.cz/ekonomika/"
+          "title": "Havlíček: Za přejmenováním ministerstva je koncentrace hospodářské politiky",
+          "source": "ČTK České noviny – Ekonomika",
+          "url": "https://www.ceskenoviny.cz/zpravy/havlicek-za-prejmenovanim-ministerstva-je-koncentrace-hospodarske-politiky-/2919663?utm_source=rss&utm_medium=feed"
         },
         {
-          "title": "Hospodářské noviny – Makroekonomie",
-          "source": "Hospodářské noviny",
-          "url": "https://hn.cz/"
+          "title": "Rusko kvůli zákazu dovozu ruského plynu do EU přesměruje dodávky LNG jinam",
+          "source": "ČTK České noviny – Ekonomika",
+          "url": "https://www.ceskenoviny.cz/zpravy/rusko-kvuli-zakazu-dovozu-ruskeho-plynu-do-eu-presmeruje-dodavky-lng-jinam/2920219?utm_source=rss&utm_medium=feed"
         }
       ]
     },
     {
       "id": "byznys_firmy",
+      "weight": 20,
       "label": "Byznys a firmy",
       "description": "Hlavní zprávy z českého a světového byznysu a firem",
-      "headline": "České průmyslové skupiny přesouvají kapitál do energetiky a obrany",
+      "headline": "Byznys a korporátní scéna: Kyberútoky na banky, úniky dat a konsolidace na trhu",
       "summary_points": [
-        "Exportéři diverzifikují zakázky mimo tradiční německý automotive.",
-        "Rostou investice do bateriových úložišť, energetické flexibility a automatizace."
+        "J&T Banka, Patria Finance či Penta Bank musely preventivně omezit své služby kvůli vlně kybernetických útoků.",
+        "Zásilkovna, Donio a GoOut řeší úniky klientských údajů a kontaktují dotčené uživatele s varováním před zneužitím.",
+        "Nápojářská skupina Kofola prodává po deseti letech svůj ztrátový chorvatský byznys konkurenční Mattoni."
       ],
-      "text_body": "Velké tuzemské průmyslové a investiční skupiny reagují na dlouhodobější útlum německého průmyslu rychlou diverzifikací zakázek směrem k energetické infrastruktuře, velkokapacitním bateriovým úložištím a obrannému průmyslu.\n\nPro menší dodavatele a zaměstnance v regionech to přináší jasnou změnu pravidel. Klasické subdodávky s nízkou marží pro automobilky zůstávají pod silným cenovým tlakem, zatímco stabilita zakázek i nadprůměrné marže se přesouvají k firmám s vlastním finálním produktem a nižší energetickou náročností.",
-      "audio_script": "V českém byznysu pokračuje rychlé přeskupování kapitálu. Velké tuzemské průmyslové skupiny přestávají spoléhat na brzké oživení německého automobilového sektoru a směrují miliardy do energetické infrastruktury, velkých bateriových úložišť a obranného průmyslu, kde mají zakázky zasmluvněné na několik let dopředu. Silné české rozvahy navíc umožňují nakupovat menší konkurenty a distribuční sítě v západní Evropě. Pro menší dodavatele a podnikatele to znamená jasný vzkaz do budoucna. Firmy závislé na jediném odběrateli v klasické výrobě dílů budou čelit čím dál tvrdšímu tlaku na ceny, zatímco poptávka po energetických specialistech, automatizaci a vlastních finálních produktech bude dál sílit.",
+      "text_body": "Český korporátní a finanční sektor čelí v posledních dnech vážným zkouškám. Výrazná vlna kybernetických útoků zasáhla několik předních finančních institucí, mezi nimiž figuruje J&T Banka, skupina Roklen, Patria Finance či Penta Bank. Tyto společnosti byly nuceny preventivně omezit část služeb včetně internetového bankovnictví a zpracování transakcí. Ačkoliv banky ujišťují, že peníze klientů jsou v bezpečí a platební karty fungují, incidenty poukazují na přetrvávající zranitelnost digitální infrastruktury.\n\nKromě bankovního sektoru se s bezpečnostními problémy potýkají také technologické a logistické platformy. Zásilkovna, dárcovský portál Donio či prodejce vstupenek GoOut hlásí úniky osobních údajů zákazníků, které souvisely s technickou podporou a klientskými systémy. Firmy již zahájily nápravná opatření a dotčené uživatele varují před možným sociálním inženýrstvím. Na poli klasického byznysu mezitím probíhají významné transakce, jako je prodej dlouhodobě ztrátových chorvatských aktivit Kofoly konkurenční skupině Mattoni.\n\nTyto události ukazují, že bezpečnost digitálních dat a robustnost IT systémů se stávají absolutní prioritou pro každou moderní firmu. Selhání v této oblasti totiž nevedou jen k provozním výpadkům, ale také k masivní ztrátě reputace a důvěry zákazníků. Firmy budou muset v příštím roce masivně investovat do kybernetické bezpečnosti a ochrany citlivých dat, což představuje významnou položku v jejich rozpočtech.",
+      "audio_script": "Třetí sekce našeho přehledu se věnuje firemnímu a byznysovému dění, které v posledních hodinách poznamenala především bezpečnostní krize v digitálním prostoru. Hned několik významných finančních institucí včetně J&T Banky, Patria Finance a Penta Bank se stalo terčem sofistikovaných kybernetických útoků. Firmy musely preventivně omezit své online služby a systémy zpracování plateb, aby ochránily majetek klientů, kteří sice o peníze nepřišli, ale čelili komplikacím při správě svých účtů. Podobné incidenty se nevyhnuly ani dalším platformám, neboť úniky klientských dat hlásí také Zásilkovna, dárcovský web Donio nebo prodejce vstupenek GoOut. Tyto události ukazují, jak křehká může být digitální infrastruktura a jak důsledně musí firmy dbát na zabezpečení svých systémů proti vnějším hrozbám. Na korporátní scéně probíhají i pozitivnější změny, například na trhu nápojů, kde Kofola po deseti letech opouští svůj ztrátový chorvatský byznys a přenechává ho konkurenční Mattoni, čímž optimalizuje své portfolio. Z celkového pohledu pro český byznys z těchto událostí vyplývá jasný závěr, a sice že investice do kybernetické bezpečnosti a ochrany zákaznických dat již nejsou pouhou volitelnou položkou, ale naprostou nutností pro zajištění kontinuity podnikání.",
       "sources": [
         {
-          "title": "E15 – Průmysl, energetika a český byznys",
+          "title": "J&T Banka čelí kyberútokům. Omezila služby všem 120 tisícům klientů",
           "source": "E15.cz",
-          "url": "https://www.e15.cz/"
+          "url": "https://www.e15.cz/byznys/finance-a-bankovnictvi/j-t-banka-celi-kyberutokum-omezila-sluzby-vsem-120-tisicum-klientu-1438408"
         },
         {
-          "title": "Hospodářské noviny – Byznys",
-          "source": "Hospodářské noviny",
-          "url": "https://byznys.hn.cz/"
+          "title": "Zásilkovně unikly údaje zákazníků. Útoky hlásí i dárcovský web Donio nebo prodejce vstupenek GoOut",
+          "source": "E15.cz",
+          "url": "https://www.e15.cz/byznys/doprava-a-logistika/zasilkovne-unikly-udaje-zakazniku-utoky-hlasi-i-darcovsky-web-donio-nebo-prodejce-vstupenek-goout-1438416"
+        },
+        {
+          "title": "Kofola se po deseti letech zbavuje ztrátového byznysu. Přebírá ho konkurenční Mattoni",
+          "source": "E15.cz",
+          "url": "https://www.e15.cz/byznys/potraviny/kofola-se-po-deseti-letech-zbavuje-ztratoveho-byznysu-prebira-ho-konkurencni-mattoni-1438429"
         }
       ]
     },
     {
       "id": "investice_trhy",
+      "weight": 15,
       "label": "Investice a trhy",
       "description": "Trendy na trzích, akcie, dluhopisy, strategické dopady",
-      "headline": "Investoři preferují silné cash flow, dividendy a uzamčení výnosů dluhopisů",
+      "headline": "Investice a trhy: Pražská burza mírně roste a koruna oslabuje vůči hlavním měnám",
       "summary_points": [
-        "Kapitál dává přednost firmám s nízkým dluhem a stabilní dividendou.",
-        "Střednědobé kvalitní dluhopisy nabízejí možnost zafixovat výnos nad inflací."
+        "Pražská burza po vánočních svátcích posílila, podpořena především úspěšnými výsledky zbrojovky CSG a energetického gigantu ČEZ.",
+        "Česká měna v průběhu svátečního období mírně oslabila vůči euru i americkému dolaru vlivem globálních tržních pohybů.",
+        "Investoři na trzích pečlivě vyhodnocují geopolitická rizika a výhled úrokových sazeb pro nadcházející rok."
       ],
-      "text_body": "Na finančních trzích převládá selektivní nálada, kdy investoři odměňují firmy se silným volným peněžním tokem a zdravou rozvahou, zatímco zadlužené růstové společnosti zůstávají citlivé na vývoj dlouhodobých úrokových sazeb.\n\nPro dlouhodobého českého investora dává největší smysl držet pravidelné nákupy širokých globálních indexů, nenechat se rozhodit krátkodobým pohybem koruny a u konzervativní části portfolia zafixovat současné nadinflační výnosy kvalitních dluhopisů dříve, než sazby klesnou níž.",
-      "audio_script": "Na finančních trzích investoři dál pečlivě oddělují firmy se silným peněžním tokem a nízkým zadlužením od společností, kterým dražší úvěry ukrajují ze zisku. V našem regionu zůstávají oporou portfolií stabilní dividendové tituly v bankovnictví a energetice, zatímco na světových burzách se bedlivě sleduje, jak rychle se velkým technologickým firmám začnou vracet obří investice do datových center. Pro dlouhodobého investora zůstává nejlepší cestou držet disciplinované pravidelné nákupy širokých globálních fondů a v konzervativnější části portfolia využít současné výnosy kvalitních dluhopisů k jejich zafixování na příští roky. Přehled dnešních kurzů měn a Pražské burzy najdete přehledně v tabulce na obrazovce.",
+      "text_body": "Domácí finanční trhy vstoupily do povánočního období s mírně pozitivní náladou. Hlavní index pražské burzy PX zaznamenal růst o půl procenta a vyšplhal se na hodnotu přes 2623 bodů. K tomuto růstu nejvýrazněji přispěly akcie českých průmyslových a energetických lídrů, konkrétně zbrojovky CSG a energetické společnosti ČEZ. Na devizovém trhu si mezitím koruna vedla o něco slaběji a mírně oslabila jak vůči euru, tak vůči americkému dolaru.\n\nVývoj na trzích odráží opatrný optimismus investorů, kteří na konci roku uzavírají své pozice a zároveň nastavují strategie pro rok 2027. Zohledňují přitom nejen domácí makroekonomická data, ale i globální geopolitická napětí, včetně nedávných událostí v zámoří a energetických změn v Evropě. Akciové trhy nadále hledají rovnováhu mezi inflačními tlaky a očekávaným postupným uvolňováním měnových politik centrálních bank.\n\nPro investory to znamená nutnost zachovat diverzifikaci portfolia a pozorně sledovat vývoj měnových kurzů. V prostředí, kde koruna mírně oslabuje a trhy čelí nečekaným geopolitickým šokům, se vyplácí sázet na stabilní dividendové tituly a robustní sektory, které dokážou generovat stabilní hotovost i v náročnějších ekonomických cyklech.",
+      "audio_script": "Ve čtvrté části našeho ranního přehledu se podíváme na situaci na investičních trzích a vývoj české měny. Domácí akciová burza po vánočních svátcích mírně ožila a hlavní index PX připsal zisk necelých šesti desetin procenta. Hlavním tahounem tohoto růstu byly především silné tituly z oblasti průmyslu, obranného sektoru a energetiky, konkrétně akcie zbrojovky CSG a energetické společnosti ČEZ. Na devizovém trhu byla situace o něco klidnější, avšak koruna v průběhu svátečních dní mírně oslabila vůči euru i americkému dolaru. Tyto pohyby ukazují, že investoři na trzích vyhodnocují jak domácí ekonomické výsledky, tak širší globální vlivy včetně geopolitických rizik a výhledu měnové politiky. Pro české investory z tohoto vývoje plyne doporučení udržovat dobře diverzifikované portfolio, protože kolísání měnových kurzů a napětí na světových trzích mohou v příštích měsících přinést další výkyvy, na které je nutné být finančně připraven.",
       "sources": [
         {
-          "title": "Kurzy.cz – Finanční trhy a ekonomika",
-          "source": "Kurzy.cz",
-          "url": "https://www.kurzy.cz/zpravy/"
+          "title": "Finanční trhy (28. 12. 2026)",
+          "source": "Hospodářské noviny",
+          "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1zb2hCY1JHMWlZYzdhUHljR21OSHNPV2dIelU2RzQyWVFPVk4tRW1uM3J4cjFuM1Nvd0YxM2hJNk9TM0NoaDdtSlgtUXJWemdRaWtCY0tzVnRCdTBqc3BwU0hySWpvR3VK?oc=5"
         }
       ]
     },
     {
       "id": "tech_ai",
+      "weight": 10,
       "label": "Technologie a AI",
       "description": "Technologie a AI s praktickým dopadem na práci a byznys",
-      "headline": "Firmy mění AI experimenty v měřitelnou automatizaci provozu",
+      "headline": "Technologie a média: Streamovací služby zdražují a zavádějí reklamy",
       "summary_points": [
-        "Nejrychlejší návratnost přinášejí AI procesy ve fakturaci, smlouvách, podpoře a vývoji.",
-        "Klíčovou bariérou už není kvalita modelů, ale pořádek ve firemních datech."
+        "Populární streamovací služba Oneplay oznámila od února plošné zdražení svých tarifů a příchod levnější varianty s reklamou.",
+        "Média a technologické platformy čelí rostoucím nákladům na provoz a nutnosti přizpůsobovat monetizační modely chování uživatelů.",
+        "Změny v cenách digitálního obsahu nutí české domácnosti k pečlivějšímu zvažování předplatných a rodinných výdajů."
       ],
-      "text_body": "Éra nezávazného testování chatbotů ve firmách končí a vedení podniků požaduje jasně měřitelnou úsporu času a nákladů. Největší posun nastává při napojení AI přímo na interní systémy, fakturaci, analýzu smluv, zákaznickou podporu a vývoj softwaru.\n\nPro jednotlivce i manažery z toho plyne jasná konkurenční výhoda: nejcennější jsou odborníci z financí, realit, práva či obchodu, kteří umějí pomocí AI zkrátit rutinní přípravu na polovinu a soustředit se na vyjednávání a klíčová rozhodnutí.",
-      "audio_script": "A na závěr technologie a umělá inteligence. Firmy už nechtějí platit za obecné zkoušení chatbotů, ale nasazují umělou inteligenci přímo do každodenního provozu, kde rychle šetří hodiny práce při třídění zákaznických dotazů, kontrole faktur, analýze smluv i tvorbě softwaru. Ukazuje se přitom, že nerozhoduje samotný model, ale čistota firemních dat a jasná bezpečnostní pravidla. Pro vaši práci i podnikání to znamená velkou příležitost. Největší náskok získávají lidé z byznysu, financí i realit, kteří zapojí AI do rutinních rešerší a příprav a ušetřený čas věnují strategii, obchodu a osobnímu jednání s klienty.",
+      "text_body": "V oblasti technologií a médií přicházejí na začátek roku 2027 další zprávy o úpravách cen oblíbených služeb. Streamovací platforma Oneplay oznámila, že od února zvýší ceny svých hlavních tarifů, přičemž základní plán vzroste o padesát korun a nejvyšší verze o desítky korun. Současně služba zavádí novou, levnější variantu, která bude obsahovat reklamní sdělení. Tento krok kopíruje globální trend, kdy se provozovatelé snaží oslovit i citlivější segmenty publika a kompenzovat rostoucí náklady na tvorbu obsahu.\n\nTyto změny ukazují na pokračující proměnu trhu s digitální zábavou. Konkurence na poli streamování je obrovská a uživatelé stále častěji přehhodnocují, kolik různých předplatných měsíčně platí. Zavádění reklam do placených služeb se stává běžným standardem, který firmám umožňuje nabízet dostupnější alternativy a zároveň navyšovat příjmy z inzerce.\n\nPro spotřebitele to znamená nutnost auditovat vlastní digitální výdaje. V době, kdy zdražují nejen energie a služby, ale i digitální obsah, bude rok 2027 obdobím, kdy si lidé budou vybírat jen ty platformy, které skutečně využívají, a omezovat zbytečné duplicitní předplatné.",
+      "audio_script": "V páté a poslední sekci našeho ranního přehledu se zaměříme na technologie a média, kde sledujeme další vlnu změn v cenách digitálních služeb. Oblíbená streamovací platforma Oneplay oznámila, že od února příštího roku přistoupí ke zdražení svých stávajících tarifů, přičemž základní balíček podraží o padesát korun a nejvyšší verze o osmdesát korun měsíčně. Současně firma reaguje na tržní poptávku zavedením nového, levnějšího tarifu, který bude financovaný prostřednictvím reklamních šotů. Tento krok přesně zapadá do celosvětového trendu, kdy poskytovatelé obsahu hledají cesty, jak oslovit širší publikum a udržet si ziskovost v době rostoucích nákladů. Pro české domácnosti to znamená, že si budou muset v novém roce pečlivě spočítat, kolik za digitální předplatná utrácejí, a zvážit, zda se jim vyplatí platit za prémiové verze bez reklam, nebo sáhnout po levnějších variantách s reklamním obsahem.",
       "sources": [
         {
-          "title": "Hospodářské noviny – Technologie a AI",
+          "title": "Streamovací služba Oneplay od února zdraží, přibude nový základ s reklamou",
+          "source": "ČTK České noviny – Ekonomika",
+          "url": "https://www.ceskenoviny.cz/zpravy/streamovaci-sluzba-oneplay-od-unora-zdrazi-pribude-novy-zaklad-s-reklamou/2920201?utm_source=rss&utm_medium=feed"
+        },
+        {
+          "title": "Oneplay od února zdraží. Přibude BBC i levnější varianta s reklamou",
           "source": "Hospodářské noviny",
-          "url": "https://hn.cz/"
+          "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOUlZtRG1wOHJJczdLWGtSN2E2c0tlcmphZ0wzQWYwVlpMY0RRTm40Ri1rY2d2MXNLTmFvc09ieWdISXFESm9VR1pLUjR6M3hxY1NtdVJZWGg2b1JkbUFhUmE3OFNNN2hyUDhMamwzbjNiOVU2Y1VKUDVtclE2TVJBbk41LTctZ25QT3RBSHJpMThRYU9VR2I1SA?oc=5"
+        },
+        {
+          "title": "Oblíbená streamovací služba zdraží. V novém tarifu budou reklamy",
+          "source": "E15.cz",
+          "url": "https://www.e15.cz/byznys/technologie-a-media/oblibena-streamovaci-sluzba-zdrazi-v-novem-tarifu-budou-reklamy-1438418"
         }
       ]
     }
-  ],
-  "topic_weights": {
-    "nemovitosti_stavba": 35,
-    "makro_politika": 20,
-    "byznys_firmy": 20,
-    "investice_trhy": 15,
-    "tech_ai": 10
-  }
+  ]
 }
