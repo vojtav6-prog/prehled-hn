@@ -9,10 +9,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Přehled HN" />
-  <link rel="manifest" href="./manifest.json?v=20261228-4" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=20261228-4" />
-  <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png?v=20261228-4" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261228-4" />
+  <link rel="manifest" href="./manifest.json?v=20261229-1" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=20261229-1" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png?v=20261229-1" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261229-1" />
   <title>Přehled HN</title>
   <script>
     (function () {
@@ -28,7 +28,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./css/styles.css?v=20261228-4" />
+  <link rel="stylesheet" href="./css/styles.css?v=20261229-1" />
 </head>
 <body>
   <div class="app-shell">
@@ -68,17 +68,6 @@
         <!-- Návrat z otevřeného staršího vydání (bez zbytečného štítku) -->
         <div id="archive-return-row" class="archive-return-row" hidden>
           <button type="button" class="btn-link" id="btn-back-latest">← Zpět na dnešní vydání</button>
-        </div>
-
-        <!-- Výzva ke spuštění generování (zobrazí se jen pokud po 7:00 dnešní vydání chybí) -->
-        <div id="missing-today-banner" class="missing-today-banner" hidden>
-          <div class="missing-today-text">
-            <strong>Dnešní přehled ještě není k dispozici</strong>
-            <span id="missing-today-sub">Ranní automat má zpoždění – můžete jej spustit ručně.</span>
-          </div>
-          <button type="button" class="btn-solid btn-generate-today" data-trigger-briefing>
-            Vygenerovat dnešní přehled
-          </button>
         </div>
 
         <!-- 1. KARTA „SPUSTIT BRIEFING“ (vlevo info, vpravo výrazné akcentní tlačítko Play) -->
@@ -399,8 +388,81 @@
     </div>
   </div>
 
+  <!-- MODAL: PRŮBĚH RUČNÍHO GENEROVÁNÍ (0–100 %) + DIAGNOSTIKA CHYB -->
+  <div class="sheet-backdrop" id="generate-modal" hidden role="dialog" aria-modal="true" aria-labelledby="gen-modal-title">
+    <div class="sheet-panel">
+      <div class="sheet-header">
+        <div>
+          <div class="sheet-kicker" id="gen-modal-kicker">Ruční generování</div>
+          <h3 class="sheet-title" id="gen-modal-title">Dnešní přehled HN</h3>
+        </div>
+        <button type="button" class="sheet-close" data-close-modal="generate-modal" aria-label="Zavřít okno průběhu">×</button>
+      </div>
+
+      <div class="gen-progress-box" id="gen-progress-box">
+        <div class="gen-pct-row">
+          <strong class="gen-pct-num" id="gen-pct-num">0 %</strong>
+          <span class="gen-run-meta" id="gen-run-meta"></span>
+        </div>
+        <div class="gen-bar-track" aria-hidden="true">
+          <div class="gen-bar-fill" id="gen-bar-fill" style="width: 0%"></div>
+        </div>
+        <p class="gen-phase-text" id="gen-phase-text">Odesílám požadavek…</p>
+        <p class="gen-step-sub" id="gen-step-sub"></p>
+      </div>
+
+      <div class="gen-success-actions" id="gen-success-actions" hidden>
+        <button type="button" class="btn-solid gen-open-btn" id="btn-gen-open-today">Otevřít dnešní přehled</button>
+      </div>
+
+      <div class="gen-error-box" id="gen-error-box" hidden role="alert">
+        <div class="gen-error-head">
+          <strong>Generování se nezdařilo</strong>
+          <span class="gen-error-stage" id="gen-error-stage"></span>
+        </div>
+        <p class="gen-error-msg" id="gen-error-msg"></p>
+        <pre class="gen-error-detail" id="gen-error-detail" hidden></pre>
+        <div class="gen-error-actions">
+          <button type="button" class="btn-outline" id="btn-copy-gen-error">Zkopírovat detail chyby</button>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn-outline" id="link-gen-run" hidden>Otevřít log na GitHubu ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RYCHLÝ PRŮVODCE PŘI PRVNÍM OTEVŘENÍ (4 KROKY) -->
+  <div class="sheet-backdrop" id="onboarding-modal" hidden role="dialog" aria-modal="true" aria-labelledby="onb-title">
+    <div class="sheet-panel onb-panel">
+      <div class="onb-top-row">
+        <span class="onb-step-badge" id="onb-step-badge">1 / 4</span>
+        <button type="button" class="btn-ghost onb-skip" id="btn-onb-skip">Přeskočit</button>
+      </div>
+
+      <div class="onb-dots" id="onb-dots" aria-hidden="true">
+        <span class="active"></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="onb-body">
+        <div class="onb-icon-circle" id="onb-icon" aria-hidden="true"></div>
+        <h3 class="onb-title" id="onb-title"></h3>
+        <p class="onb-text" id="onb-text"></p>
+      </div>
+
+      <label class="onb-checkbox-row">
+        <input type="checkbox" id="chk-onb-dont-show" checked />
+        <span>Příště nezobrazovat</span>
+      </label>
+
+      <div class="onb-actions">
+        <button type="button" class="btn-outline" id="btn-onb-prev" hidden>Zpět</button>
+        <button type="button" class="btn-outline" id="btn-onb-go-settings" hidden>Přejít do Nastavení</button>
+        <button type="button" class="btn-solid onb-next-btn" id="btn-onb-next">Další</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/app.js?v=20261228-4"></script>
+  <script type="module" src="./js/app.js?v=20261229-1"></script>
 </body>
 </html>

@@ -90,7 +90,12 @@ async function postPushRegistry(registryUrl, payload) {
     });
 
     if (!resp.ok) {
-      throw new Error(`Registr notifikací vrátil HTTP ${resp.status}`);
+      const bodyPreview = (await resp.text().catch(() => '')).slice(0, 300);
+      const err = new Error(`Registr vrátil HTTP ${resp.status}`);
+      err.stage = 'Apps Script (HTTP)';
+      err.httpStatus = resp.status;
+      err.responseBody = bodyPreview;
+      throw err;
     }
 
     const text = await resp.text();
@@ -98,11 +103,21 @@ async function postPushRegistry(registryUrl, payload) {
       try {
         const parsed = JSON.parse(text);
         if (parsed && parsed.ok === false) {
-          throw new Error(parsed.error || 'Registr odmítl požadavek.');
+          const err = new Error(parsed.error || 'Registr odmítl požadavek.');
+          err.stage = parsed.stage || 'Apps Script';
+          err.httpStatus = parsed.http_status ?? resp.status;
+          err.responseBody = parsed.response_body || '';
+          throw err;
         }
         return parsed;
       } catch (err) {
-        if (err instanceof SyntaxError) return { ok: true };
+        if (err instanceof SyntaxError) {
+          const parseErr = new Error('Apps Script nevrátil JSON (zkontrolujte nasazení webové aplikace a oprávnění „Kdokoliv“).');
+          parseErr.stage = 'Apps Script (neplatná odpověď)';
+          parseErr.httpStatus = resp.status;
+          parseErr.responseBody = text.slice(0, 300);
+          throw parseErr;
+        }
         throw err;
       }
     }
@@ -130,6 +145,12 @@ export async function unregisterPushSubscription(registryUrl, subscription) {
 export async function triggerMorningBriefing(registryUrl) {
   return postPushRegistry(registryUrl, {
     action: 'trigger_briefing',
+  });
+}
+
+export async function fetchWorkflowStatus(registryUrl) {
+  return postPushRegistry(registryUrl, {
+    action: 'workflow_status',
   });
 }
 
