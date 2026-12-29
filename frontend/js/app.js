@@ -125,7 +125,9 @@ let player;
 let toastTimer = null;
 let genPollTimer = null;
 let genSmoothTimer = null;
+let genVisibilityHandler = null;
 let genPollActive = false;
+let genPollInFlight = false;
 let genDisplayPercent = 0;
 let genTargetCeiling = 10;
 let genStartedAtMs = 0;
@@ -285,6 +287,7 @@ function updateMissingTodayBanners() {
 
 function stopGenerationPolling() {
   genPollActive = false;
+  genPollInFlight = false;
   if (genPollTimer) {
     clearTimeout(genPollTimer);
     genPollTimer = null;
@@ -292,6 +295,10 @@ function stopGenerationPolling() {
   if (genSmoothTimer) {
     clearInterval(genSmoothTimer);
     genSmoothTimer = null;
+  }
+  if (genVisibilityHandler) {
+    document.removeEventListener('visibilitychange', genVisibilityHandler);
+    genVisibilityHandler = null;
   }
 }
 
@@ -497,11 +504,22 @@ async function startManualGeneration() {
   startSmoothProgressTicker();
   const pollStartedAt = Date.now();
   const MAX_POLL_DURATION_MS = 10 * 60 * 1000;
+  const MAX_CONSECUTIVE_POLL_FAILURES = 5;
+  let consecutivePollFailures = 0;
+
+  const isHardConfigError = (err) => {
+    const code = Number(err?.httpStatus || 0);
+    if (code === 401 || code === 403) return true;
+    const stage = String(err?.stage || '').toLowerCase();
+    return stage.includes('oprávnění') || stage.includes('konfigurace');
+  };
 
   const pollOnce = async () => {
-    if (!genPollActive) return;
+    if (!genPollActive || genPollInFlight) return;
+    genPollInFlight = true;
 
     if (Date.now() - pollStartedAt > MAX_POLL_DURATION_MS) {
+      genPollInFlight = false;
       setGenerationProgressUi({
         percent: Math.min(90, genDisplayPercent),
         phase: 'Generování překročilo časový limit.',
@@ -520,7 +538,23 @@ async function startManualGeneration() {
     let st;
     try {
       st = await fetchWorkflowStatus(state.pushRegistryUrl);
+      consecutivePollFailures = 0;
     } catch (err) {
+      genPollInFlight = false;
+      if (!genPollActive) return;
+
+      consecutivePollFailures += 1;
+      const shouldFailNow = isHardConfigError(err) || consecutivePollFailures >= MAX_CONSECUTIVE_POLL_FAILURES;
+
+      if (!shouldFailNow) {
+        const subEl = document.getElementById('gen-step-sub');
+        if (subEl) {
+          subEl.textContent = `Znovu ověřuji stav… (${consecutivePollFailures}/${MAX_CONSECUTIVE_POLL_FAILURES})`;
+        }
+        genPollTimer = setTimeout(pollOnce, 5000);
+        return;
+      }
+
       setGenerationProgressUi({
         percent: Math.min(90, genDisplayPercent),
         phase: 'Nepodařilo se načíst průběh generování.',
@@ -531,10 +565,12 @@ async function startManualGeneration() {
         stage: err?.stage || 'Kontrola průběhu',
         message: err?.message || String(err),
         httpStatus: err?.httpStatus ?? null,
-        detail: err?.responseBody || 'Služba nevrátila platný stav generování.',
+        detail: err?.responseBody || 'Služba opakovaně neodpověděla (5 pokusů v řadě). Zkuste prosím obnovit záložku Dnes za chvíli.',
         stopPercent: Math.min(90, genDisplayPercent),
       });
       return;
+    } finally {
+      genPollInFlight = false;
     }
 
     if (!genPollActive) return;
@@ -635,6 +671,17 @@ async function startManualGeneration() {
 
     genPollTimer = setTimeout(pollOnce, 5000);
   };
+
+  genVisibilityHandler = () => {
+    if (document.visibilityState === 'visible' && genPollActive && !genPollInFlight) {
+      if (genPollTimer) {
+        clearTimeout(genPollTimer);
+        genPollTimer = null;
+      }
+      pollOnce();
+    }
+  };
+  document.addEventListener('visibilitychange', genVisibilityHandler);
 
   genPollTimer = setTimeout(pollOnce, inLocalCooldown ? 300 : 3000);
 }

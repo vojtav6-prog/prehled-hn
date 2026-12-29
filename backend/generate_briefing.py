@@ -1,12 +1,12 @@
 """Generování hloubkového analytického ranního briefingu + denní 1leté investiční příležitosti přes Gemini API.
 
-Respektuje procentuální priority témat (topic_weights, součet 100 %) a používá výhradně čistě textové
-modely s podporou Free Tieru (gemini-2.5-flash, gemini-2.5-flash-lite, gemini-2.0-flash) s bezpečným
-dynamickým fallbackem přes client.models.list() bez obrázkových/audio modelů.
+Respektuje procentuální priority témat (topic_weights, součet 100 %), používá rychlé dostupné textové
+modely řady Gemini 3.x s tvrdým timeoutem (75 s), vypnutým AFC a minimálním thinking režimem.
 """
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
 import json
 import logging
 import os
@@ -31,11 +31,17 @@ from config import (
 logger = logging.getLogger(__name__)
 
 GEMINI_MODELS = [
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
-    "gemini-2.0-flash",
-    "gemini-2.0-flash-lite",
+    "gemini-3.5-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.6-flash",
+    "gemini-3.7-flash",
+    "gemini-3.8-flash",
+    "gemini-3.1-flash-lite",
 ]
+
+# HttpOptions.timeout v google-genai SDK je v MILISEKUNDÁCH (75_000 ms = 75 s)
+GEMINI_TIMEOUT_SEC = 75
+GEMINI_HTTP_TIMEOUT_MS = GEMINI_TIMEOUT_SEC * 1000
 
 EXCLUDED_MODEL_SUBSTRINGS = (
     "image",
@@ -44,6 +50,7 @@ EXCLUDED_MODEL_SUBSTRINGS = (
     "tts",
     "audio",
     "live",
+    "omni",
     "embedding",
     "robotics",
     "aqa",
@@ -279,11 +286,94 @@ def _is_zero_limit_quota_error(exc: Exception) -> bool:
     return _is_quota_error(exc) and ("limit: 0" in msg or "limit:0" in msg)
 
 
+def _is_timeout_error(exc: Exception) -> bool:
+    if isinstance(exc, (TimeoutError, FuturesTimeoutError)):
+        return True
+    msg = str(exc).lower()
+    return "timeout" in msg or "timed out" in msg or "deadline_exceeded" in msg or "deadline exceeded" in msg
+
+
+def _is_thinking_config_error(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    return ("400" in msg or "invalid_argument" in msg or "invalid argument" in msg) and "thinking" in msg
+
+
 def _short_error_reason(exc: Exception) -> str:
     text = MULTISPACE_RE.sub(" ", str(exc)).strip()
     if len(text) > 190:
         return text[:189] + "…"
     return text
+
+
+def _build_generate_config(model_name: str, thinking_mode: str = "minimal") -> types.GenerateContentConfig:
+    """Sestaví GenerateContentConfig bez AFC a s omezeným/vypnutým thinking režimem, aby volání nevisela."""
+    kwargs: dict[str, Any] = {
+        "temperature": 0.5,
+        "max_output_tokens": 8192,
+        "response_mime_type": "application/json",
+        "response_schema": BriefingOutput,
+    }
+
+    afc_cls = getattr(types, "AutomaticFunctionCallingConfig", None)
+    if afc_cls is not None:
+        kwargs["automatic_function_calling"] = afc_cls(disable=True)
+
+    thinking_cls = getattr(types, "ThinkingConfig", None)
+    if thinking_cls is not None and thinking_mode != "none":
+        low = model_name.lower()
+        is_gemini_3_plus = bool(re.search(r"gemini-[3-9]\.", low))
+        try:
+            if is_gemini_3_plus:
+                level_enum = getattr(types, "ThinkingLevel", None)
+                level_name = "MINIMAL" if thinking_mode == "minimal" else "LOW"
+                level_val = getattr(level_enum, level_name, level_name) if level_enum is not None else level_name
+                kwargs["thinking_config"] = thinking_cls(thinking_level=level_val)
+            else:
+                budget = 0 if thinking_mode == "minimal" else 512
+                kwargs["thinking_config"] = thinking_cls(thinking_budget=budget)
+        except TypeError:
+            try:
+                kwargs["thinking_config"] = thinking_cls(thinking_budget=0)
+            except TypeError:
+                pass
+
+    return types.GenerateContentConfig(**kwargs)
+
+
+def _generate_content_with_hard_timeout(
+    client: genai.Client,
+    model_name: str,
+    prompt: str,
+    config: types.GenerateContentConfig,
+    timeout_sec: int | None = None,
+) -> Any:
+    """Spustí generate_content s tvrdým wall-clock timeoutem, aby se proces nikdy nezasekl."""
+    effective_timeout = timeout_sec if timeout_sec is not None else (GEMINI_TIMEOUT_SEC + 5)
+    pool = ThreadPoolExecutor(max_workers=1)
+    future = pool.submit(
+        client.models.generate_content,
+        model=model_name,
+        contents=prompt,
+        config=config,
+    )
+    try:
+        return future.result(timeout=effective_timeout)
+    except FuturesTimeoutError as exc:
+        future.cancel()
+        raise TimeoutError(f"Model '{model_name}' neodpověděl do {effective_timeout} s.") from exc
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+
+
+def create_gemini_client(api_key: str, timeout_ms: int = GEMINI_HTTP_TIMEOUT_MS) -> genai.Client:
+    """Vytvoří genai.Client s explicitním HTTP timeoutem v milisekundách."""
+    http_opts_cls = getattr(types, "HttpOptions", None)
+    if http_opts_cls is not None:
+        try:
+            return genai.Client(api_key=api_key, http_options=http_opts_cls(timeout=timeout_ms))
+        except TypeError:
+            pass
+    return genai.Client(api_key=api_key)
 
 
 def discover_fallback_models(client: genai.Client, exclude: set[str] | None = None) -> list[str]:
@@ -337,26 +427,40 @@ def _try_model_list(
     saw_not_found = False
 
     for model_name in models:
-        for attempt in range(2):
+        thinking_modes = ["minimal", "low", "none"]
+        mode_idx = 0
+        attempt = 0
+
+        while attempt < 2 and mode_idx < len(thinking_modes):
+            thinking_mode = thinking_modes[mode_idx]
+            attempt += 1
+            t0 = time.monotonic()
             try:
-                logger.info("Generuji briefing přes Gemini model '%s' (pokus %d)…", model_name, attempt + 1)
-                response = client.models.generate_content(
-                    model=model_name,
-                    contents=prompt,
-                    config=types.GenerateContentConfig(
-                        temperature=0.5,
-                        max_output_tokens=8192,
-                        response_mime_type="application/json",
-                        response_schema=BriefingOutput,
-                    ),
+                logger.info(
+                    "Generuji briefing přes Gemini model '%s' (pokus %d, thinking=%s, timeout=%ds)…",
+                    model_name,
+                    attempt,
+                    thinking_mode,
+                    GEMINI_TIMEOUT_SEC,
                 )
+                cfg = _build_generate_config(model_name, thinking_mode=thinking_mode)
+                response = _generate_content_with_hard_timeout(client, model_name, prompt, cfg)
                 raw_text = response.text
                 if not raw_text:
                     raise RuntimeError("Gemini vrátil prázdnou odpověď.")
-                return BriefingOutput.model_validate_json(raw_text), model_name, saw_not_found
+                parsed = BriefingOutput.model_validate_json(raw_text)
+                logger.info("Model '%s' úspěšně odpověděl za %.1f s.", model_name, time.monotonic() - t0)
+                return parsed, model_name, saw_not_found
             except Exception as exc:
+                elapsed = time.monotonic() - t0
                 reason = _short_error_reason(exc)
-                logger.warning("Model '%s' (pokus %d) selhal: %s", model_name, attempt + 1, reason)
+                logger.warning("Model '%s' (pokus %d, %.1f s) selhal: %s", model_name, attempt, elapsed, reason)
+
+                if _is_thinking_config_error(exc) and mode_idx + 1 < len(thinking_modes):
+                    mode_idx += 1
+                    attempt = 0
+                    logger.info("Model '%s' nepodporuje thinking=%s – zkouším thinking=%s…", model_name, thinking_mode, thinking_modes[mode_idx])
+                    continue
                 if _is_not_found_error(exc):
                     saw_not_found = True
                     errors_log.append(f"{model_name}: 404 NOT_FOUND ({reason})")
@@ -364,11 +468,14 @@ def _try_model_list(
                 if _is_zero_limit_quota_error(exc):
                     errors_log.append(f"{model_name}: 429 limit:0 nedostupný na Free Tieru ({reason})")
                     break
+                if _is_timeout_error(exc):
+                    errors_log.append(f"{model_name}: timeout po {elapsed:.0f} s ({reason})")
+                    break
                 if _is_quota_error(exc):
                     errors_log.append(f"{model_name}: 429 limit požadavků/tokenů ({reason})")
                     time.sleep(3)
                     break
-                if attempt == 1:
+                if attempt >= 2:
                     errors_log.append(f"{model_name}: {reason}")
                 else:
                     time.sleep(2)
@@ -417,7 +524,7 @@ def generate_briefing(
     profile = LENGTH_PROFILES.get(length_key, LENGTH_PROFILES["standard"])
     now_prague = datetime.now(PRAGUE_TZ)
     valid_urls = {item["link"]: item for item in news_bundle["items"]}
-    client = genai.Client(api_key=api_key)
+    client = create_gemini_client(api_key, timeout_ms=GEMINI_HTTP_TIMEOUT_MS)
 
     prompt = _build_prompt(
         news_bundle,

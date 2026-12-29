@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field
 from config import DATA_DIR, PRAGUE_TZ, load_settings
 from fetch_markets import fetch_market_snapshot
 from fetch_news import fetch_all_news
-from generate_briefing import GEMINI_MODELS, discover_fallback_models
+from generate_briefing import GEMINI_MODELS, create_gemini_client, discover_fallback_models
 from notify import send_breaking_notification
 
 logging.basicConfig(
@@ -149,7 +149,7 @@ def _detect_urgent_news() -> list[tuple[str, str, str]]:
         return [(_alert_id("news", top["title"]), top["title"][:65], f"Zdroj: {top['source']}")]
 
     try:
-        client = genai.Client(api_key=api_key)
+        client = create_gemini_client(api_key, timeout_ms=30_000)
         prompt = (
             "Vyhodnoť, zda následující čerstvé české ekonomické zprávy obsahují SKUTEČNĚ mimořádnou akutní událost "
             "(např. nečekané mimořádné rozhodnutí ČNB o sazbách, krach významné banky, náhlý šok na trhu), "

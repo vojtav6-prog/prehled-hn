@@ -73,10 +73,10 @@ export async function loadPushConfig() {
   }
 }
 
-async function postPushRegistry(registryUrl, payload) {
+async function postPushRegistry(registryUrl, payload, { timeoutMs = 28000 } = {}) {
   const url = (registryUrl || DEFAULT_PUSH_REGISTRY_URL).trim();
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     // Content-Type: text/plain;charset=utf-8 zabrání CORS preflight (OPTIONS) u Google Apps Scriptu
@@ -92,7 +92,7 @@ async function postPushRegistry(registryUrl, payload) {
     if (!resp.ok) {
       const bodyPreview = (await resp.text().catch(() => '')).slice(0, 300);
       const err = new Error(`Registr vrátil HTTP ${resp.status}`);
-      err.stage = 'Apps Script (HTTP)';
+      err.stage = 'Kontrola služby';
       err.httpStatus = resp.status;
       err.responseBody = bodyPreview;
       throw err;
@@ -103,8 +103,8 @@ async function postPushRegistry(registryUrl, payload) {
       try {
         const parsed = JSON.parse(text);
         if (parsed && parsed.ok === false) {
-          const err = new Error(parsed.error || 'Registr odmítl požadavek.');
-          err.stage = parsed.stage || 'Apps Script';
+          const err = new Error(parsed.error || 'Služba odmítla požadavek.');
+          err.stage = parsed.stage || 'Kontrola služby';
           err.httpStatus = parsed.http_status ?? resp.status;
           err.responseBody = parsed.response_body || '';
           throw err;
@@ -112,8 +112,8 @@ async function postPushRegistry(registryUrl, payload) {
         return parsed;
       } catch (err) {
         if (err instanceof SyntaxError) {
-          const parseErr = new Error('Apps Script nevrátil JSON (zkontrolujte nasazení webové aplikace a oprávnění „Kdokoliv“).');
-          parseErr.stage = 'Apps Script (neplatná odpověď)';
+          const parseErr = new Error('Služba nevrátila platnou odpověď JSON.');
+          parseErr.stage = 'Neplatná odpověď služby';
           parseErr.httpStatus = resp.status;
           parseErr.responseBody = text.slice(0, 300);
           throw parseErr;
@@ -122,6 +122,15 @@ async function postPushRegistry(registryUrl, payload) {
       }
     }
     return { ok: true };
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      const timeoutErr = new Error('Požadavek vypršel (pomalá odpověď nebo přerušené připojení).');
+      timeoutErr.name = 'AbortError';
+      timeoutErr.isTransient = true;
+      timeoutErr.stage = 'Spojení se službou';
+      throw timeoutErr;
+    }
+    throw err;
   } finally {
     clearTimeout(timer);
   }
