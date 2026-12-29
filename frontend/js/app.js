@@ -16,6 +16,7 @@ import {
   loadLatestEdition,
   loadPushConfig,
   registerPushSubscription,
+  triggerMorningBriefing,
   unregisterPushSubscription,
 } from './data.js';
 import { BriefingPlayer, formatTime } from './player.js';
@@ -42,6 +43,8 @@ const LOCK_OPEN_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="non
 
 const BREAKING_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 const DISMISSED_BREAKING_KEY = 'prehled_hn_dismissed_breaking_id';
+const TRIGGER_COOLDOWN_MS = 15 * 60 * 1000;
+const LAST_TRIGGER_KEY = 'prehled_hn_last_trigger_ts';
 
 const FALLBACK_MARKET_GROUPS = [
   { id: 'currencies_commodities', label: 'Měny a komodity' },
@@ -156,6 +159,111 @@ function formatAssetPrice(item) {
   const unit = formatCurrencyUnit(item.currency);
   if (unit === '$') return `$${num}`;
   return unit ? `${num} ${unit}` : num;
+}
+
+function getPragueNow() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Prague',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(new Date());
+
+  const map = {};
+  for (const p of parts) map[p.type] = p.value;
+  const hour = Number(map.hour === '24' ? '0' : map.hour);
+  return {
+    dateIso: `${map.year}-${map.month}-${map.day}`,
+    hour: Number.isFinite(hour) ? hour : 0,
+  };
+}
+
+function isTodayBriefingMissing(latestEdition = state.latestEdition) {
+  const { dateIso, hour } = getPragueNow();
+  if (hour < 7) return false;
+  return !latestEdition || latestEdition.date !== dateIso;
+}
+
+function getTriggerCooldownRemainingMs() {
+  try {
+    const last = Number(localStorage.getItem(LAST_TRIGGER_KEY) || '0');
+    if (!last) return 0;
+    return Math.max(0, TRIGGER_COOLDOWN_MS - (Date.now() - last));
+  } catch {
+    return 0;
+  }
+}
+
+function updateMissingTodayBanners() {
+  const missing = isTodayBriefingMissing(state.latestEdition);
+  const todayBanner = document.getElementById('missing-today-banner');
+  const archiveBanner = document.getElementById('archive-missing-banner');
+
+  if (todayBanner) todayBanner.hidden = !missing;
+  if (archiveBanner) archiveBanner.hidden = !missing;
+  if (!missing) return;
+
+  const remainingMs = getTriggerCooldownRemainingMs();
+  const inCooldown = remainingMs > 0;
+  const minsLeft = Math.max(1, Math.ceil(remainingMs / 60000));
+
+  const subText = inCooldown
+    ? `Generování bylo spuštěno (hotovo cca za 2 min; další pokus možný za ${minsLeft} min).`
+    : 'Ranní automat má zpoždění – můžete jej spustit jedním klepnutím.';
+
+  const subToday = document.getElementById('missing-today-sub');
+  const subArch = document.getElementById('archive-missing-sub');
+  if (subToday) subToday.textContent = subText;
+  if (subArch) subArch.textContent = subText;
+
+  document.querySelectorAll('[data-trigger-briefing]').forEach((btn) => {
+    btn.disabled = inCooldown;
+    btn.textContent = inCooldown ? 'Generování probíhá…' : 'Vygenerovat dnešní přehled';
+  });
+}
+
+async function requestTodayBriefingGeneration({ fromPullToRefresh = false } = {}) {
+  if (!isTodayBriefingMissing(state.latestEdition)) return false;
+
+  const remainingMs = getTriggerCooldownRemainingMs();
+  if (remainingMs > 0) {
+    if (!fromPullToRefresh) {
+      const mins = Math.max(1, Math.ceil(remainingMs / 60000));
+      showToast(`Generování už běží – zkuste obnovit za chvilku (zámek ${mins} min).`);
+    }
+    updateMissingTodayBanners();
+    return false;
+  }
+
+  document.querySelectorAll('[data-trigger-briefing]').forEach((btn) => {
+    btn.disabled = true;
+    btn.textContent = 'Spouštím generování…';
+  });
+
+  try {
+    const res = await triggerMorningBriefing(state.pushRegistryUrl);
+    try {
+      localStorage.setItem(LAST_TRIGGER_KEY, String(Date.now()));
+    } catch {
+      // ignore
+    }
+    updateMissingTodayBanners();
+
+    if (res && res.cooldown) {
+      showToast('Generování už bylo nedávno spuštěno – přehled bude hotový cca za 2 min.');
+    } else {
+      showToast('Spuštěno generování dnešního přehledu (hotovo cca za 2 min)');
+    }
+    return true;
+  } catch (err) {
+    console.warn('Spuštění generování přes Apps Script selhalo:', err);
+    updateMissingTodayBanners();
+    showToast('Nepodařilo se spustit generování – zkontrolujte nastavení Apps Scriptu.');
+    return false;
+  }
 }
 
 /* ==================== BREAKING NEWS PROUŽEK (DO 12 HODIN) ==================== */
@@ -777,9 +885,18 @@ function setupPullToRefresh() {
       textEl.textContent = 'Obnovuji vydání…';
 
       await Promise.allSettled([
-        fetchAndShowLatest({ showFeedback: true }),
+        fetchAndShowLatest({ showFeedback: false }),
         refreshBreakingBanner(),
       ]);
+
+      if (isTodayBriefingMissing(state.latestEdition)) {
+        const triggered = await requestTodayBriefingGeneration({ fromPullToRefresh: true });
+        if (!triggered) {
+          showToast('Dnešní přehled se připravuje – zkuste stáhnout za chvíli.');
+        }
+      } else if (state.latestEdition) {
+        showToast(`Aktuální vydání ${state.latestEdition.display_date}`);
+      }
 
       isRefreshing = false;
       indicator.classList.remove('loading');
@@ -1404,6 +1521,7 @@ function switchTab(tabName) {
   });
 
   if (tabName === 'archive') {
+    updateMissingTodayBanners();
     renderArchiveTab();
   } else if (tabName === 'settings') {
     refreshPushUi();
@@ -1416,12 +1534,14 @@ async function fetchAndShowLatest({ showFeedback = false } = {}) {
     const edition = await loadLatestEdition();
     state.latestEdition = edition;
     renderEdition(edition, { isArchive: false });
+    updateMissingTodayBanners();
     if (showFeedback) showToast(`Načteno vydání ${edition.display_date}`);
   } catch (err) {
     console.error(err);
     const heroDateEl = document.getElementById('hero-date');
     if (heroDateEl) heroDateEl.textContent = 'Chyba načítání';
     updateHeroPlayButton(false, false);
+    updateMissingTodayBanners();
   }
 }
 
@@ -1504,6 +1624,10 @@ function init() {
     if (state.latestEdition) {
       renderEdition(state.latestEdition, { isArchive: false });
     }
+  });
+
+  document.querySelectorAll('[data-trigger-briefing]').forEach((btn) => {
+    btn.addEventListener('click', () => requestTodayBriefingGeneration({ fromPullToRefresh: false }));
   });
 
   document.getElementById('btn-close-breaking')?.addEventListener('click', () => {

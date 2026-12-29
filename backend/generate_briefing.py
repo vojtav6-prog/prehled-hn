@@ -108,8 +108,9 @@ class BriefingOutput(BaseModel):
     outro_audio: str = Field(
         description="Krátké plynulé rozloučení moderátora (20–30 slov, bez prázdných řádků a pomlček)."
     )
-    investment_opportunity: InvestmentOpportunity = Field(
-        description="1 konkrétní promyšlená investiční příležitost na horizont 1 roku v aktuálním kontextu."
+    investment_opportunity: InvestmentOpportunity | None = Field(
+        default=None,
+        description="1 konkrétní promyšlená investiční příležitost na horizont 1 roku v aktuálním kontextu.",
     )
 
 
@@ -469,17 +470,23 @@ def generate_briefing(
             }
         )
 
-    opp = parsed.investment_opportunity
-    investment_opp = {
-        "name": opp.name.strip(),
-        "ticker": opp.ticker.strip(),
-        "asset_type": opp.asset_type.strip() or "Akcie",
-        "horizon": "1 rok",
-        "summary": opp.summary.strip(),
-        "thesis": opp.thesis.strip(),
-        "pros": [p.strip() for p in opp.pros if p.strip()][:5],
-        "cons": [c.strip() for c in opp.cons if c.strip()][:5],
-    }
+    investment_opp: dict[str, Any] | None = None
+    try:
+        opp = parsed.investment_opportunity
+        if opp and opp.name.strip() and opp.summary.strip():
+            investment_opp = {
+                "name": opp.name.strip(),
+                "ticker": (opp.ticker or "").strip(),
+                "asset_type": (opp.asset_type or "").strip() or "Akcie",
+                "horizon": "1 rok",
+                "summary": opp.summary.strip(),
+                "thesis": (opp.thesis or opp.summary).strip(),
+                "pros": [p.strip() for p in (opp.pros or []) if p and p.strip()][:5],
+                "cons": [c.strip() for c in (opp.cons or []) if c and c.strip()][:5],
+            }
+    except Exception as exc:
+        logger.warning("Zpracování investment_opportunity selhalo – pokračuji bez této sekce: %s", exc)
+        investment_opp = None
 
     return {
         "model": used_model,

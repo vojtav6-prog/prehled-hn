@@ -127,6 +127,12 @@ export async function unregisterPushSubscription(registryUrl, subscription) {
   });
 }
 
+export async function triggerMorningBriefing(registryUrl) {
+  return postPushRegistry(registryUrl, {
+    action: 'trigger_briefing',
+  });
+}
+
 export function resolveAssetUrl(relativePath) {
   if (!relativePath) return '';
   if (/^https?:\/\//i.test(relativePath)) return relativePath;

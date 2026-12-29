@@ -71,6 +71,7 @@ def _fetch_registry_subscriptions(
         return []
 
     try:
+        logger.info("Načítám Web Push odběratele z Google Apps Script registru (vč. sledování HTTP 302)…")
         resp = requests.get(
             url,
             params={"token": token},
@@ -91,7 +92,11 @@ def _fetch_registry_subscriptions(
             return []
 
         valid = [sub for item in raw_list if (sub := _normalize_subscription_item(item)) is not None]
-        logger.info("Z Google Apps Script registru načteno %d aktivních odběratelů.", len(valid))
+        logger.info(
+            "Google Apps Script registr: nalezeno %d validních odběratelů (z %d záznamů).",
+            len(valid),
+            len(raw_list),
+        )
         return valid
     except Exception as exc:
         logger.warning("Načtení odběratelů z Push registru selhalo: %s", exc)
@@ -212,6 +217,13 @@ def send_web_push_to_all(
             failed += 1
             logger.warning("Neočekávaná chyba při odesílání Web Push #%d: %s", idx, exc)
 
+    logger.info(
+        "Web Push souhrn: nalezeno=%d, odesláno=%d, selhalo=%d, vyčištěno_404_410=%d",
+        len(subscriptions),
+        sent,
+        failed,
+        cleaned,
+    )
     return {"sent": sent, "failed": failed, "cleaned": cleaned, "total": len(subscriptions)}
 
 

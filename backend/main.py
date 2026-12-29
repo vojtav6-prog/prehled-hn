@@ -147,7 +147,20 @@ def run_pipeline(
     logger.info("Sesbíráno %d unikátních zpráv z %d zdrojů.", news_bundle["count"], len(news_bundle["active_sources"]))
 
     # 2. Vizuální tržní přehled (Měny & komodity, Pražská burza, Světová burza + 90d grafy + Výrazné pohyby)
-    markets = fetch_market_snapshot()
+    try:
+        markets = fetch_market_snapshot()
+    except Exception as exc:
+        logger.warning("Stažení tržních dat selhalo – pokračuji s prázdným tržním přehledem: %s", exc)
+        markets = {
+            "as_of": now_prague.isoformat(),
+            "cnb_date": display_date,
+            "audio_excluded": True,
+            "groups": [],
+            "items": [],
+            "notable_movers": [],
+            "currencies": [],
+            "stocks": [],
+        }
 
     # 3. Analytický briefing + denní investiční příležitost (1 rok) přes Gemini API
     length_key = length_override or settings.get("briefing_length", "standard")
@@ -205,10 +218,13 @@ def run_pipeline(
     _cleanup_old_archive_and_audio(retention_days=retention_days, keep_date=date_str)
     _rebuild_archive_index(max_entries=retention_days)
 
-    # 7. Ranní nativní Web Push notifikace všem odběratelům v rodině
+    # 7. Ranní nativní Web Push notifikace všem odběratelům v rodině (chyba push nesmí shodit vydání)
     if not skip_notify:
-        push_result = send_morning_notification(edition_payload)
-        logger.info("Web Push výsledek: %s", push_result)
+        try:
+            push_result = send_morning_notification(edition_payload)
+            logger.info("Web Push výsledek: %s", push_result)
+        except Exception as exc:
+            logger.warning("Odeslání Web Push notifikací selhalo (vydání zůstává uloženo): %s", exc)
 
     logger.info(
         "=== Hotovo! Výstup uložen do %s (2 hlasy Antonín, výchozí délka: %.0fs, %d slov) ===",

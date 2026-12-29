@@ -270,90 +270,96 @@ def fetch_market_snapshot(catalog: list[dict[str, Any]] | None = None) -> dict[s
     legacy_stocks: list[dict[str, Any]] = []
 
     for entry in entries:
-        candidates = [entry["symbol"], *entry.get("fallbacks", [])]
-        used_symbol = entry["symbol"]
-        dates: list[str] = []
-        closes: list[float] = []
+        try:
+            candidates = [entry["symbol"], *entry.get("fallbacks", [])]
+            used_symbol = entry["symbol"]
+            dates: list[str] = []
+            closes: list[float] = []
 
-        for sym in candidates:
-            if sym in series_map and series_map[sym][1]:
-                used_symbol = sym
-                dates, closes = series_map[sym]
-                break
+            for sym in candidates:
+                if sym in series_map and series_map[sym][1]:
+                    used_symbol = sym
+                    dates, closes = series_map[sym]
+                    break
 
-        price: float | None = None
-        change_pct: float | None = None
-        week_change_pct: float | None = None
-        decimals = int(entry.get("decimals", 2))
+            price: float | None = None
+            change_pct: float | None = None
+            week_change_pct: float | None = None
+            decimals = int(entry.get("decimals", 2))
 
-        if closes:
-            price = round(closes[-1], decimals if decimals > 0 else 1)
-            if len(closes) >= 2 and closes[-2] > 0:
-                change_pct = round(((closes[-1] - closes[-2]) / closes[-2]) * 100.0, 2)
-            ref_idx = max(0, len(closes) - 6)
-            if len(closes) >= 3 and closes[ref_idx] > 0:
-                week_change_pct = round(((closes[-1] - closes[ref_idx]) / closes[ref_idx]) * 100.0, 2)
-
-        # U měnových párů CZK upřednostníme oficiální cenu ČNB (a ponecháme 90d historii pro graf)
-        cnb_code = entry.get("cnb_code")
-        if cnb_code and cnb_code in cnb_map:
-            cnb_info = cnb_map[cnb_code]
-            price = round(cnb_info["rate"], 3)
-            if cnb_info["change_pct"] is not None:
-                change_pct = cnb_info["change_pct"]
             if closes:
-                closes[-1] = round(price, 3)
+                price = round(closes[-1], decimals if decimals > 0 else 1)
+                if len(closes) >= 2 and closes[-2] > 0:
+                    change_pct = round(((closes[-1] - closes[-2]) / closes[-2]) * 100.0, 2)
+                ref_idx = max(0, len(closes) - 6)
+                if len(closes) >= 3 and closes[ref_idx] > 0:
+                    week_change_pct = round(((closes[-1] - closes[ref_idx]) / closes[ref_idx]) * 100.0, 2)
 
-        if price is None:
-            logger.warning("Titul %s (%s) nebyl dostupný – přeskakuji.", entry["name"], used_symbol)
+            cnb_code = entry.get("cnb_code")
+            if cnb_code and cnb_code in cnb_map:
+                cnb_info = cnb_map[cnb_code]
+                price = round(cnb_info["rate"], 3)
+                if cnb_info["change_pct"] is not None:
+                    change_pct = cnb_info["change_pct"]
+                if closes:
+                    closes[-1] = round(price, 3)
+
+            if price is None:
+                logger.warning("Titul %s (%s) nebyl dostupný – přeskakuji.", entry["name"], used_symbol)
+                continue
+
+            period_min = round(min(closes), max(2, decimals)) if closes else price
+            period_max = round(max(closes), max(2, decimals)) if closes else price
+
+            item_obj = {
+                "id": entry["id"],
+                "symbol": used_symbol,
+                "name": entry["name"],
+                "group": entry["group"],
+                "kind": entry.get("kind", "stock"),
+                "currency": entry.get("currency", "USD"),
+                "decimals": decimals,
+                "default_pinned": bool(entry.get("default_pinned", False)),
+                "price": price,
+                "change_pct": change_pct,
+                "week_change_pct": week_change_pct,
+                "period_min": period_min,
+                "period_max": period_max,
+                "dates": dates[-65:],
+                "closes": closes[-65:],
+            }
+            items.append(item_obj)
+
+            if cnb_code:
+                legacy_currencies.append(
+                    {
+                        "code": cnb_code,
+                        "name": entry["name"],
+                        "rate": price,
+                        "unit": "Kč",
+                        "change_pct": change_pct,
+                        "source": "ČNB",
+                    }
+                )
+            elif entry["group"] == "prague" and entry.get("kind") == "stock":
+                legacy_stocks.append(
+                    {
+                        "symbol": used_symbol,
+                        "name": entry["name"],
+                        "price": price,
+                        "currency": entry.get("currency", "CZK"),
+                        "change_pct": change_pct,
+                    }
+                )
+        except Exception as exc:
+            logger.warning("Zpracování titulu '%s' selhalo – přeskakuji: %s", entry.get("name"), exc)
             continue
 
-        period_min = round(min(closes), max(2, decimals)) if closes else price
-        period_max = round(max(closes), max(2, decimals)) if closes else price
-
-        item_obj = {
-            "id": entry["id"],
-            "symbol": used_symbol,
-            "name": entry["name"],
-            "group": entry["group"],
-            "kind": entry.get("kind", "stock"),
-            "currency": entry.get("currency", "USD"),
-            "decimals": decimals,
-            "default_pinned": bool(entry.get("default_pinned", False)),
-            "price": price,
-            "change_pct": change_pct,
-            "week_change_pct": week_change_pct,
-            "period_min": period_min,
-            "period_max": period_max,
-            "dates": dates[-65:],
-            "closes": closes[-65:],
-        }
-        items.append(item_obj)
-
-        # Zpětná kompatibilita pro starší čtečky
-        if cnb_code:
-            legacy_currencies.append(
-                {
-                    "code": cnb_code,
-                    "name": entry["name"],
-                    "rate": price,
-                    "unit": "Kč",
-                    "change_pct": change_pct,
-                    "source": "ČNB",
-                }
-            )
-        elif entry["group"] == "prague" and entry.get("kind") == "stock":
-            legacy_stocks.append(
-                {
-                    "symbol": used_symbol,
-                    "name": entry["name"],
-                    "price": price,
-                    "currency": entry.get("currency", "CZK"),
-                    "change_pct": change_pct,
-                }
-            )
-
-    notable_movers = _compute_notable_movers(items, max_items=4)
+    try:
+        notable_movers = _compute_notable_movers(items, max_items=4)
+    except Exception as exc:
+        logger.warning("Výpočet výrazných pohybů selhal – přeskakuji: %s", exc)
+        notable_movers = []
     logger.info("Tržní data načtena: %d titulů, %d výrazných pohybů.", len(items), len(notable_movers))
 
     return {

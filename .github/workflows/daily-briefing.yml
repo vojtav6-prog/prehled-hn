@@ -2,9 +2,8 @@ name: Ranní Přehled HN & GitHub Pages Deploy
 
 on:
   schedule:
-    # Spouští se v 5:00 a 6:00 UTC – krok níže ověří, že je v Praze 07:xx (zimní CET i letní CEST)
-    - cron: '0 5 * * *'
-    - cron: '0 6 * * *'
+    # Mimo globální špičku v celou hodinu: 6:45 SEČ (zima) / 7:45 SELČ (léto)
+    - cron: '45 5 * * *'
   push:
     branches: [ main ]
     paths:
@@ -52,31 +51,12 @@ jobs:
   generate-briefing:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    outputs:
-      ran: ${{ steps.check-time.outputs.should_run }}
 
     steps:
-      - name: Kontrola českého času (7:00 Europe/Prague)
-        id: check-time
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "should_run=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          PRAGUE_HOUR=$(TZ="Europe/Prague" date +%H)
-          echo "Aktuální hodina v Praze: $PRAGUE_HOUR"
-          if [ "$PRAGUE_HOUR" = "07" ]; then
-            echo "should_run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "should_run=false" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Checkout repozitáře
-        if: steps.check-time.outputs.should_run == 'true'
         uses: actions/checkout@v7
 
       - name: Nastavení Python 3.12
-        if: steps.check-time.outputs.should_run == 'true'
         uses: actions/setup-python@v7
         with:
           python-version: '3.12'
@@ -84,15 +64,12 @@ jobs:
           cache-dependency-path: 'backend/requirements.txt'
 
       - name: Instalace Python závislostí
-        if: steps.check-time.outputs.should_run == 'true'
         run: pip install -r backend/requirements.txt
 
       - name: Generování chybějících ukázek hlasů Antonín (edge-tts)
-        if: steps.check-time.outputs.should_run == 'true'
         run: python backend/generate_voice_samples.py
 
-      - name: Vygenerování ranního briefingu, 2 MP3 Antonín, 5denní úklid a Web Push
-        if: steps.check-time.outputs.should_run == 'true'
+      - name: Vygenerování ranního briefingu, 2 MP3 Antonín, burzy + grafy, investiční příležitost a Web Push
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
@@ -110,7 +87,6 @@ jobs:
           python backend/main.py $ARGS
 
       - name: Commit nových dat a audia do repozitáře
-        if: steps.check-time.outputs.should_run == 'true'
         run: |
           git config user.name "Přehled HN Bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -125,7 +101,7 @@ jobs:
 
   build-pages:
     needs: [ generate-briefing ]
-    if: always() && (needs.generate-briefing.result == 'success' || needs.generate-briefing.result == 'skipped') && (github.event_name == 'push' || needs.generate-briefing.outputs.ran == 'true')
+    if: always() && (needs.generate-briefing.result == 'success' || needs.generate-briefing.result == 'skipped')
     runs-on: ubuntu-latest
     permissions:
       contents: read

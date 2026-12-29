@@ -70,6 +70,17 @@
           <button type="button" class="btn-link" id="btn-back-latest">← Zpět na dnešní vydání</button>
         </div>
 
+        <!-- Výzva ke spuštění generování (zobrazí se jen pokud po 7:00 dnešní vydání chybí) -->
+        <div id="missing-today-banner" class="missing-today-banner" hidden>
+          <div class="missing-today-text">
+            <strong>Dnešní přehled ještě není k dispozici</strong>
+            <span id="missing-today-sub">Ranní automat má zpoždění – můžete jej spustit ručně.</span>
+          </div>
+          <button type="button" class="btn-solid btn-generate-today" data-trigger-briefing>
+            Vygenerovat dnešní přehled
+          </button>
+        </div>
+
         <!-- 1. KARTA „SPUSTIT BRIEFING“ (vlevo info, vpravo výrazné akcentní tlačítko Play) -->
         <section class="launch-section" id="hero-card">
           <button type="button" class="btn-play-hero" id="btn-play-briefing">
@@ -142,6 +153,15 @@
 
       <!-- ZÁLOŽKA 2: ARCHIV (posledních 5 dnů) -->
       <section class="tab-panel" id="tab-archive" role="tabpanel" aria-labelledby="nav-archive" hidden>
+        <div id="archive-missing-banner" class="missing-today-banner" hidden>
+          <div class="missing-today-text">
+            <strong>Dnešní vydání ještě chybí</strong>
+            <span id="archive-missing-sub">Můžete spustit vygenerování dnešního ranního přehledu.</span>
+          </div>
+          <button type="button" class="btn-solid btn-generate-today" data-trigger-briefing>
+            Vygenerovat dnešní přehled
+          </button>
+        </div>
         <div class="archive-list" id="archive-list"></div>
       </section>
 

@@ -316,6 +316,42 @@ body {
   padding: 10px 0 0;
 }
 
+.missing-today-banner {
+  margin-top: 14px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--divider-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.missing-today-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.missing-today-text strong {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.missing-today-text span {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.btn-generate-today {
+  width: 100%;
+}
+
+.btn-generate-today:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
 /* ==================== DOMINANTNÍ HLAVNÍ KARTA (ČISTÝ PAPÍR + VÝRAZNÝ AKCENTNÍ PLAY) ==================== */
 
 .launch-section {
