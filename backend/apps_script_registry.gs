@@ -289,10 +289,10 @@ function handleTriggerBriefing_() {
     if (!ghToken) {
       return jsonResponse_({
         ok: false,
-        stage: 'Apps Script',
+        stage: 'Konfigurace služby',
         http_status: 500,
-        error: 'Ve Script Properties chybí GITHUB_DISPATCH_TOKEN.',
-        response_body: 'Přidejte GITHUB_DISPATCH_TOKEN (Actions: Read and write) v Nastavení projektu -> Vlastnosti skriptu.',
+        error: 'Chybí přístupový token pro spuštění generátoru.',
+        response_body: 'Doplňte token v nastavení služby a zkuste to znovu.',
       });
     }
 
@@ -318,16 +318,14 @@ function handleTriggerBriefing_() {
     } catch (fetchErr) {
       return jsonResponse_({
         ok: false,
-        stage: 'Apps Script (UrlFetchApp)',
+        stage: 'Oprávnění služby',
         http_status: 0,
-        error: 'Volání UrlFetchApp selhalo – pravděpodobně chybí schválené oprávnění: ' + String(fetchErr),
-        response_body: 'Otevřete Apps Script editor, spusťte funkci testOpravneniAToken() a schvalte oprávnění.',
+        error: 'Služba nemá povolená externí volání (chybí schválené oprávnění).',
+        response_body: 'Schvalte oprávnění externích požadavků ve skriptu a nasaďte novou verzi.',
       });
     }
 
     const code = resp.getResponseCode();
-    const bodyText = (resp.getContentText() || '').slice(0, 400);
-
     if (code >= 200 && code < 300) {
       props.setProperty('LAST_TRIGGER_MS', String(nowMs));
       return jsonResponse_({
@@ -341,10 +339,10 @@ function handleTriggerBriefing_() {
 
     return jsonResponse_({
       ok: false,
-      stage: 'GitHub API (workflow_dispatch)',
+      stage: 'Spuštění generátoru',
       http_status: code,
-      error: 'GitHub API odmítlo spuštění workflow (HTTP ' + code + ').',
-      response_body: bodyText,
+      error: 'Vzdálená služba odmítla spuštění generování (HTTP ' + code + ').',
+      response_body: 'Zkontrolujte platnost přístupového tokenu a oprávnění ke spuštění.',
     });
   } finally {
     lock.releaseLock();
@@ -352,8 +350,7 @@ function handleTriggerBriefing_() {
 }
 
 /**
- * Načte stav posledního běhu daily-briefing.yml a jeho jobů/kroků z GitHub API
- * a vrátí přesné procento (0–100 %), český popis fáze a případný spadlý job/krok.
+ * Načte stav posledního běhu generátoru a vrátí čistý český stav bez interních URL a názvů repozitářů/jobů.
  */
 function handleWorkflowStatus_() {
   const props = PropertiesService.getScriptProperties();
@@ -383,10 +380,10 @@ function handleWorkflowStatus_() {
   } catch (err) {
     return jsonResponse_({
       ok: false,
-      stage: 'Apps Script (UrlFetchApp)',
+      stage: 'Oprávnění služby',
       http_status: 0,
-      error: 'Nepodařilo se dotázat GitHub API: ' + String(err),
-      response_body: 'Spusťte funkci testOpravneniAToken() v editoru Apps Scriptu pro schválení oprávnění.',
+      error: 'Nepodařilo se ověřit stav generování (chybí oprávnění externích požadavků).',
+      response_body: 'Schvalte oprávnění ve skriptu a nasaďte novou verzi.',
     });
   }
 
@@ -395,10 +392,10 @@ function handleWorkflowStatus_() {
   if (runsCode < 200 || runsCode >= 300) {
     return jsonResponse_({
       ok: false,
-      stage: 'GitHub API (runs)',
+      stage: 'Kontrola průběhu',
       http_status: runsCode,
-      error: 'Nepodařilo se načíst seznam běhů z GitHub API (HTTP ' + runsCode + ').',
-      response_body: runsBody.slice(0, 400),
+      error: 'Nepodařilo se načíst aktuální průběh generování (HTTP ' + runsCode + ').',
+      response_body: 'Zkontrolujte připojení a platnost přístupového tokenu.',
     });
   }
 
@@ -408,12 +405,14 @@ function handleWorkflowStatus_() {
     return jsonResponse_({
       ok: true,
       found: false,
+      status: 'queued',
+      conclusion: null,
       percent: 5,
-      phase: 'Čekám na první běh na GitHubu…',
+      phase: 'Čekám na zahájení přípravy…',
+      detail: 'Požadavek je zařazen ve frontě',
     });
   }
 
-  // Načteme detail jobů a kroků posledního běhu
   let jobs = [];
   try {
     const jobsResp = UrlFetchApp.fetch(run.jobs_url, {
@@ -433,55 +432,68 @@ function handleWorkflowStatus_() {
     ok: true,
     found: true,
     run_id: run.id,
-    run_number: run.run_number,
-    event: run.event,
     status: run.status,
     conclusion: run.conclusion,
     created_at: run.created_at,
-    updated_at: run.updated_at,
-    run_url: run.html_url,
     percent: computed.percent,
     phase: computed.phase,
-    current_job: computed.current_job,
-    current_step: computed.current_step,
-    failed_job: computed.failed_job,
-    failed_step: computed.failed_step,
+    detail: computed.detail,
   });
 }
 
+function mapStepToCzech_(jobName, stepName) {
+  const lowStep = String(stepName || '').toLowerCase();
+  const lowJob = String(jobName || '').toLowerCase();
+
+  if (lowJob.indexOf('deploy') !== -1) {
+    return { percent: 94, phase: 'Zveřejňuji nové vydání…', detail: 'Dokončuji publikaci aplikace' };
+  }
+  if (lowJob.indexOf('build') !== -1) {
+    return { percent: 82, phase: 'Připravuji data a rozhraní…', detail: 'Balím nové vydání a grafy' };
+  }
+
+  if (lowStep.indexOf('stažení zpráv') !== -1 || lowStep.indexOf('tržních dat') !== -1) {
+    return { percent: 26, phase: 'Stahuji zprávy a kurzy burz…', detail: 'Načítám aktuální přehled za posledních 24 hodin' };
+  }
+  if (lowStep.indexOf('briefing') !== -1 || lowStep.indexOf('investiční') !== -1) {
+    return { percent: 44, phase: 'Tvořím ranní analýzu a investiční tip…', detail: 'Zpracovávám témata dne podle priorit' };
+  }
+  if (lowStep.indexOf('syntéza audia') !== -1 || lowStep.indexOf('ukázek hlasů') !== -1) {
+    return { percent: 62, phase: 'Připravuji hlasový záznam Antonín…', detail: 'Generuji plynulou audio stopu pro poslech' };
+  }
+  if (lowStep.indexOf('notifikac') !== -1) {
+    return { percent: 71, phase: 'Odesílám ranní upozornění…', detail: 'Informuji přihlášená zařízení' };
+  }
+  if (lowStep.indexOf('commit') !== -1) {
+    return { percent: 74, phase: 'Ukládám nové vydání…', detail: 'Zapisuji data a archiv' };
+  }
+  if (lowStep.indexOf('instalace') !== -1 || lowStep.indexOf('python') !== -1 || lowStep.indexOf('checkout') !== -1) {
+    return { percent: 16, phase: 'Připravuji prostředí generátoru…', detail: 'Inicializace potřebných nástrojů' };
+  }
+  return { percent: 35, phase: 'Generuji dnešní přehled…', detail: 'Zpracovávám podklady a audio' };
+}
+
 function computeWorkflowProgress_(run, jobs) {
-  let failedJob = '';
-  let failedStep = '';
-  let currentJob = '';
-  let currentStep = '';
+  let failedPercent = 40;
+  let failedDetail = 'Zpracování ranního přehledu';
 
   const jobMap = {};
   for (let i = 0; i < jobs.length; i++) {
     const j = jobs[i];
     jobMap[j.name] = j;
 
-    if (j.status === 'in_progress') {
-      currentJob = j.name;
+    if (j.conclusion === 'failure' || j.conclusion === 'cancelled' || j.conclusion === 'timed_out') {
       const steps = j.steps || [];
+      let failedStepName = '';
       for (let s = 0; s < steps.length; s++) {
-        if (steps[s].status === 'in_progress') {
-          currentStep = steps[s].name;
+        if (steps[s].conclusion === 'failure' || steps[s].conclusion === 'cancelled') {
+          failedStepName = steps[s].name;
           break;
         }
       }
-    }
-
-    if (j.conclusion === 'failure' || j.conclusion === 'cancelled' || j.conclusion === 'timed_out') {
-      if (!failedJob) {
-        failedJob = j.name;
-        const steps = j.steps || [];
-        for (let s = 0; s < steps.length; s++) {
-          if (steps[s].conclusion === 'failure' || steps[s].conclusion === 'cancelled') {
-            failedStep = steps[s].name;
-            break;
-          }
-        }
-      }
+      const mapped = mapStepToCzech_(j.name, failedStepName);
+      failedPercent = mapped.percent;
+      failedDetail = mapped.phase.replace(/…$/, '');
     }
   }
 
@@ -489,114 +501,60 @@ function computeWorkflowProgress_(run, jobs) {
     if (run.conclusion === 'success') {
       return {
         percent: 100,
-        phase: 'Hotovo! Nový dnešní přehled je nasazený.',
-        current_job: 'deploy-pages',
-        current_step: '',
-        failed_job: '',
-        failed_step: '',
+        phase: 'Hotovo! Nový dnešní přehled je připravený.',
+        detail: 'Data i audio jsou aktuální',
       };
     }
     return {
-      percent: 100,
-      phase: 'Generování skončilo chybou (' + (run.conclusion || 'failure') + ').',
-      current_job: failedJob,
-      current_step: failedStep,
-      failed_job: failedJob || 'Neznámý job',
-      failed_step: failedStep || 'Podrobnosti v logu GitHub Actions',
+      percent: failedPercent,
+      phase: 'Generování se zastavilo ve fázi: ' + failedDetail,
+      detail: 'Nepodařilo se dokončit přípravu dnešního vydání. Zkuste to prosím za chvíli znovu.',
     };
   }
 
   if (run.status === 'queued' || run.status === 'waiting' || jobs.length === 0) {
     return {
       percent: 10,
-      phase: 'Čekám na spuštění na GitHubu…',
-      current_job: 'queued',
-      current_step: '',
-      failed_job: '',
-      failed_step: '',
+      phase: 'Čekám na zahájení přípravy…',
+      detail: 'Požadavek je zařazen ke zpracování',
     };
   }
 
-  // Výpočet plynulého procenta napříč 3 joby: generate-briefing (15–70 %), build-pages (72–88 %), deploy-pages (90–97 %)
   const gen = jobMap['generate-briefing'];
   const bld = jobMap['build-pages'];
   const dep = jobMap['deploy-pages'];
 
   if (dep && dep.status === 'in_progress') {
-    return {
-      percent: 93,
-      phase: 'Nasazuji nový přehled na web…',
-      current_job: currentJob || 'deploy-pages',
-      current_step: currentStep,
-      failed_job: failedJob,
-      failed_step: failedStep,
-    };
+    return { percent: 93, phase: 'Zveřejňuji nové vydání…', detail: 'Aktualizuji obsah pro aplikaci' };
   }
 
   if (bld && bld.status === 'completed' && bld.conclusion === 'success') {
-    return {
-      percent: 88,
-      phase: 'Připravuji nasazení na GitHub Pages…',
-      current_job: currentJob || 'deploy-pages',
-      current_step: currentStep,
-      failed_job: failedJob,
-      failed_step: failedStep,
-    };
+    return { percent: 88, phase: 'Dokončuji publikaci…', detail: 'Chystám spuštění nového vydání' };
   }
 
   if (bld && bld.status === 'in_progress') {
-    return {
-      percent: 78,
-      phase: 'Sestavuji webovou aplikaci a data…',
-      current_job: currentJob || 'build-pages',
-      current_step: currentStep,
-      failed_job: failedJob,
-      failed_step: failedStep,
-    };
+    return { percent: 81, phase: 'Připravuji data a rozhraní…', detail: 'Sestavuji dnešní přehled a grafy' };
   }
 
   if (gen && gen.status === 'completed' && gen.conclusion === 'success') {
-    return {
-      percent: 72,
-      phase: 'Briefing a audio hotové, spouštím nasazení na web…',
-      current_job: currentJob || 'build-pages',
-      current_step: currentStep,
-      failed_job: failedJob,
-      failed_step: failedStep,
-    };
+    return { percent: 76, phase: 'Briefing i audio hotové…', detail: 'Připravuji vydání k zobrazení' };
   }
 
   if (gen && gen.status === 'in_progress') {
     const steps = gen.steps || [];
-    const totalSteps = Math.max(1, steps.length);
-    let doneSteps = 0;
+    let runningStep = '';
     for (let s = 0; s < steps.length; s++) {
-      if (steps[s].status === 'completed') doneSteps++;
+      if (steps[s].status === 'in_progress') {
+        runningStep = steps[s].name;
+        break;
+      }
     }
-    const pct = Math.min(68, Math.max(18, Math.round(18 + (doneSteps / totalSteps) * 50)));
-    let phase = 'Generuji briefing, grafy a audio Antonín…';
-    const lowStep = (currentStep || '').toLowerCase();
-    if (lowStep.indexOf('instalace') !== -1 || lowStep.indexOf('python') !== -1 || lowStep.indexOf('checkout') !== -1) {
-      phase = 'Připravuji prostředí na GitHubu…';
-    } else if (lowStep.indexOf('commit') !== -1) {
-      phase = 'Ukládám nové vydání do repozitáře…';
-    }
-    return {
-      percent: pct,
-      phase: phase,
-      current_job: currentJob || 'generate-briefing',
-      current_step: currentStep,
-      failed_job: failedJob,
-      failed_step: failedStep,
-    };
+    return mapStepToCzech_('generate-briefing', runningStep);
   }
 
   return {
-    percent: 15,
-    phase: 'Spouštím ranní generátor na GitHubu…',
-    current_job: currentJob,
-    current_step: currentStep,
-    failed_job: failedJob,
-    failed_step: failedStep,
+    percent: 14,
+    phase: 'Spouštím přípravu dnešního přehledu…',
+    detail: 'Startuji generátor',
   };
 }

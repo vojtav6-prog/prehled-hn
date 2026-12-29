@@ -1,7 +1,8 @@
 """Generování hloubkového analytického ranního briefingu + denní 1leté investiční příležitosti přes Gemini API.
 
-Respektuje procentuální priority témat (topic_weights, součet 100 %) a používá primární modely
-gemini-3.0-flash / gemini-3.5-flash-lite s automatickým fallbackem přes client.models.list().
+Respektuje procentuální priority témat (topic_weights, součet 100 %) a používá výhradně čistě textové
+modely s podporou Free Tieru (gemini-2.5-flash, gemini-2.5-flash-lite, gemini-2.0-flash) s bezpečným
+dynamickým fallbackem přes client.models.list() bez obrázkových/audio modelů.
 """
 
 from __future__ import annotations
@@ -30,22 +31,31 @@ from config import (
 logger = logging.getLogger(__name__)
 
 GEMINI_MODELS = [
-    "gemini-3.0-flash",
-    "gemini-3.5-flash-lite",
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-2.0-flash",
+    "gemini-2.0-flash-lite",
 ]
 
 EXCLUDED_MODEL_SUBSTRINGS = (
-    "embedding",
+    "image",
     "imagen",
     "veo",
     "tts",
     "audio",
+    "live",
+    "embedding",
     "robotics",
     "aqa",
     "bison",
-    "image-generation",
     "computer-use",
+    "deep-research",
+    "learnlm",
+    "gemma",
 )
+
+MAX_PROMPT_ARTICLES = 36
+MAX_ARTICLE_SUMMARY_CHARS = 180
 
 MARKDOWN_NOISE_RE = re.compile(r"[*_`#•▪◦\[\]]+")
 DASH_PAUSE_RE = re.compile(r"\s*[—–]\s*|\s+-\s+")
@@ -152,21 +162,23 @@ def _format_czech_date(dt: datetime) -> str:
 
 
 def _compact_market_context(markets: dict[str, Any] | None) -> str:
+    """Vytvoří stručný textový souhrn aktuálních cen a % změn (bez 30–90denních historických polí pro grafy)."""
     if not markets:
-        return "[]"
-    compact = []
+        return "(tržní data nejsou k dispozici)"
+    lines: list[str] = []
     for item in markets.get("items", []):
-        compact.append(
-            {
-                "name": item.get("name"),
-                "symbol": item.get("symbol"),
-                "price": item.get("price"),
-                "currency": item.get("currency"),
-                "day_pct": item.get("change_pct"),
-                "week_pct": item.get("week_change_pct"),
-            }
-        )
-    return json.dumps(compact, ensure_ascii=False)
+        price = item.get("price")
+        if price is None:
+            continue
+        name = item.get("name") or item.get("symbol") or ""
+        symbol = item.get("symbol") or ""
+        cur = item.get("currency") or ""
+        day = item.get("change_pct")
+        week = item.get("week_change_pct")
+        day_s = f"{day:+.2f}%" if isinstance(day, (int, float)) else "n/a"
+        week_s = f", 7D {week:+.2f}%" if isinstance(week, (int, float)) else ""
+        lines.append(f"- {name} ({symbol}): {price} {cur} (1D {day_s}{week_s})")
+    return "\n".join(lines) if lines else "(tržní data nejsou k dispozici)"
 
 
 def _build_prompt(
@@ -196,19 +208,19 @@ def _build_prompt(
 
     sections_block = "\n".join(section_instructions)
 
-    compact_articles = [
-        {
-            "id": idx,
-            "source": item["source"],
-            "hint": item["category_hint"],
-            "title": item["title"],
-            "summary": item["summary"],
-            "url": item["link"],
-        }
-        for idx, item in enumerate(news_bundle["items"], start=1)
-    ]
-    articles_json = json.dumps(compact_articles, ensure_ascii=False)
-    markets_json = _compact_market_context(markets)
+    article_lines: list[str] = []
+    for idx, item in enumerate(news_bundle["items"][:MAX_PROMPT_ARTICLES], start=1):
+        summary = MULTISPACE_RE.sub(" ", str(item.get("summary") or "")).strip()
+        if len(summary) > MAX_ARTICLE_SUMMARY_CHARS:
+            summary = summary[: MAX_ARTICLE_SUMMARY_CHARS - 1].rstrip() + "…"
+        title = MULTISPACE_RE.sub(" ", str(item.get("title") or "")).strip()
+        src = item.get("source") or ""
+        hint = item.get("category_hint") or ""
+        url = item.get("link") or ""
+        article_lines.append(f"[{idx}] {src} ({hint}) | {title} — {summary} | {url}")
+
+    articles_block = "\n".join(article_lines)
+    markets_block = _compact_market_context(markets)
 
     return f"""Jsi elitní český ekonomický, realitní a investiční analytik ranního briefingu „Přehled HN“.
 Dnes je {czech_date}.
@@ -245,10 +257,10 @@ PRAVIDLA PRO `investment_opportunity` (HORIZONT 1 ROK):
 - Tuto investiční příležitost NEVKLÁDEJ do `audio_script` – zobrazuje se vizuálně v samostatné kartě.
 
 AKTUÁLNÍ TRŽNÍ KONTEXT (pouze pro orientaci a investiční příležitost, NEČÍST jako tabulku v audiu):
-{markets_json}
+{markets_block}
 
 VSTUPNÍ ZPRÁVY ZA POSLEDNÍCH 24 HODIN:
-{articles_json}
+{articles_block}
 """
 
 
@@ -262,8 +274,20 @@ def _is_quota_error(exc: Exception) -> bool:
     return "429" in msg or "quota" in msg or "resource_exhausted" in msg
 
 
+def _is_zero_limit_quota_error(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    return _is_quota_error(exc) and ("limit: 0" in msg or "limit:0" in msg)
+
+
+def _short_error_reason(exc: Exception) -> str:
+    text = MULTISPACE_RE.sub(" ", str(exc)).strip()
+    if len(text) > 190:
+        return text[:189] + "…"
+    return text
+
+
 def discover_fallback_models(client: genai.Client, exclude: set[str] | None = None) -> list[str]:
-    """Dynamicky najde dostupné modely podporující generateContent přes client.models.list() (preferuje flash)."""
+    """Dynamicky najde dostupné čistě textové flash modely podporující generateContent přes client.models.list()."""
     excluded = {name.removeprefix("models/").lower() for name in (exclude or set())}
     candidates: list[str] = []
 
@@ -274,7 +298,7 @@ def discover_fallback_models(client: genai.Client, exclude: set[str] | None = No
             lower = short_name.lower()
             if not short_name or lower in excluded:
                 continue
-            if "gemini" not in lower:
+            if "gemini" not in lower or "flash" not in lower:
                 continue
             if any(bad in lower for bad in EXCLUDED_MODEL_SUBSTRINGS):
                 continue
@@ -294,13 +318,13 @@ def discover_fallback_models(client: genai.Client, exclude: set[str] | None = No
 
     def _sort_key(name: str) -> tuple[int, int, tuple[int, ...], str]:
         low = name.lower()
-        is_flash = 0 if "flash" in low else 1
         is_preview = 1 if ("preview" in low or "exp" in low) else 0
+        is_lite = 1 if "lite" in low else 0
         nums = tuple(-int(n) for n in re.findall(r"\d+", low)[:3]) or (0,)
-        return (is_flash, is_preview, nums, low)
+        return (is_preview, is_lite, nums, low)
 
     candidates.sort(key=_sort_key)
-    logger.info("Automatický fallback přes models.list() našel %d modelů: %s", len(candidates), candidates[:6])
+    logger.info("Automatický fallback přes models.list() našel %d textových flash modelů: %s", len(candidates), candidates[:8])
     return candidates
 
 
@@ -308,8 +332,8 @@ def _try_model_list(
     client: genai.Client,
     prompt: str,
     models: list[str],
-) -> tuple[BriefingOutput | None, str | None, Exception | None, bool]:
-    last_error: Exception | None = None
+    errors_log: list[str],
+) -> tuple[BriefingOutput | None, str | None, bool]:
     saw_not_found = False
 
     for model_name in models:
@@ -329,37 +353,52 @@ def _try_model_list(
                 raw_text = response.text
                 if not raw_text:
                     raise RuntimeError("Gemini vrátil prázdnou odpověď.")
-                return BriefingOutput.model_validate_json(raw_text), model_name, None, saw_not_found
+                return BriefingOutput.model_validate_json(raw_text), model_name, saw_not_found
             except Exception as exc:
-                last_error = exc
-                logger.warning("Model '%s' (pokus %d) selhal: %s", model_name, attempt + 1, exc)
+                reason = _short_error_reason(exc)
+                logger.warning("Model '%s' (pokus %d) selhal: %s", model_name, attempt + 1, reason)
                 if _is_not_found_error(exc):
                     saw_not_found = True
+                    errors_log.append(f"{model_name}: 404 NOT_FOUND ({reason})")
+                    break
+                if _is_zero_limit_quota_error(exc):
+                    errors_log.append(f"{model_name}: 429 limit:0 nedostupný na Free Tieru ({reason})")
                     break
                 if _is_quota_error(exc):
-                    time.sleep(4)
+                    errors_log.append(f"{model_name}: 429 limit požadavků/tokenů ({reason})")
+                    time.sleep(3)
                     break
-                time.sleep(2)
+                if attempt == 1:
+                    errors_log.append(f"{model_name}: {reason}")
+                else:
+                    time.sleep(2)
 
-    return None, None, last_error, saw_not_found
+    return None, None, saw_not_found
 
 
 def _call_gemini_once(client: genai.Client, prompt: str) -> tuple[BriefingOutput, str]:
-    parsed, used_model, last_error, saw_not_found = _try_model_list(client, prompt, GEMINI_MODELS)
+    est_tokens = max(1, len(prompt) // 4)
+    logger.info("Velikost Gemini promptu: %d znaků (odhad ~%d vstupních tokenů).", len(prompt), est_tokens)
+
+    errors_log: list[str] = []
+    parsed, used_model, saw_not_found = _try_model_list(client, prompt, GEMINI_MODELS, errors_log)
     if parsed is not None and used_model is not None:
         return parsed, used_model
 
-    if saw_not_found or last_error is not None:
-        logger.warning("Pevně zadané Gemini modely selhaly – spouštím automatický fallback přes client.models.list()…")
-        discovered = discover_fallback_models(client, exclude=set(GEMINI_MODELS))
-        if discovered:
-            parsed_fb, used_fb, fb_err, _ = _try_model_list(client, prompt, discovered[:5])
-            if parsed_fb is not None and used_fb is not None:
-                return parsed_fb, used_fb
-            if fb_err is not None:
-                last_error = fb_err
+    logger.warning(
+        "Primární textové Gemini modely selhaly (%d pokusů, saw_not_found=%s) – zkouším dynamický fallback přes models.list()…",
+        len(errors_log),
+        saw_not_found,
+    )
+    discovered = discover_fallback_models(client, exclude=set(GEMINI_MODELS))
+    if discovered:
+        parsed_fb, used_fb, _ = _try_model_list(client, prompt, discovered[:8], errors_log)
+        if parsed_fb is not None and used_fb is not None:
+            return parsed_fb, used_fb
 
-    raise RuntimeError(f"Generování přes Gemini selhalo u všech modelů: {last_error}")
+    summary = " | ".join(errors_log) if errors_log else "Neznámá chyba bez detailu"
+    logger.error("Přehled selhání všech zkoušených Gemini modelů:\n  - %s", "\n  - ".join(errors_log))
+    raise RuntimeError(f"Generování přes Gemini selhalo u všech modelů: {summary}")
 
 
 def generate_briefing(

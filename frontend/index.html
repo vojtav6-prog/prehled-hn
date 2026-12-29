@@ -9,10 +9,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Přehled HN" />
-  <link rel="manifest" href="./manifest.json?v=20261229-1" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=20261229-1" />
-  <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png?v=20261229-1" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261229-1" />
+  <link rel="manifest" href="./manifest.json?v=20261229-2" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=20261229-2" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png?v=20261229-2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261229-2" />
   <title>Přehled HN</title>
   <script>
     (function () {
@@ -28,7 +28,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./css/styles.css?v=20261229-1" />
+  <link rel="stylesheet" href="./css/styles.css?v=20261229-2" />
 </head>
 <body>
   <div class="app-shell">
@@ -89,7 +89,7 @@
 
           <div class="audio-notice" id="audio-unavailable-notice" hidden>
             <strong>Audio pro toto vydání zatím není vygenerované.</strong>
-            Spusťte workflow v GitHub Actions nebo počkejte na ranní aktualizaci v 7:00.
+            Spusťte ruční vygenerování v záložce Archiv nebo počkejte na ranní aktualizaci v 7:00.
           </div>
         </section>
 
@@ -205,7 +205,7 @@
         </div>
 
         <!-- Procentuální priority témat se zámky (celkem 100 %) -->
-        <div class="settings-section">
+        <div class="settings-section" id="settings-priorities-section">
           <div class="weights-header">
             <h3 class="settings-heading">Priority témat</h3>
             <span class="weights-total-badge" id="weights-total-badge">Celkem: 100 %</span>
@@ -235,32 +235,35 @@
           <div id="market-picker-container" class="market-picker-container"></div>
         </div>
 
-        <!-- Čistá sekce: Ranní notifikace -->
-        <div class="settings-section">
-          <h3 class="settings-heading">Ranní notifikace</h3>
-          <p class="settings-hint">Každé ráno v 7:00 dostanete upozornění přímo na tento telefon.</p>
+        <!-- Skupina pro spotlight krok 5: Ranní notifikace + Instalace na plochu -->
+        <div id="settings-notify-install-spotlight" class="settings-spotlight-group">
+          <!-- Čistá sekce: Ranní notifikace -->
+          <div class="settings-section">
+            <h3 class="settings-heading">Ranní notifikace</h3>
+            <p class="settings-hint">Každé ráno v 7:00 dostanete upozornění přímo na tento telefon.</p>
 
-          <div class="push-status-line" id="push-status-line">Zjišťuji stav notifikací…</div>
+            <div class="push-status-line" id="push-status-line">Zjišťuji stav notifikací…</div>
 
-          <div class="push-actions">
-            <button type="button" class="btn-solid" id="btn-enable-push">Povolit ranní notifikace</button>
-            <button type="button" class="btn-outline" id="btn-disable-push" hidden>Vypnout notifikace</button>
+            <div class="push-actions">
+              <button type="button" class="btn-solid" id="btn-enable-push">Povolit ranní notifikace</button>
+              <button type="button" class="btn-outline" id="btn-disable-push" hidden>Vypnout notifikace</button>
+            </div>
           </div>
-        </div>
 
-        <!-- Instalace na plochu a sdílení aplikace (vedle sebe úplně dole v Nastavení) -->
-        <div class="settings-section share-section">
-          <div class="bottom-actions-grid">
-            <button type="button" class="btn-install-app" id="btn-install-app">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>Přidat na plochu</span>
-            </button>
-            <button type="button" class="btn-share-app" id="btn-share-app">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-              <span>Sdílet aplikaci</span>
-            </button>
+          <!-- Instalace na plochu a sdílení aplikace (vedle sebe úplně dole v Nastavení) -->
+          <div class="settings-section share-section">
+            <div class="bottom-actions-grid">
+              <button type="button" class="btn-install-app" id="btn-install-app">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Přidat na plochu</span>
+              </button>
+              <button type="button" class="btn-share-app" id="btn-share-app">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                <span>Sdílet aplikaci</span>
+              </button>
+            </div>
+            <p class="install-hint" id="install-hint" hidden></p>
           </div>
-          <p class="install-hint" id="install-hint" hidden></p>
         </div>
       </section>
     </main>
@@ -423,46 +426,48 @@
         <p class="gen-error-msg" id="gen-error-msg"></p>
         <pre class="gen-error-detail" id="gen-error-detail" hidden></pre>
         <div class="gen-error-actions">
-          <button type="button" class="btn-outline" id="btn-copy-gen-error">Zkopírovat detail chyby</button>
-          <a href="#" target="_blank" rel="noopener noreferrer" class="btn-outline" id="link-gen-run" hidden>Otevřít log na GitHubu ↗</a>
+          <button type="button" class="btn-outline" id="btn-copy-gen-error">Zkopírovat diagnostiku</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: RYCHLÝ PRŮVODCE PŘI PRVNÍM OTEVŘENÍ (4 KROKY) -->
-  <div class="sheet-backdrop" id="onboarding-modal" hidden role="dialog" aria-modal="true" aria-labelledby="onb-title">
-    <div class="sheet-panel onb-panel">
-      <div class="onb-top-row">
-        <span class="onb-step-badge" id="onb-step-badge">1 / 4</span>
-        <button type="button" class="btn-ghost onb-skip" id="btn-onb-skip">Přeskočit</button>
+  <!-- INTERAKTIVNÍ SPOTLIGHT PRŮVODCE (COACHMARKS – 5 KROKŮ NAD ŽIVOU APLIKACÍ) -->
+  <div class="coach-root" id="coach-root" hidden role="dialog" aria-modal="true" aria-labelledby="coach-title">
+    <div class="coach-mask" id="coach-mask-top"></div>
+    <div class="coach-mask" id="coach-mask-bottom"></div>
+    <div class="coach-mask" id="coach-mask-left"></div>
+    <div class="coach-mask" id="coach-mask-right"></div>
+    <div class="coach-ring" id="coach-ring" aria-hidden="true"></div>
+
+    <div class="coach-bubble" id="coach-bubble">
+      <div class="coach-top-row">
+        <span class="coach-step-badge" id="coach-step-badge">1 / 5</span>
+        <div class="coach-dots" id="coach-dots" aria-hidden="true">
+          <span class="active"></span><span></span><span></span><span></span><span></span>
+        </div>
+        <button type="button" class="coach-skip" id="btn-coach-skip">Přeskočit</button>
       </div>
 
-      <div class="onb-dots" id="onb-dots" aria-hidden="true">
-        <span class="active"></span><span></span><span></span><span></span>
-      </div>
+      <h3 class="coach-title" id="coach-title"></h3>
+      <p class="coach-text" id="coach-text"></p>
 
-      <div class="onb-body">
-        <div class="onb-icon-circle" id="onb-icon" aria-hidden="true"></div>
-        <h3 class="onb-title" id="onb-title"></h3>
-        <p class="onb-text" id="onb-text"></p>
-      </div>
+      <div class="coach-footer">
+        <label class="coach-checkbox-row">
+          <input type="checkbox" id="chk-coach-dont-show" checked />
+          <span>Příště nezobrazovat</span>
+        </label>
 
-      <label class="onb-checkbox-row">
-        <input type="checkbox" id="chk-onb-dont-show" checked />
-        <span>Příště nezobrazovat</span>
-      </label>
-
-      <div class="onb-actions">
-        <button type="button" class="btn-outline" id="btn-onb-prev" hidden>Zpět</button>
-        <button type="button" class="btn-outline" id="btn-onb-go-settings" hidden>Přejít do Nastavení</button>
-        <button type="button" class="btn-solid onb-next-btn" id="btn-onb-next">Další</button>
+        <div class="coach-actions">
+          <button type="button" class="btn-outline coach-btn" id="btn-coach-prev" hidden>Zpět</button>
+          <button type="button" class="btn-solid coach-btn coach-next-btn" id="btn-coach-next">Další</button>
+        </div>
       </div>
     </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/app.js?v=20261229-1"></script>
+  <script type="module" src="./js/app.js?v=20261229-2"></script>
 </body>
 </html>

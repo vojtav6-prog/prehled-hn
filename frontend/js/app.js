@@ -46,28 +46,54 @@ const BREAKING_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 const DISMISSED_BREAKING_KEY = 'prehled_hn_dismissed_breaking_id';
 const TRIGGER_COOLDOWN_MS = 15 * 60 * 1000;
 const LAST_TRIGGER_KEY = 'prehled_hn_last_trigger_ts';
-const ONBOARDING_DISMISSED_KEY = 'prehled_hn_onboarding_dismissed_v1';
+const COACH_DISMISSED_KEY = 'prehled_hn_coach_dismissed_v2';
 
-const ONBOARDING_STEPS = [
+const COACH_STEPS = [
   {
+    tab: 'today',
+    target: '#btn-play-briefing',
+    scrollTarget: null,
+    pad: 8,
     title: 'Ranní briefing v 7:00',
-    text: 'Velkým tlačítkem Play spustíte denní audio souhrn na pozadí i při zamčeném displeji. V liště dole pak můžete kdykoli měnit rychlost přehrávání i hlas Antonína.',
-    icon: '<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
+    text: 'Klepnutím na modré tlačítko Play spustíte denní audio přehled na pozadí i při zamčeném displeji. V liště dole pak kdykoli změníte rychlost nebo hlas Antonína.',
   },
   {
-    title: 'Kurzy, burzy a investiční tip',
-    text: 'Klepnutím na jakoukoli měnu, akcii nebo položku ve Výrazných pohybech otevřete graf vývoje. Karta Investiční příležitost pak ukáže detailní rozbor PRO a PROTI.',
-    icon: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>',
+    tab: 'today',
+    target: '#markets-card',
+    fallbackTarget: '#sections-list',
+    scrollTarget: '#markets-card',
+    pad: 6,
+    clampInsideSafeArea: true,
+    title: 'Kurzy, grafy a investiční tip',
+    text: 'Klepnutím na jakoukoli měnu nebo akcii otevřete interaktivní graf. Hned níže najdete také Výrazné pohyby a denní Investiční příležitost s rozborem PRO a PROTI.',
   },
   {
-    title: 'Vlastní témata a zámky',
-    text: 'V záložce Nastavení si posuvníky určíte podíl témat (hotový řádek lze zafixovat zámkem) a vyberete si vlastní akcie i měny na úvodní obrazovku.',
-    icon: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
+    tab: 'archive',
+    target: '#nav-archive',
+    scrollTarget: null,
+    pad: 4,
+    isBottomNav: true,
+    title: 'Archiv a ruční spuštění',
+    text: 'V Archivu máte vždy posledních 5 vydání k přečtení i poslechu. Pokud dnešní ranní přehled ještě chybí, můžete jej odsud jedním klepnutím vygenerovat.',
   },
   {
+    tab: 'settings',
+    target: '#nav-settings',
+    scrollTarget: '#settings-priorities-section',
+    pad: 4,
+    isBottomNav: true,
+    title: 'Vlastní témata, zámky a akcie',
+    text: 'V Nastavení si posuvníky určíte podíl témat (hotový řádek lze zamknout ikonou zámku) a připnete si vlastní sledované akcie a měny.',
+  },
+  {
+    tab: 'settings',
+    target: '#settings-notify-install-spotlight',
+    scrollTarget: '#settings-notify-install-spotlight',
+    scrollToBottom: true,
+    pad: 8,
+    clampInsideSafeArea: true,
     title: 'Notifikace a ikona na plochu',
-    text: 'V Nastavení jedním klepnutím zapnete ranní notifikace na 7:00 a přidáte si Přehled HN na plochu telefonu jako běžnou aplikaci.',
-    icon: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+    text: 'Tady jedním klepnutím zapnete ranní notifikace na 7:00 a přidáte si Přehled HN přímo na plochu telefonu – můžete si je rovnou aktivovat.',
   },
 ];
 
@@ -98,9 +124,15 @@ const state = {
 let player;
 let toastTimer = null;
 let genPollTimer = null;
+let genSmoothTimer = null;
 let genPollActive = false;
+let genDisplayPercent = 0;
+let genTargetCeiling = 10;
+let genStartedAtMs = 0;
 let lastGenErrorReport = '';
-let onboardingStepIndex = 0;
+let coachStepIndex = 0;
+let coachOpen = false;
+let coachRafId = 0;
 
 function showToast(message) {
   const el = document.getElementById('toast');
@@ -257,49 +289,99 @@ function stopGenerationPolling() {
     clearTimeout(genPollTimer);
     genPollTimer = null;
   }
+  if (genSmoothTimer) {
+    clearInterval(genSmoothTimer);
+    genSmoothTimer = null;
+  }
 }
 
-function setGenerationProgressUi({ percent, phase, stepSub = '', runMeta = '', stateClass = '' }) {
+function formatElapsedTime(ms) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function renderProgressBarOnly(percent, stateClass = '') {
   const pctEl = document.getElementById('gen-pct-num');
   const fillEl = document.getElementById('gen-bar-fill');
-  const phaseEl = document.getElementById('gen-phase-text');
-  const subEl = document.getElementById('gen-step-sub');
   const metaEl = document.getElementById('gen-run-meta');
 
   const clamped = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)));
+  genDisplayPercent = clamped;
+
   if (pctEl) pctEl.textContent = `${clamped} %`;
   if (fillEl) {
     fillEl.style.width = `${clamped}%`;
     fillEl.classList.remove('is-done', 'is-error');
     if (stateClass) fillEl.classList.add(stateClass);
   }
-  if (phaseEl && phase !== undefined) phaseEl.textContent = phase;
-  if (subEl) subEl.textContent = stepSub;
-  if (metaEl && runMeta !== undefined) metaEl.textContent = runMeta;
+  if (metaEl && genStartedAtMs > 0) {
+    metaEl.textContent = `Čas: ${formatElapsedTime(Date.now() - genStartedAtMs)}`;
+  }
 }
 
-function showGenerationError({ stage, message, httpStatus = null, detail = '', runUrl = '' }) {
+function setGenerationProgressUi({ percent, ceiling = null, phase, stepSub = '', stateClass = '' }) {
+  const phaseEl = document.getElementById('gen-phase-text');
+  const subEl = document.getElementById('gen-step-sub');
+
+  const nextPct =
+    stateClass === 'is-done' || stateClass === 'is-error'
+      ? Math.max(0, Math.min(100, Math.round(Number(percent) || 0)))
+      : Math.max(genDisplayPercent, Math.min(99, Math.round(Number(percent) || 0)));
+
+  if (ceiling !== null) {
+    genTargetCeiling = Math.max(nextPct, Math.min(97, ceiling));
+  } else if (!stateClass) {
+    genTargetCeiling = Math.max(nextPct, Math.min(97, nextPct + 12));
+  }
+
+  renderProgressBarOnly(nextPct, stateClass);
+  if (phaseEl && phase !== undefined) phaseEl.textContent = phase;
+  if (subEl && stepSub !== undefined) subEl.textContent = stepSub;
+}
+
+function startSmoothProgressTicker() {
+  if (genSmoothTimer) clearInterval(genSmoothTimer);
+  let tickCount = 0;
+  genSmoothTimer = setInterval(() => {
+    if (!genPollActive) return;
+    tickCount += 1;
+    const metaEl = document.getElementById('gen-run-meta');
+    if (metaEl && genStartedAtMs > 0) {
+      metaEl.textContent = `Čas: ${formatElapsedTime(Date.now() - genStartedAtMs)}`;
+    }
+    if (tickCount % 3 === 0 && genDisplayPercent < genTargetCeiling) {
+      renderProgressBarOnly(genDisplayPercent + 1);
+    }
+  }, 1000);
+}
+
+function showGenerationError({ stage, message, httpStatus = null, detail = '', stopPercent = null }) {
   stopGenerationPolling();
 
   const errBox = document.getElementById('gen-error-box');
   const stageEl = document.getElementById('gen-error-stage');
   const msgEl = document.getElementById('gen-error-msg');
   const detailEl = document.getElementById('gen-error-detail');
-  const runLink = document.getElementById('link-gen-run');
   const successBox = document.getElementById('gen-success-actions');
-  const fillEl = document.getElementById('gen-bar-fill');
 
   if (successBox) successBox.hidden = true;
-  if (fillEl) {
-    fillEl.classList.remove('is-done');
-    fillEl.classList.add('is-error');
-  }
 
-  const stageText = stage || 'Neznámý krok';
-  const statusPart = httpStatus !== null && httpStatus !== undefined && httpStatus !== '' ? ` (HTTP ${httpStatus})` : '';
-  const fullMessage = `${message || 'Neznámá chyba'}${statusPart}`;
+  // Při chybě NIKDY neskáčeme na 100 % – zastavíme lištu červeně na místě, kde se proces zastavil
+  const frozenPct =
+    stopPercent !== null && stopPercent !== undefined
+      ? Math.max(5, Math.min(95, Math.round(Number(stopPercent))))
+      : Math.max(5, Math.min(95, genDisplayPercent || 10));
+  renderProgressBarOnly(frozenPct, 'is-error');
 
-  if (stageEl) stageEl.textContent = `Místo chyby: ${stageText}`;
+  const stageText = stage || 'Zpracování požadavku';
+  const statusPart = httpStatus !== null && httpStatus !== undefined && httpStatus !== '' && Number(httpStatus) !== 0
+    ? ` (HTTP ${httpStatus})`
+    : '';
+  const fullMessage = `${message || 'Nastala neočekávaná chyba.'}${statusPart}`;
+
+  if (stageEl) stageEl.textContent = `Fáze: ${stageText}`;
   if (msgEl) msgEl.textContent = fullMessage;
 
   const cleanDetail = String(detail || '').trim();
@@ -308,25 +390,16 @@ function showGenerationError({ stage, message, httpStatus = null, detail = '', r
     detailEl.hidden = !cleanDetail;
   }
 
-  if (runLink) {
-    if (runUrl) {
-      runLink.href = runUrl;
-      runLink.hidden = false;
-    } else {
-      runLink.hidden = true;
-    }
-  }
-
   if (errBox) errBox.hidden = false;
 
   const lines = [
     `Přehled HN – diagnostika chyby generování`,
     `Čas: ${new Date().toISOString()}`,
-    `Místo chyby: ${stageText}`,
+    `Průběh při chybě: ${frozenPct} %`,
+    `Fáze: ${stageText}`,
     `Zpráva: ${fullMessage}`,
   ];
-  if (cleanDetail) lines.push(`Detail odpovědi:\n${cleanDetail}`);
-  if (runUrl) lines.push(`GitHub Actions log: ${runUrl}`);
+  if (cleanDetail) lines.push(`Podrobnosti:\n${cleanDetail}`);
   lastGenErrorReport = lines.join('\n');
 }
 
@@ -338,6 +411,10 @@ async function startManualGeneration() {
 
   stopGenerationPolling();
   lastGenErrorReport = '';
+  genDisplayPercent = 0;
+  genTargetCeiling = 10;
+  genStartedAtMs = Date.now();
+
   if (errBox) errBox.hidden = true;
   if (successBox) successBox.hidden = true;
 
@@ -345,10 +422,10 @@ async function startManualGeneration() {
   document.body.style.overflow = 'hidden';
 
   setGenerationProgressUi({
-    percent: 2,
+    percent: 3,
+    ceiling: 12,
     phase: 'Odesílám požadavek…',
-    stepSub: 'Spojuji se s Google Apps Scriptem',
-    runMeta: '',
+    stepSub: 'Spojuji se se službou pro přípravu vydání',
   });
 
   const triggerStartedAt = Date.now();
@@ -356,7 +433,6 @@ async function startManualGeneration() {
   let baselineRunId = null;
   let waitForNewRun = !inLocalCooldown;
 
-  // Zjistíme ID posledního předchozího běhu (best-effort), abychom poznali nový běh po spuštění
   if (!inLocalCooldown) {
     try {
       const prevStatus = await fetchWorkflowStatus(state.pushRegistryUrl);
@@ -364,7 +440,7 @@ async function startManualGeneration() {
         baselineRunId = prevStatus.run_id;
       }
     } catch {
-      // Pokud selže i trigger níže, zobrazíme přesnou chybu tam
+      // Pokud selže i spuštění níže, zobrazíme přesnou chybu tam
     }
 
     try {
@@ -380,40 +456,45 @@ async function startManualGeneration() {
         waitForNewRun = false;
         setGenerationProgressUi({
           percent: 12,
-          phase: 'Generování už nedávno proběhlo – načítám stav na GitHubu…',
-          stepSub: 'Sleduji nejnovější běh daily-briefing.yml',
+          ceiling: 24,
+          phase: 'Generování už nedávno proběhlo – ověřuji aktuální stav…',
+          stepSub: 'Načítám průběh přípravy dnešního přehledu',
         });
       } else {
         setGenerationProgressUi({
           percent: 8,
-          phase: 'Čekám na spuštění na GitHubu…',
-          stepSub: 'Požadavek workflow_dispatch přijat',
+          ceiling: 20,
+          phase: 'Čekám na spuštění generátoru…',
+          stepSub: 'Požadavek byl přijat do fronty',
         });
       }
     } catch (err) {
       setGenerationProgressUi({
-        percent: 5,
-        phase: 'Odeslání požadavku selhalo.',
+        percent: 8,
+        phase: 'Odeslání požadavku se nezdařilo.',
         stepSub: '',
         stateClass: 'is-error',
       });
       showGenerationError({
-        stage: err?.stage || 'Apps Script / síťové spojení',
+        stage: err?.stage || 'Spojení se službou',
         message: err?.message || String(err),
         httpStatus: err?.httpStatus ?? null,
-        detail: err?.responseBody || (err?.name === 'AbortError' ? 'Vypršel časový limit (12 s) při čekání na odpověď Apps Scriptu.' : ''),
+        detail: err?.responseBody || (err?.name === 'AbortError' ? 'Vypršel časový limit při čekání na odpověď služby.' : ''),
+        stopPercent: 8,
       });
       return;
     }
   } else {
     setGenerationProgressUi({
       percent: 12,
-      phase: 'Načítám aktuální stav běhu na GitHubu…',
-      stepSub: 'Sleduji nejnovější běh daily-briefing.yml',
+      ceiling: 24,
+      phase: 'Načítám aktuální průběh generování…',
+      stepSub: 'Ověřuji stav přípravy dnešního přehledu',
     });
   }
 
   genPollActive = true;
+  startSmoothProgressTicker();
   const pollStartedAt = Date.now();
   const MAX_POLL_DURATION_MS = 10 * 60 * 1000;
 
@@ -421,10 +502,17 @@ async function startManualGeneration() {
     if (!genPollActive) return;
 
     if (Date.now() - pollStartedAt > MAX_POLL_DURATION_MS) {
+      setGenerationProgressUi({
+        percent: Math.min(90, genDisplayPercent),
+        phase: 'Generování překročilo časový limit.',
+        stepSub: '',
+        stateClass: 'is-error',
+      });
       showGenerationError({
-        stage: 'Časový limit sledování',
-        message: 'Generování trvá déle než 10 minut.',
-        detail: 'Zkontrolujte záložku Actions v repozitáři na GitHubu.',
+        stage: 'Časový limit',
+        message: 'Příprava dnešního přehledu trvá déle než 10 minut.',
+        detail: 'Zkuste za chvilku obnovit záložku Dnes nebo spustit generování později.',
+        stopPercent: Math.min(90, genDisplayPercent),
       });
       return;
     }
@@ -433,11 +521,18 @@ async function startManualGeneration() {
     try {
       st = await fetchWorkflowStatus(state.pushRegistryUrl);
     } catch (err) {
+      setGenerationProgressUi({
+        percent: Math.min(90, genDisplayPercent),
+        phase: 'Nepodařilo se načíst průběh generování.',
+        stepSub: '',
+        stateClass: 'is-error',
+      });
       showGenerationError({
-        stage: err?.stage || 'Apps Script (workflow_status)',
+        stage: err?.stage || 'Kontrola průběhu',
         message: err?.message || String(err),
         httpStatus: err?.httpStatus ?? null,
-        detail: err?.responseBody || 'Zkontrolujte, že jste v Apps Scriptu nasadili novou verzi skriptu s akcí workflow_status.',
+        detail: err?.responseBody || 'Služba nevrátila platný stav generování.',
+        stopPercent: Math.min(90, genDisplayPercent),
       });
       return;
     }
@@ -456,39 +551,41 @@ async function startManualGeneration() {
     if (waitForNewRun && !isNewRun) {
       const waitedSec = Math.round((Date.now() - pollStartedAt) / 1000);
       if (waitedSec > 75) {
+        setGenerationProgressUi({
+          percent: Math.max(12, genDisplayPercent),
+          phase: 'Generátor se nepodařilo včas spustit.',
+          stepSub: '',
+          stateClass: 'is-error',
+        });
         showGenerationError({
-          stage: 'GitHub Actions (zařazení běhu)',
-          message: 'Nový běh se na GitHubu neobjevil do 75 sekund.',
-          detail:
-            'Zkontrolujte ve Script Properties hodnotu GITHUB_DISPATCH_TOKEN (musí mít Actions: Read and write) a ověřte záložku Actions na GitHubu.',
-          runUrl: st?.run_url || '',
+          stage: 'Zahájení generování',
+          message: 'Nový proces se neobjevil do 75 sekund od požadavku.',
+          detail: 'Zkontrolujte prosím platnost přístupového tokenu v nastavení služby a zkuste to znovu.',
+          stopPercent: Math.max(12, genDisplayPercent),
         });
         return;
       }
       setGenerationProgressUi({
-        percent: 10,
-        phase: 'Čekám na spuštění na GitHubu…',
-        stepSub: `Čekám na zařazení nového běhu (${waitedSec} s)`,
-        runMeta: '',
+        percent: Math.max(10, genDisplayPercent),
+        ceiling: 18,
+        phase: 'Čekám na spuštění generátoru…',
+        stepSub: 'Požadavek čeká ve frontě na zahájení',
       });
       genPollTimer = setTimeout(pollOnce, 5000);
       return;
     }
 
     waitForNewRun = false;
-    const runMeta = st?.run_number ? `Běh #${st.run_number}` : '';
-    const stepSub = [st?.current_job, st?.current_step].filter(Boolean).join(' → ');
 
     if (st?.status === 'completed') {
       if (st.conclusion === 'success') {
+        stopGenerationPolling();
         setGenerationProgressUi({
           percent: 100,
           phase: 'Hotovo! Stahuji čerstvý dnešní přehled…',
           stepSub: '',
-          runMeta,
           stateClass: 'is-done',
         });
-        stopGenerationPolling();
 
         await Promise.allSettled([
           fetchAndShowLatest({ showFeedback: false }),
@@ -500,117 +597,259 @@ async function startManualGeneration() {
           percent: 100,
           phase: 'Hotovo! Nový dnešní přehled je připravený.',
           stepSub: state.latestEdition ? `Vydání: ${state.latestEdition.display_date}` : '',
-          runMeta,
           stateClass: 'is-done',
         });
         if (successBox) successBox.hidden = false;
         return;
       }
 
-      const failedStage = [
-        'GitHub Actions',
-        st.failed_job ? `job „${st.failed_job}“` : '',
-        st.failed_step ? `krok „${st.failed_step}“` : '',
-      ]
-        .filter(Boolean)
-        .join(' → ');
+      const failPct =
+        typeof st.percent === 'number' && st.percent > 0 && st.percent < 100
+          ? st.percent
+          : Math.max(15, Math.min(85, genDisplayPercent || 40));
 
       setGenerationProgressUi({
-        percent: st.percent || 100,
-        phase: 'Generování skončilo chybou.',
+        percent: failPct,
+        phase: st.phase || 'Generování se zastavilo chybou.',
         stepSub: '',
-        runMeta,
         stateClass: 'is-error',
       });
       showGenerationError({
-        stage: failedStage,
-        message: `Běh #${st.run_number || '?'} skončil stavem „${st.conclusion || 'failure'}“.`,
-        detail: [
-          st.failed_job ? `Job: ${st.failed_job}` : '',
-          st.failed_step ? `Krok: ${st.failed_step}` : '',
-          `Stav: ${st.status} / ${st.conclusion}`,
-        ]
-          .filter(Boolean)
-          .join('\n'),
-        runUrl: st.run_url || '',
+        stage: st.phase ? st.phase.replace(/^Generování se zastavilo ve fázi:\s*/i, '') : 'Příprava dnešního vydání',
+        message: 'Příprava dnešního přehledu se nedokončila.',
+        detail: st.detail || 'Došlo k dočasné chybě při generování dat nebo audia. Zkuste to prosím za pár minut znovu.',
+        stopPercent: failPct,
       });
       return;
     }
 
+    const serverPct = typeof st?.percent === 'number' ? st.percent : 15;
+    const nextCeiling = Math.min(96, Math.max(serverPct + 14, genDisplayPercent + 4));
+
     setGenerationProgressUi({
-      percent: st?.percent ?? 15,
-      phase: st?.phase || 'Generuji briefing a audio…',
-      stepSub,
-      runMeta,
+      percent: serverPct,
+      ceiling: nextCeiling,
+      phase: st?.phase || 'Generuji dnešní přehled a audio…',
+      stepSub: st?.detail || '',
     });
 
     genPollTimer = setTimeout(pollOnce, 5000);
   };
 
-  genPollTimer = setTimeout(pollOnce, inLocalCooldown ? 300 : 3500);
+  genPollTimer = setTimeout(pollOnce, inLocalCooldown ? 300 : 3000);
 }
 
-/* ==================== RYCHLÝ PRŮVODCE PŘI PRVNÍM OTEVŘENÍ (4 KROKY) ==================== */
+/* ==================== INTERAKTIVNÍ SPOTLIGHT PRŮVODCE (5 KROKŮ) ==================== */
 
-function renderOnboardingStep() {
-  const step = ONBOARDING_STEPS[onboardingStepIndex] || ONBOARDING_STEPS[0];
-  const isFirst = onboardingStepIndex === 0;
-  const isLast = onboardingStepIndex === ONBOARDING_STEPS.length - 1;
+function getCoachTargetElement(step) {
+  let el = step.target ? document.querySelector(step.target) : null;
+  if (!el || el.hidden || el.getBoundingClientRect().height < 4) {
+    el = step.fallbackTarget ? document.querySelector(step.fallbackTarget) : null;
+  }
+  return el;
+}
 
-  const badgeEl = document.getElementById('onb-step-badge');
-  const dotsEl = document.getElementById('onb-dots');
-  const iconEl = document.getElementById('onb-icon');
-  const titleEl = document.getElementById('onb-title');
-  const textEl = document.getElementById('onb-text');
-  const prevBtn = document.getElementById('btn-onb-prev');
-  const settingsBtn = document.getElementById('btn-onb-go-settings');
-  const nextBtn = document.getElementById('btn-onb-next');
+function updateCoachSpotlightLayout() {
+  if (!coachOpen) return;
+  const step = COACH_STEPS[coachStepIndex];
+  if (!step) return;
 
-  if (badgeEl) badgeEl.textContent = `${onboardingStepIndex + 1} / ${ONBOARDING_STEPS.length}`;
+  const target = getCoachTargetElement(step);
+  const topMask = document.getElementById('coach-mask-top');
+  const bottomMask = document.getElementById('coach-mask-bottom');
+  const leftMask = document.getElementById('coach-mask-left');
+  const rightMask = document.getElementById('coach-mask-right');
+  const ring = document.getElementById('coach-ring');
+  const bubble = document.getElementById('coach-bubble');
+  if (!topMask || !bottomMask || !leftMask || !rightMask || !ring || !bubble) return;
+
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const pad = step.pad ?? 6;
+
+  let left = Math.round(vw * 0.1);
+  let top = Math.round(vh * 0.2);
+  let right = Math.round(vw * 0.9);
+  let bottom = Math.round(vh * 0.45);
+
+  if (target) {
+    const r = target.getBoundingClientRect();
+    left = Math.max(6, Math.round(r.left - pad));
+    right = Math.min(vw - 6, Math.round(r.right + pad));
+    top = Math.round(r.top - pad);
+    bottom = Math.round(r.bottom + pad);
+
+    if (step.clampInsideSafeArea) {
+      const topbarH = document.querySelector('.topbar')?.getBoundingClientRect().height || 60;
+      const miniPlayer = document.getElementById('mini-player');
+      const miniRect = miniPlayer ? miniPlayer.getBoundingClientRect() : null;
+      const safeTop = Math.round(topbarH + 6);
+      const safeBottom = miniRect ? Math.round(miniRect.top - 8) : vh - 160;
+      top = Math.max(safeTop, top);
+      bottom = Math.min(safeBottom, bottom);
+      if (bottom - top < 84) {
+        bottom = Math.min(vh - 80, top + 120);
+      }
+    } else {
+      top = Math.max(4, top);
+      bottom = Math.min(vh - 4, bottom);
+    }
+  }
+
+  const width = Math.max(40, right - left);
+  const height = Math.max(36, bottom - top);
+
+  topMask.style.top = '0px';
+  topMask.style.left = '0px';
+  topMask.style.width = `${vw}px`;
+  topMask.style.height = `${top}px`;
+
+  bottomMask.style.top = `${top + height}px`;
+  bottomMask.style.left = '0px';
+  bottomMask.style.width = `${vw}px`;
+  bottomMask.style.height = `${Math.max(0, vh - (top + height))}px`;
+
+  leftMask.style.top = `${top}px`;
+  leftMask.style.left = '0px';
+  leftMask.style.width = `${left}px`;
+  leftMask.style.height = `${height}px`;
+
+  rightMask.style.top = `${top}px`;
+  rightMask.style.left = `${left + width}px`;
+  rightMask.style.width = `${Math.max(0, vw - (left + width))}px`;
+  rightMask.style.height = `${height}px`;
+
+  ring.style.top = `${top}px`;
+  ring.style.left = `${left}px`;
+  ring.style.width = `${width}px`;
+  ring.style.height = `${height}px`;
+
+  // Umístění bubliny nad nebo pod zvýrazněný prvek (vždy uvnitř viewportu)
+  const bubbleRect = bubble.getBoundingClientRect();
+  const bubbleW = bubbleRect.width || Math.min(360, vw - 24);
+  const bubbleH = bubbleRect.height || 180;
+  const gap = 14;
+
+  const bottomLimit = step.isBottomNav
+    ? top - gap
+    : (document.getElementById('mini-player')?.getBoundingClientRect().top || vh) - 10;
+
+  const spaceBelow = bottomLimit - (top + height + gap);
+  const spaceAbove = top - gap - 12;
+
+  let bubbleTop;
+  if (!step.isBottomNav && spaceBelow >= bubbleH) {
+    bubbleTop = top + height + gap;
+  } else if (spaceAbove >= bubbleH) {
+    bubbleTop = top - bubbleH - gap;
+  } else {
+    bubbleTop = Math.max(12, Math.min(vh - bubbleH - 12, spaceBelow >= spaceAbove ? top + height + gap : 12));
+  }
+
+  const centerTargetX = left + width / 2;
+  const bubbleLeft = Math.max(12, Math.min(vw - bubbleW - 12, Math.round(centerTargetX - bubbleW / 2)));
+
+  bubble.style.top = `${Math.round(bubbleTop)}px`;
+  bubble.style.left = `${bubbleLeft}px`;
+}
+
+function scheduleCoachRelayout() {
+  if (!coachOpen) return;
+  if (coachRafId) cancelAnimationFrame(coachRafId);
+  coachRafId = requestAnimationFrame(() => {
+    coachRafId = 0;
+    updateCoachSpotlightLayout();
+  });
+}
+
+function showCoachStep(index) {
+  coachStepIndex = Math.max(0, Math.min(COACH_STEPS.length - 1, index));
+  const step = COACH_STEPS[coachStepIndex];
+  const isFirst = coachStepIndex === 0;
+  const isLast = coachStepIndex === COACH_STEPS.length - 1;
+
+  if (step.tab) {
+    switchTab(step.tab);
+  }
+
+  const badgeEl = document.getElementById('coach-step-badge');
+  const dotsEl = document.getElementById('coach-dots');
+  const titleEl = document.getElementById('coach-title');
+  const textEl = document.getElementById('coach-text');
+  const prevBtn = document.getElementById('btn-coach-prev');
+  const nextBtn = document.getElementById('btn-coach-next');
+
+  if (badgeEl) badgeEl.textContent = `${coachStepIndex + 1} / ${COACH_STEPS.length}`;
   if (dotsEl) {
     Array.from(dotsEl.children).forEach((dot, idx) => {
-      dot.classList.toggle('active', idx <= onboardingStepIndex);
+      dot.classList.toggle('active', idx <= coachStepIndex);
     });
   }
-  if (iconEl) iconEl.innerHTML = step.icon;
   if (titleEl) titleEl.textContent = step.title;
   if (textEl) textEl.textContent = step.text;
   if (prevBtn) prevBtn.hidden = isFirst;
-  if (settingsBtn) settingsBtn.hidden = !isLast;
   if (nextBtn) nextBtn.textContent = isLast ? 'Hotovo' : 'Další';
+
+  if (step.scrollToBottom) {
+    const scrollEl = step.scrollTarget ? document.querySelector(step.scrollTarget) : null;
+    if (scrollEl) {
+      scrollEl.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    } else {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+    }
+  } else if (step.scrollTarget) {
+    const scrollEl = document.querySelector(step.scrollTarget);
+    if (scrollEl) {
+      const topbarH = document.querySelector('.topbar')?.getBoundingClientRect().height || 62;
+      const y = scrollEl.getBoundingClientRect().top + window.scrollY - topbarH - 12;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    }
+  } else {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  updateCoachSpotlightLayout();
+  setTimeout(updateCoachSpotlightLayout, 140);
+  setTimeout(updateCoachSpotlightLayout, 380);
 }
 
-function closeOnboarding({ goToSettings = false } = {}) {
-  const chk = document.getElementById('chk-onb-dont-show');
+function closeCoach({ returnToToday = false } = {}) {
+  const chk = document.getElementById('chk-coach-dont-show');
   if (chk && chk.checked) {
     try {
-      localStorage.setItem(ONBOARDING_DISMISSED_KEY, '1');
+      localStorage.setItem(COACH_DISMISSED_KEY, '1');
     } catch {
       // ignore
     }
   }
-  closeModalById('onboarding-modal');
-  if (goToSettings) {
-    switchTab('settings');
+  coachOpen = false;
+  window.removeEventListener('resize', scheduleCoachRelayout);
+  window.removeEventListener('scroll', scheduleCoachRelayout, true);
+  const root = document.getElementById('coach-root');
+  if (root) root.hidden = true;
+  if (returnToToday) {
+    switchTab('today');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }
 
-function maybeShowOnboarding() {
+function maybeShowCoach() {
   try {
-    if (localStorage.getItem(ONBOARDING_DISMISSED_KEY) === '1') return;
+    if (localStorage.getItem(COACH_DISMISSED_KEY) === '1') return;
   } catch {
     return;
   }
-  const modal = document.getElementById('onboarding-modal');
-  if (!modal) return;
+  const root = document.getElementById('coach-root');
+  if (!root) return;
 
-  onboardingStepIndex = 0;
-  const chk = document.getElementById('chk-onb-dont-show');
+  coachOpen = true;
+  const chk = document.getElementById('chk-coach-dont-show');
   if (chk) chk.checked = true;
-  renderOnboardingStep();
-  modal.hidden = false;
-  document.body.style.overflow = 'hidden';
+  root.hidden = false;
+
+  window.addEventListener('resize', scheduleCoachRelayout);
+  window.addEventListener('scroll', scheduleCoachRelayout, true);
+  showCoachStep(0);
 }
 
 /* ==================== BREAKING NEWS PROUŽEK (DO 12 HODIN) ==================== */
@@ -1843,13 +2082,7 @@ function bindModalEvents() {
 
   document.querySelectorAll('.sheet-backdrop').forEach((backdrop) => {
     backdrop.addEventListener('click', (e) => {
-      if (e.target === backdrop) {
-        if (backdrop.id === 'onboarding-modal') {
-          closeOnboarding();
-        } else {
-          closeModalById(backdrop.id);
-        }
-      }
+      if (e.target === backdrop) closeModalById(backdrop.id);
     });
   });
 
@@ -1866,28 +2099,21 @@ function bindModalEvents() {
     if (!lastGenErrorReport) return;
     try {
       await navigator.clipboard.writeText(lastGenErrorReport);
-      showToast('Detail chyby zkopírován do schránky');
+      showToast('Diagnostika zkopírována do schránky');
     } catch {
       showToast('Nepodařilo se zkopírovat – označte text v okně');
     }
   });
 
-  document.getElementById('btn-onb-skip')?.addEventListener('click', () => closeOnboarding());
-  document.getElementById('btn-onb-prev')?.addEventListener('click', () => {
-    if (onboardingStepIndex > 0) {
-      onboardingStepIndex -= 1;
-      renderOnboardingStep();
-    }
+  document.getElementById('btn-coach-skip')?.addEventListener('click', () => closeCoach({ returnToToday: true }));
+  document.getElementById('btn-coach-prev')?.addEventListener('click', () => {
+    if (coachStepIndex > 0) showCoachStep(coachStepIndex - 1);
   });
-  document.getElementById('btn-onb-go-settings')?.addEventListener('click', () => {
-    closeOnboarding({ goToSettings: true });
-  });
-  document.getElementById('btn-onb-next')?.addEventListener('click', () => {
-    if (onboardingStepIndex < ONBOARDING_STEPS.length - 1) {
-      onboardingStepIndex += 1;
-      renderOnboardingStep();
+  document.getElementById('btn-coach-next')?.addEventListener('click', () => {
+    if (coachStepIndex < COACH_STEPS.length - 1) {
+      showCoachStep(coachStepIndex + 1);
     } else {
-      closeOnboarding();
+      closeCoach({ returnToToday: false });
     }
   });
 
@@ -1896,8 +2122,7 @@ function bindModalEvents() {
       closeModalById('chart-modal');
       closeModalById('opportunity-modal');
       closeModalById('generate-modal');
-      const onb = document.getElementById('onboarding-modal');
-      if (onb && !onb.hidden) closeOnboarding();
+      if (coachOpen) closeCoach({ returnToToday: false });
     }
   });
 }
@@ -2051,9 +2276,10 @@ function init() {
     refreshPushUi();
   });
 
-  fetchAndShowLatest();
+  fetchAndShowLatest().finally(() => {
+    setTimeout(() => maybeShowCoach(), 260);
+  });
   refreshBreakingBanner();
-  maybeShowOnboarding();
 }
 
 init();

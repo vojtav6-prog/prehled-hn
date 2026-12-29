@@ -69,9 +69,25 @@ jobs:
       - name: Generování chybějících ukázek hlasů Antonín (edge-tts)
         run: python backend/generate_voice_samples.py
 
-      - name: Vygenerování ranního briefingu, 2 MP3 Antonín, burzy + grafy, investiční příležitost a Web Push
+      - name: Stažení zpráv a tržních dat (burzy + grafy)
+        run: python backend/main.py --stage fetch
+
+      - name: Vygenerování ranního briefingu a investiční příležitosti
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          ARGS="--stage briefing"
+          if [ -n "${{ inputs.length }}" ]; then ARGS="$ARGS --length ${{ inputs.length }}"; fi
+          python backend/main.py $ARGS
+
+      - name: Syntéza audia (2 varianty hlasu Antonín) a uložení vydání
+        run: |
+          ARGS="--stage audio"
+          if [ -n "${{ inputs.voice }}" ]; then ARGS="$ARGS --voice ${{ inputs.voice }}"; fi
+          python backend/main.py $ARGS
+
+      - name: Odeslání ranních Web Push notifikací
+        env:
           VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT || 'mailto:prehled-hn@example.com' }}
@@ -80,9 +96,7 @@ jobs:
           PUSH_SUBSCRIPTIONS: ${{ secrets.PUSH_SUBSCRIPTIONS }}
           APP_URL: ${{ vars.APP_URL || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
         run: |
-          ARGS=""
-          if [ -n "${{ inputs.voice }}" ]; then ARGS="$ARGS --voice ${{ inputs.voice }}"; fi
-          if [ -n "${{ inputs.length }}" ]; then ARGS="$ARGS --length ${{ inputs.length }}"; fi
+          ARGS="--stage notify"
           if [ "${{ inputs.skip_notify }}" = "true" ]; then ARGS="$ARGS --skip-notify"; fi
           python backend/main.py $ARGS
 

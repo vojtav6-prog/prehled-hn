@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'prehled-hn-shell-v10';
-const DATA_CACHE = 'prehled-hn-data-v10';
+const SHELL_CACHE = 'prehled-hn-shell-v11';
+const DATA_CACHE = 'prehled-hn-data-v11';
 
 const FALLBACK_SHELL_ASSETS = [
   './',

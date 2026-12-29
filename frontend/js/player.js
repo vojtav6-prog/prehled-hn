@@ -300,7 +300,7 @@ export class BriefingPlayer {
       if (this.seekEl) this.seekEl.value = '0';
       if (this.curTimeEl) this.curTimeEl.textContent = '0:00';
       if (this.durTimeEl) this.durTimeEl.textContent = '0:00';
-      if (this.chapterEl) this.chapterEl.textContent = 'Audio čeká na vygenerování v GitHub Actions';
+      if (this.chapterEl) this.chapterEl.textContent = 'Audio čeká na vygenerování';
       this.onAvailabilityChange?.(false);
       return;
     }
@@ -414,7 +414,7 @@ export class BriefingPlayer {
 
   togglePlay() {
     if (!this.audioAvailable) {
-      this.onToast?.('Audio soubor ještě nebyl vygenerován (spusťte workflow v GitHub Actions).');
+      this.onToast?.('Audio pro toto vydání zatím není vygenerováno.');
       return;
     }
     if (this.audio?.paused) {
