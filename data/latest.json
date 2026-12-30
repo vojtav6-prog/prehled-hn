@@ -1,11 +1,11 @@
 {
   "schema_version": 5,
   "is_live": true,
-  "date": "2026-12-29",
-  "display_date": "29.12.2026",
-  "generated_at": "2026-12-29T11:45:06.577160+01:00",
-  "edition_headline": "Přehled HN: Ceny bytů rostou, ČNB utahuje hypotéky a nová pravidla pro nemovitosti mění trh",
-  "edition_teaser": "Dnešní ranní briefing přináší hloubkový pohled na situaci na realitním trhu, zpřísňování hypotečních pravidel a nejnovější ekonomické události včetně návratu EET.",
+  "date": "2026-12-30",
+  "display_date": "30.12.2026",
+  "generated_at": "2026-12-30T09:19:12.810176+01:00",
+  "edition_headline": "Přehled HN: Ceny nemovitostí rostou, garážová stání lákají rekordní zájem a koruna oslabila",
+  "edition_teaser": "Sledujeme vývoj na realitním trhu, kde nejvíce zdražují garážová stání a developeři hlásí stabilní poptávku. Koruna má za sebou rok oslabení vůči dolaru a banky čelí kybernetickým výzvám.",
   "length_profile": "standard",
   "topic_weights": {
     "nemovitosti_stavba": 35,
@@ -14,7 +14,7 @@
     "investice_trhy": 15,
     "tech_ai": 10
   },
-  "spoken_word_count": 589,
+  "spoken_word_count": 662,
   "ai_model": "gemini-3.5-flash-lite",
   "sources_used": [
     "E15.cz",
@@ -30,8 +30,8 @@
   ],
   "articles_analyzed": 65,
   "markets": {
-    "as_of": "2026-12-29T11:45:11.284776+01:00",
-    "cnb_date": "28.12.2026",
+    "as_of": "2026-12-30T09:19:16.721577+01:00",
+    "cnb_date": "29.12.2026",
     "audio_excluded": true,
     "groups": [
       {
@@ -57,13 +57,12 @@
         "currency": "CZK",
         "decimals": 2,
         "default_pinned": true,
-        "price": 24.52,
-        "change_pct": 0.2,
-        "week_change_pct": 0.25,
+        "price": 24.545,
+        "change_pct": 0.1,
+        "week_change_pct": 0.16,
         "period_min": 24.26,
-        "period_max": 24.52,
+        "period_max": 24.55,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -127,10 +126,10 @@
           "2026-12-23",
           "2026-12-24",
           "2026-12-28",
-          "2026-12-29"
+          "2026-12-29",
+          "2026-12-30"
         ],
         "closes": [
-          24.383,
           24.419,
           24.413,
           24.45,
@@ -194,7 +193,8 @@
           24.431,
           24.443,
           24.432,
-          24.52
+          24.488,
+          24.545
         ]
       },
       {
@@ -206,13 +206,12 @@
         "currency": "CZK",
         "decimals": 2,
         "default_pinned": true,
-        "price": 22.963,
-        "change_pct": 0.21,
-        "week_change_pct": 0.31,
-        "period_min": 21.43,
-        "period_max": 22.96,
+        "price": 23.019,
+        "change_pct": 0.24,
+        "week_change_pct": 1.03,
+        "period_min": 21.52,
+        "period_max": 23.02,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -276,10 +275,10 @@
           "2026-12-23",
           "2026-12-24",
           "2026-12-28",
-          "2026-12-29"
+          "2026-12-29",
+          "2026-12-30"
         ],
         "closes": [
-          21.43,
           21.517,
           21.552,
           21.737,
@@ -343,7 +342,8 @@
           22.825,
           22.898,
           22.856,
-          22.963
+          22.945,
+          23.019
         ]
       },
       {
@@ -355,13 +355,12 @@
         "currency": "CZK",
         "decimals": 2,
         "default_pinned": false,
-        "price": 29.359,
-        "change_pct": 0.41,
-        "week_change_pct": 0.28,
-        "period_min": 28.42,
-        "period_max": 29.36,
+        "price": 29.416,
+        "change_pct": 0.19,
+        "week_change_pct": 0.5,
+        "period_min": 28.48,
+        "period_max": 29.42,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -425,10 +424,10 @@
           "2026-12-23",
           "2026-12-24",
           "2026-12-28",
-          "2026-12-29"
+          "2026-12-29",
+          "2026-12-30"
         ],
         "closes": [
-          28.416,
           28.479,
           28.577,
           28.675,
@@ -492,7 +491,8 @@
           29.208,
           29.174,
           29.222,
-          29.359
+          29.317,
+          29.416
         ]
       },
       {
@@ -505,12 +505,11 @@
         "decimals": 2,
         "default_pinned": false,
         "price": 26.553,
-        "change_pct": 0.36,
-        "week_change_pct": 0.54,
-        "period_min": 25.77,
+        "change_pct": 0.0,
+        "week_change_pct": 0.66,
+        "period_min": 25.78,
         "period_max": 26.76,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -574,10 +573,10 @@
           "2026-12-23",
           "2026-12-24",
           "2026-12-28",
-          "2026-12-29"
+          "2026-12-29",
+          "2026-12-30"
         ],
         "closes": [
-          25.77,
           25.802,
           25.78,
           26.164,
@@ -641,6 +640,7 @@
           26.393,
           26.459,
           26.494,
+          26.531,
           26.553
         ]
       },
@@ -653,13 +653,12 @@
         "currency": "USD",
         "decimals": 0,
         "default_pinned": true,
-        "price": 3603.6,
-        "change_pct": 0.01,
-        "week_change_pct": -0.89,
+        "price": 3572.9,
+        "change_pct": 0.24,
+        "week_change_pct": -0.95,
         "period_min": 3515.4,
         "period_max": 4216.3,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -722,10 +721,10 @@
           "2026-12-23",
           "2026-12-24",
           "2026-12-28",
-          "2026-12-29"
+          "2026-12-29",
+          "2026-12-30"
         ],
         "closes": [
-          4179.7,
           4186.7,
           4202.3,
           4162.3,
@@ -788,7 +787,8 @@
           3618.6,
           3646.7,
           3603.1,
-          3603.6
+          3564.2,
+          3572.9
         ]
       },
       {
@@ -800,13 +800,12 @@
         "currency": "USD",
         "decimals": 0,
         "default_pinned": true,
-        "price": 48314.2,
-        "change_pct": -1.33,
-        "week_change_pct": -1.78,
+        "price": 48584.2,
+        "change_pct": 1.15,
+        "week_change_pct": -2.55,
         "period_min": 43018.34,
         "period_max": 86480.3,
         "dates": [
-          "2026-10-26",
           "2026-10-27",
           "2026-10-28",
           "2026-10-29",
@@ -870,10 +869,10 @@
           "2026-12-26",
           "2026-12-27",
           "2026-12-28",
-          "2026-12-29"
+          "2026-12-29",
+          "2026-12-30"
         ],
         "closes": [
-          80006.656,
           80805.078,
           81267.586,
           77775.109,
@@ -937,7 +936,8 @@
           49297.645,
           49236.988,
           48965.031,
-          48314.18
+          48033.078,
+          48584.199
         ]
       },
       {
@@ -949,16 +949,16 @@
         "currency": "pts",
         "decimals": 1,
         "default_pinned": true,
-        "price": 7515.8,
+        "price": 7490.6,
         "change_pct": null,
         "week_change_pct": null,
-        "period_min": 7515.76,
-        "period_max": 7515.76,
+        "period_min": 7490.65,
+        "period_max": 7490.65,
         "dates": [
-          "2026-12-29"
+          "2026-12-30"
         ],
         "closes": [
-          7515.76
+          7490.65
         ]
       },
       {
@@ -970,13 +970,12 @@
         "currency": "CZK",
         "decimals": 1,
         "default_pinned": true,
-        "price": 1300.0,
-        "change_pct": 0.31,
-        "week_change_pct": -0.08,
+        "price": 1284.0,
+        "change_pct": -0.93,
+        "week_change_pct": -1.31,
         "period_min": 1272.0,
         "period_max": 1390.0,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -1037,10 +1036,9 @@
           "2026-12-22",
           "2026-12-23",
           "2026-12-28",
-          "2026-12-29"
+          "2026-12-30"
         ],
         "closes": [
-          1342.0,
           1345.0,
           1343.0,
           1339.0,
@@ -1101,7 +1099,7 @@
           1276.0,
           1274.0,
           1296.0,
-          1300.0
+          1284.0
         ]
       },
       {
@@ -1119,7 +1117,6 @@
         "period_min": 924.5,
         "period_max": 1032.0,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -1180,10 +1177,9 @@
           "2026-12-22",
           "2026-12-23",
           "2026-12-28",
-          "2026-12-29"
+          "2026-12-30"
         ],
         "closes": [
-          1015.0,
           1012.0,
           1007.0,
           999.0,
@@ -1256,13 +1252,12 @@
         "currency": "CZK",
         "decimals": 1,
         "default_pinned": false,
-        "price": 2606.0,
-        "change_pct": 0.42,
-        "week_change_pct": 3.17,
+        "price": 2616.0,
+        "change_pct": 0.81,
+        "week_change_pct": 3.56,
         "period_min": 2465.0,
-        "period_max": 3007.0,
+        "period_max": 2977.0,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -1323,10 +1318,9 @@
           "2026-12-22",
           "2026-12-23",
           "2026-12-28",
-          "2026-12-29"
+          "2026-12-30"
         ],
         "closes": [
-          3007.0,
           2977.0,
           2855.0,
           2775.0,
@@ -1387,7 +1381,7 @@
           2563.0,
           2575.0,
           2595.0,
-          2606.0
+          2616.0
         ]
       },
       {
@@ -1399,13 +1393,12 @@
         "currency": "CZK",
         "decimals": 1,
         "default_pinned": true,
-        "price": 183.6,
-        "change_pct": 2.0,
-        "week_change_pct": 1.66,
+        "price": 183.0,
+        "change_pct": 1.67,
+        "week_change_pct": 1.33,
         "period_min": 173.4,
         "period_max": 196.2,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -1466,10 +1459,9 @@
           "2026-12-22",
           "2026-12-23",
           "2026-12-28",
-          "2026-12-29"
+          "2026-12-30"
         ],
         "closes": [
-          188.1,
           185.9,
           186.1,
           184.0,
@@ -1530,7 +1522,7 @@
           182.4,
           182.7,
           180.0,
-          183.6
+          183.0
         ]
       },
       {
@@ -1542,13 +1534,12 @@
         "currency": "CZK",
         "decimals": 1,
         "default_pinned": false,
-        "price": 805.0,
-        "change_pct": 1.13,
-        "week_change_pct": 4.55,
+        "price": 799.0,
+        "change_pct": 0.38,
+        "week_change_pct": 3.77,
         "period_min": 770.0,
-        "period_max": 877.0,
+        "period_max": 876.0,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -1609,10 +1600,9 @@
           "2026-12-22",
           "2026-12-23",
           "2026-12-28",
-          "2026-12-29"
+          "2026-12-30"
         ],
         "closes": [
-          877.0,
           876.0,
           859.0,
           862.0,
@@ -1673,7 +1663,7 @@
           809.0,
           800.0,
           796.0,
-          805.0
+          799.0
         ]
       },
       {
@@ -1691,7 +1681,6 @@
         "period_min": 490.0,
         "period_max": 514.0,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -1752,10 +1741,9 @@
           "2026-12-22",
           "2026-12-23",
           "2026-12-28",
-          "2026-12-29"
+          "2026-12-30"
         ],
         "closes": [
-          510.0,
           510.0,
           512.0,
           514.0,
@@ -1828,13 +1816,12 @@
         "currency": "CZK",
         "decimals": 0,
         "default_pinned": false,
-        "price": 16740.0,
-        "change_pct": 0.12,
-        "week_change_pct": 2.57,
+        "price": 16940.0,
+        "change_pct": 1.32,
+        "week_change_pct": 3.8,
         "period_min": 16120.0,
         "period_max": 18900.0,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -1895,10 +1882,9 @@
           "2026-12-22",
           "2026-12-23",
           "2026-12-28",
-          "2026-12-29"
+          "2026-12-30"
         ],
         "closes": [
-          18400.0,
           18200.0,
           17940.0,
           17980.0,
@@ -1959,7 +1945,7 @@
           16760.0,
           16640.0,
           16720.0,
-          16740.0
+          16940.0
         ]
       },
       {
@@ -1971,13 +1957,12 @@
         "currency": "pts",
         "decimals": 0,
         "default_pinned": true,
-        "price": 7419.0,
-        "change_pct": -0.16,
-        "week_change_pct": 1.61,
+        "price": 7393.4,
+        "change_pct": -0.34,
+        "week_change_pct": 0.6,
         "period_min": 6893.46,
         "period_max": 7818.93,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -2039,10 +2024,10 @@
           "2026-12-22",
           "2026-12-23",
           "2026-12-24",
-          "2026-12-28"
+          "2026-12-28",
+          "2026-12-29"
         ],
         "closes": [
-          7670.84,
           7651.54,
           7666.45,
           7722.72,
@@ -2104,7 +2089,8 @@
           7318.07,
           7378.44,
           7430.93,
-          7418.97
+          7418.97,
+          7393.4
         ]
       },
       {
@@ -2116,13 +2102,12 @@
         "currency": "USD",
         "decimals": 2,
         "default_pinned": true,
-        "price": 141.85,
-        "change_pct": 0.01,
-        "week_change_pct": 0.45,
+        "price": 140.11,
+        "change_pct": -1.23,
+        "week_change_pct": -0.94,
         "period_min": 119.22,
         "period_max": 239.24,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -2184,10 +2169,10 @@
           "2026-12-22",
           "2026-12-23",
           "2026-12-24",
-          "2026-12-28"
+          "2026-12-28",
+          "2026-12-29"
         ],
         "closes": [
-          227.21,
           228.38,
           230.86,
           233.95,
@@ -2249,7 +2234,8 @@
           134.93,
           140.81,
           141.83,
-          141.85
+          141.85,
+          140.11
         ]
       },
       {
@@ -2261,13 +2247,12 @@
         "currency": "USD",
         "decimals": 2,
         "default_pinned": false,
-        "price": 385.83,
-        "change_pct": -1.95,
-        "week_change_pct": -1.91,
+        "price": 384.24,
+        "change_pct": -0.41,
+        "week_change_pct": -1.86,
         "period_min": 343.69,
         "period_max": 424.76,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -2329,10 +2314,10 @@
           "2026-12-22",
           "2026-12-23",
           "2026-12-24",
-          "2026-12-28"
+          "2026-12-28",
+          "2026-12-29"
         ],
         "closes": [
-          352.84,
           354.81,
           354.11,
           370.59,
@@ -2394,7 +2379,8 @@
           392.16,
           394.02,
           393.52,
-          385.83
+          385.83,
+          384.24
         ]
       },
       {
@@ -2406,13 +2392,12 @@
         "currency": "USD",
         "decimals": 2,
         "default_pinned": true,
-        "price": 343.76,
-        "change_pct": -0.55,
-        "week_change_pct": 1.78,
+        "price": 343.4,
+        "change_pct": -0.1,
+        "week_change_pct": 0.41,
         "period_min": 326.57,
         "period_max": 358.54,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -2474,10 +2459,10 @@
           "2026-12-22",
           "2026-12-23",
           "2026-12-24",
-          "2026-12-28"
+          "2026-12-28",
+          "2026-12-29"
         ],
         "closes": [
-          329.4,
           333.02,
           330.32,
           333.69,
@@ -2539,7 +2524,8 @@
           341.54,
           342.43,
           345.67,
-          343.76
+          343.76,
+          343.4
         ]
       },
       {
@@ -2551,13 +2537,12 @@
         "currency": "USD",
         "decimals": 2,
         "default_pinned": false,
-        "price": 463.73,
-        "change_pct": -0.62,
-        "week_change_pct": 2.56,
+        "price": 461.84,
+        "change_pct": -0.41,
+        "week_change_pct": 0.67,
         "period_min": 422.28,
         "period_max": 555.8,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -2619,10 +2604,10 @@
           "2026-12-22",
           "2026-12-23",
           "2026-12-24",
-          "2026-12-28"
+          "2026-12-28",
+          "2026-12-29"
         ],
         "closes": [
-          508.96,
           512.9,
           512.8,
           517.53,
@@ -2684,7 +2669,8 @@
           458.91,
           460.21,
           466.63,
-          463.73
+          463.73,
+          461.84
         ]
       },
       {
@@ -2696,13 +2682,12 @@
         "currency": "USD",
         "decimals": 2,
         "default_pinned": false,
-        "price": 274.04,
-        "change_pct": -0.06,
-        "week_change_pct": 3.65,
+        "price": 273.99,
+        "change_pct": -0.02,
+        "week_change_pct": 1.62,
         "period_min": 240.35,
         "period_max": 274.21,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -2764,10 +2749,10 @@
           "2026-12-22",
           "2026-12-23",
           "2026-12-24",
-          "2026-12-28"
+          "2026-12-28",
+          "2026-12-29"
         ],
         "closes": [
-          246.67,
           249.15,
           248.23,
           251.52,
@@ -2829,7 +2814,8 @@
           272.83,
           273.24,
           274.21,
-          274.04
+          274.04,
+          273.99
         ]
       },
       {
@@ -2841,13 +2827,12 @@
         "currency": "USD",
         "decimals": 2,
         "default_pinned": false,
-        "price": 290.16,
-        "change_pct": -0.94,
-        "week_change_pct": 2.72,
+        "price": 285.55,
+        "change_pct": -1.59,
+        "week_change_pct": -1.59,
         "period_min": 262.57,
         "period_max": 353.78,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -2909,10 +2894,10 @@
           "2026-12-22",
           "2026-12-23",
           "2026-12-24",
-          "2026-12-28"
+          "2026-12-28",
+          "2026-12-29"
         ],
         "closes": [
-          340.92,
           344.08,
           338.24,
           343.5,
@@ -2974,7 +2959,8 @@
           289.92,
           289.42,
           292.91,
-          290.16
+          290.16,
+          285.55
         ]
       },
       {
@@ -2986,13 +2972,12 @@
         "currency": "USD",
         "decimals": 2,
         "default_pinned": false,
-        "price": 729.11,
-        "change_pct": -1.06,
-        "week_change_pct": 2.34,
+        "price": 722.07,
+        "change_pct": -0.97,
+        "week_change_pct": -0.06,
         "period_min": 560.84,
         "period_max": 762.5,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -3054,10 +3039,10 @@
           "2026-12-22",
           "2026-12-23",
           "2026-12-24",
-          "2026-12-28"
+          "2026-12-28",
+          "2026-12-29"
         ],
         "closes": [
-          738.79,
           725.18,
           725.93,
           728.08,
@@ -3119,7 +3104,8 @@
           732.04,
           730.22,
           736.89,
-          729.11
+          729.11,
+          722.07
         ]
       },
       {
@@ -3131,13 +3117,12 @@
         "currency": "USD",
         "decimals": 2,
         "default_pinned": true,
-        "price": 1402.11,
-        "change_pct": 4.28,
-        "week_change_pct": -2.25,
+        "price": 1375.28,
+        "change_pct": -1.91,
+        "week_change_pct": -2.36,
         "period_min": 1247.01,
         "period_max": 1867.31,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -3199,10 +3184,10 @@
           "2026-12-22",
           "2026-12-23",
           "2026-12-24",
-          "2026-12-28"
+          "2026-12-28",
+          "2026-12-29"
         ],
         "closes": [
-          1834.39,
           1811.67,
           1808.49,
           1867.31,
@@ -3264,7 +3249,8 @@
           1350.0,
           1365.01,
           1344.54,
-          1402.11
+          1402.11,
+          1375.28
         ]
       },
       {
@@ -3276,13 +3262,12 @@
         "currency": "EUR",
         "decimals": 1,
         "default_pinned": false,
-        "price": 374.6,
-        "change_pct": -0.23,
-        "week_change_pct": 1.31,
+        "price": 372.1,
+        "change_pct": -0.89,
+        "week_change_pct": 0.64,
         "period_min": 357.7,
         "period_max": 418.65,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -3346,10 +3331,9 @@
           "2026-12-23",
           "2026-12-24",
           "2026-12-28",
-          "2026-12-29"
+          "2026-12-30"
         ],
         "closes": [
-          394.6,
           390.0,
           379.5,
           378.55,
@@ -3413,7 +3397,7 @@
           372.3,
           373.2,
           375.5,
-          374.65
+          372.15
         ]
       },
       {
@@ -3425,13 +3409,12 @@
         "currency": "USD",
         "decimals": 2,
         "default_pinned": false,
-        "price": 40.55,
-        "change_pct": 2.37,
-        "week_change_pct": 5.35,
+        "price": 40.31,
+        "change_pct": -0.59,
+        "week_change_pct": 5.69,
         "period_min": 37.32,
         "period_max": 42.18,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -3493,10 +3476,10 @@
           "2026-12-22",
           "2026-12-23",
           "2026-12-24",
-          "2026-12-28"
+          "2026-12-28",
+          "2026-12-29"
         ],
         "closes": [
-          38.31,
           37.91,
           37.4,
           37.32,
@@ -3558,7 +3541,8 @@
           38.77,
           39.28,
           39.61,
-          40.55
+          40.55,
+          40.31
         ]
       },
       {
@@ -3570,13 +3554,12 @@
         "currency": "EUR",
         "decimals": 1,
         "default_pinned": false,
-        "price": 863.5,
-        "change_pct": 1.52,
-        "week_change_pct": 11.22,
+        "price": 866.8,
+        "change_pct": 1.9,
+        "week_change_pct": 11.64,
         "period_min": 693.4,
         "period_max": 1090.2,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -3639,10 +3622,9 @@
           "2026-12-22",
           "2026-12-23",
           "2026-12-28",
-          "2026-12-29"
+          "2026-12-30"
         ],
         "closes": [
-          960.4,
           956.4,
           945.8,
           956.9,
@@ -3705,7 +3687,7 @@
           796.0,
           824.3,
           850.6,
-          863.5
+          866.8
         ]
       },
       {
@@ -3717,13 +3699,12 @@
         "currency": "USD",
         "decimals": 2,
         "default_pinned": false,
-        "price": 348.03,
-        "change_pct": -0.02,
-        "week_change_pct": -1.98,
+        "price": 342.59,
+        "change_pct": -1.56,
+        "week_change_pct": -4.32,
         "period_min": 317.41,
         "period_max": 485.8,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -3785,10 +3766,10 @@
           "2026-12-22",
           "2026-12-23",
           "2026-12-24",
-          "2026-12-28"
+          "2026-12-28",
+          "2026-12-29"
         ],
         "closes": [
-          456.94,
           456.19,
           459.2,
           472.78,
@@ -3850,7 +3831,8 @@
           347.09,
           349.85,
           348.11,
-          348.03
+          348.03,
+          342.59
         ]
       },
       {
@@ -3862,13 +3844,12 @@
         "currency": "USD",
         "decimals": 2,
         "default_pinned": false,
-        "price": 83.26,
-        "change_pct": -2.38,
-        "week_change_pct": -0.45,
+        "price": 81.68,
+        "change_pct": -1.9,
+        "week_change_pct": -3.59,
         "period_min": 81.08,
         "period_max": 111.37,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -3930,10 +3911,10 @@
           "2026-12-22",
           "2026-12-23",
           "2026-12-24",
-          "2026-12-28"
+          "2026-12-28",
+          "2026-12-29"
         ],
         "closes": [
-          107.74,
           107.54,
           107.45,
           105.85,
@@ -3995,7 +3976,8 @@
           84.65,
           85.12,
           85.29,
-          83.26
+          83.26,
+          81.68
         ]
       },
       {
@@ -4007,13 +3989,12 @@
         "currency": "HKD",
         "decimals": 1,
         "default_pinned": false,
-        "price": 55.7,
-        "change_pct": 1.27,
-        "week_change_pct": -1.07,
+        "price": 59.0,
+        "change_pct": 5.92,
+        "week_change_pct": 5.08,
         "period_min": 53.45,
-        "period_max": 75.75,
+        "period_max": 75.7,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-02",
           "2026-10-05",
@@ -4075,10 +4056,10 @@
           "2026-12-23",
           "2026-12-24",
           "2026-12-28",
-          "2026-12-29"
+          "2026-12-29",
+          "2026-12-30"
         ],
         "closes": [
-          75.75,
           75.6,
           73.9,
           74.1,
@@ -4140,7 +4121,8 @@
           56.55,
           57.0,
           55.0,
-          55.7
+          55.7,
+          59.0
         ]
       },
       {
@@ -4152,13 +4134,12 @@
         "currency": "USD",
         "decimals": 2,
         "default_pinned": false,
-        "price": 54.2,
-        "change_pct": -3.96,
-        "week_change_pct": -9.55,
+        "price": 53.67,
+        "change_pct": -0.99,
+        "week_change_pct": -12.19,
         "period_min": 45.42,
         "period_max": 75.06,
         "dates": [
-          "2026-09-29",
           "2026-09-30",
           "2026-10-01",
           "2026-10-02",
@@ -4220,10 +4201,10 @@
           "2026-12-22",
           "2026-12-23",
           "2026-12-24",
-          "2026-12-28"
+          "2026-12-28",
+          "2026-12-29"
         ],
         "closes": [
-          69.7,
           69.68,
           70.46,
           73.92,
@@ -4285,77 +4266,78 @@
           56.24,
           57.395,
           56.44,
-          54.205
+          54.205,
+          53.67
         ]
       }
     ],
     "notable_movers": [
       {
-        "id": "RHM",
-        "name": "Rheinmetall",
-        "symbol": "RHM.DE",
+        "id": "BYD",
+        "name": "BYD",
+        "symbol": "1211.HK",
         "group": "world",
-        "price": 863.5,
-        "currency": "EUR",
+        "price": 59.0,
+        "currency": "HKD",
         "decimals": 1,
-        "change_pct": 1.52,
-        "week_change_pct": 11.22,
-        "highlight_pct": 11.22,
-        "basis": "1T",
-        "reason": "Týdenní růst +11,22 %"
+        "change_pct": 5.92,
+        "week_change_pct": 5.08,
+        "highlight_pct": 5.92,
+        "basis": "1D",
+        "reason": "Denní skok +5,92 %"
       },
       {
         "id": "RKLB",
         "name": "Rocket Lab",
         "symbol": "RKLB",
         "group": "world",
-        "price": 54.2,
+        "price": 53.67,
         "currency": "USD",
         "decimals": 2,
-        "change_pct": -3.96,
-        "week_change_pct": -9.55,
-        "highlight_pct": -9.55,
+        "change_pct": -0.99,
+        "week_change_pct": -12.19,
+        "highlight_pct": -12.19,
         "basis": "1T",
-        "reason": "Týdenní pokles -9,55 %"
+        "reason": "Týdenní pokles -12,19 %"
       },
       {
-        "id": "ASML",
-        "name": "ASML",
-        "symbol": "ASML",
+        "id": "RHM",
+        "name": "Rheinmetall",
+        "symbol": "RHM.DE",
         "group": "world",
-        "price": 1402.11,
-        "currency": "USD",
-        "decimals": 2,
-        "change_pct": 4.28,
-        "week_change_pct": -2.25,
-        "highlight_pct": 4.28,
-        "basis": "1D",
-        "reason": "Denní skok +4,28 %"
+        "price": 866.8,
+        "currency": "EUR",
+        "decimals": 1,
+        "change_pct": 1.9,
+        "week_change_pct": 11.64,
+        "highlight_pct": 11.64,
+        "basis": "1T",
+        "reason": "Týdenní růst +11,64 %"
       }
     ],
     "currencies": [
       {
         "code": "EUR",
         "name": "EUR/CZK",
-        "rate": 24.52,
+        "rate": 24.545,
         "unit": "Kč",
-        "change_pct": 0.2,
+        "change_pct": 0.1,
         "source": "ČNB"
       },
       {
         "code": "USD",
         "name": "USD/CZK",
-        "rate": 22.963,
+        "rate": 23.019,
         "unit": "Kč",
-        "change_pct": 0.21,
+        "change_pct": 0.24,
         "source": "ČNB"
       },
       {
         "code": "GBP",
         "name": "GBP/CZK",
-        "rate": 29.359,
+        "rate": 29.416,
         "unit": "Kč",
-        "change_pct": 0.41,
+        "change_pct": 0.19,
         "source": "ČNB"
       },
       {
@@ -4363,7 +4345,7 @@
         "name": "CHF/CZK",
         "rate": 26.553,
         "unit": "Kč",
-        "change_pct": 0.36,
+        "change_pct": 0.0,
         "source": "ČNB"
       }
     ],
@@ -4371,9 +4353,9 @@
       {
         "symbol": "CEZ.PR",
         "name": "ČEZ",
-        "price": 1300.0,
+        "price": 1284.0,
         "currency": "CZK",
-        "change_pct": 0.31
+        "change_pct": -0.93
       },
       {
         "symbol": "KOMB.PR",
@@ -4385,23 +4367,23 @@
       {
         "symbol": "ERBAG.PR",
         "name": "Erste Group",
-        "price": 2606.0,
+        "price": 2616.0,
         "currency": "CZK",
-        "change_pct": 0.42
+        "change_pct": 0.81
       },
       {
         "symbol": "MONET.PR",
         "name": "Moneta",
-        "price": 183.6,
+        "price": 183.0,
         "currency": "CZK",
-        "change_pct": 2.0
+        "change_pct": 1.67
       },
       {
         "symbol": "COLT.PR",
         "name": "Colt CZ",
-        "price": 805.0,
+        "price": 799.0,
         "currency": "CZK",
-        "change_pct": 1.13
+        "change_pct": 0.38
       },
       {
         "symbol": "KOFOL.PR",
@@ -4413,28 +4395,29 @@
       {
         "symbol": "TABAK.PR",
         "name": "Philip Morris ČR",
-        "price": 16740.0,
+        "price": 16940.0,
         "currency": "CZK",
-        "change_pct": 0.12
+        "change_pct": 1.32
       }
     ]
   },
   "investment_opportunity": {
-    "name": "ČEZ",
-    "ticker": "CEZ.PR",
+    "name": "Erste Group Bank AG",
+    "ticker": "ERBAG.PR",
     "asset_type": "Akcie",
     "horizon": "1 rok",
-    "summary": "Akcie energetického gigantu ČEZ nabízejí silný fundament podpořený stabilní dividendovou politikou a dominantním postavením na trhu v prostředí vysokých cen energií.",
-    "thesis": "Společnost ČEZ zůstává páteří české energetiky s obrovským vlivem na tuzemský průmysl i domácnosti. V horizontu jednoho roku těží z robustní poptávky po elektřině, stabilních marží z výrobního segmentu a pokračujících debat o budoucí konsolidaci státní energetické infrastruktury. S ohledem na silnou rozvahu a schopnost generovat hotovost představuje atraktivní defenzivní aktivum.",
+    "summary": "Silná středoevropská bankovní skupina těží z robustní kapitálové přiměřenosti, stabilní úrokové marže a atraktivního dividendového výnosu, což ji činí stabilním pilířem pro 12měsíční horizont.",
+    "thesis": "Erste Group dlouhodobě prokazuje vysokou odolnost vůči makroekonomickým výkyvům ve středoevropském regionu. S ohledem na stabilizovanou úrokovou sazbu v regionu a silnou klientskou základnu v České republice, Rakousku a dalších zemích regionu má banka zajištěny stabilní provozní výnosy. Její silná pozice v retailovém i korporátním financování poskytuje investorům spolehlivou ochranu a atraktivní celkový výnos na horizontu jednoho roku.",
     "pros": [
-      "Silná pozice na trhu s elektřinou a stabilní provozní ziskovost.",
-      "Atraktivní dividendový výnos pro akcionáře.",
-      "Potenciální katalyzátory v podobě vládních kroků ohledně restrukturalizace firmy."
+      "Stabilní a silná pozice na klíčových trzích střední a východní Evropy.",
+      "Atraktivní dividendový výnos a solidní kapitálová přiměřenost.",
+      "Nízký podíl nesplácených úvěrů a kvalitní úvěrové portfólií.",
+      "Dobrá schopnost generovat hotovost i v prostředí mírně proměnlivých sazeb."
     ],
     "cons": [
-      "Riziko vládní regulace, mimořádných daní nebo cenových stropů.",
-      "Závislost na vývoji velkoobchodních cen elektřiny v Evropě.",
-      "Vysoké kapitálové výdaje na budoucí rozvoj energetické sítě a bezemisních zdrojů."
+      "Potenciální riziko zpomalení hospodářského růstu v regionu CEE.",
+      "Regulační tlaky a možné daňové zásahy do bankovního sektoru ze strany vlád.",
+      "Konkurenční tlak v oblasti digitálního bankovnictví a fintechů."
     ]
   },
   "audio": {
@@ -4443,202 +4426,197 @@
     "voice": "antonin",
     "tts_voice": "cs-CZ-AntoninNeural",
     "voice_label": "Antonín (mužský, svižný)",
-    "file": "data/audio/2026-12-29_antonin.mp3",
+    "file": "data/audio/2026-12-30_antonin.mp3",
     "latest_file": "data/audio/latest_antonin.mp3",
-    "duration_sec": 245.0,
-    "size_kb": 1435.5,
+    "duration_sec": 263.5,
+    "size_kb": 1543.9,
     "chapters": [
       {
         "id": "intro",
         "label": "Úvod",
         "start_sec": 0.0,
-        "end_sec": 19.39
+        "end_sec": 16.73
       },
       {
         "id": "nemovitosti_stavba",
         "label": "Nemovitosti a stavba",
-        "start_sec": 19.39,
-        "end_sec": 84.6
+        "start_sec": 16.73,
+        "end_sec": 89.5
       },
       {
         "id": "makro_politika",
         "label": "Makro a politika",
-        "start_sec": 84.6,
-        "end_sec": 129.12
+        "start_sec": 89.5,
+        "end_sec": 136.99
       },
       {
         "id": "byznys_firmy",
         "label": "Byznys a firmy",
-        "start_sec": 129.12,
-        "end_sec": 170.86
+        "start_sec": 136.99,
+        "end_sec": 183.29
       },
       {
         "id": "investice_trhy",
         "label": "Investice a trhy",
-        "start_sec": 170.86,
-        "end_sec": 208.82
+        "start_sec": 183.29,
+        "end_sec": 222.0
       },
       {
         "id": "tech_ai",
         "label": "Technologie a AI",
-        "start_sec": 208.82,
-        "end_sec": 237.0
+        "start_sec": 222.0,
+        "end_sec": 254.81
       },
       {
         "id": "outro",
         "label": "Závěr",
-        "start_sec": 237.0,
-        "end_sec": 244.99
+        "start_sec": 254.81,
+        "end_sec": 263.5
       }
     ],
     "variants": {
       "antonin": {
         "id": "antonin",
         "ready": true,
-        "file": "data/audio/2026-12-29_antonin.mp3",
+        "file": "data/audio/2026-12-30_antonin.mp3",
         "latest_file": "data/audio/latest_antonin.mp3",
         "tts_voice": "cs-CZ-AntoninNeural",
         "voice_label": "Antonín (mužský, svižný)",
         "short_label": "Antonín svižný",
         "rate": "+8%",
         "pitch": "+0Hz",
-        "duration_sec": 245.0,
-        "size_kb": 1435.5,
+        "duration_sec": 263.5,
+        "size_kb": 1543.9,
         "chapters": [
           {
             "id": "intro",
             "label": "Úvod",
             "start_sec": 0.0,
-            "end_sec": 19.39
+            "end_sec": 16.73
           },
           {
             "id": "nemovitosti_stavba",
             "label": "Nemovitosti a stavba",
-            "start_sec": 19.39,
-            "end_sec": 84.6
+            "start_sec": 16.73,
+            "end_sec": 89.5
           },
           {
             "id": "makro_politika",
             "label": "Makro a politika",
-            "start_sec": 84.6,
-            "end_sec": 129.12
+            "start_sec": 89.5,
+            "end_sec": 136.99
           },
           {
             "id": "byznys_firmy",
             "label": "Byznys a firmy",
-            "start_sec": 129.12,
-            "end_sec": 170.86
+            "start_sec": 136.99,
+            "end_sec": 183.29
           },
           {
             "id": "investice_trhy",
             "label": "Investice a trhy",
-            "start_sec": 170.86,
-            "end_sec": 208.82
+            "start_sec": 183.29,
+            "end_sec": 222.0
           },
           {
             "id": "tech_ai",
             "label": "Technologie a AI",
-            "start_sec": 208.82,
-            "end_sec": 237.0
+            "start_sec": 222.0,
+            "end_sec": 254.81
           },
           {
             "id": "outro",
             "label": "Závěr",
-            "start_sec": 237.0,
-            "end_sec": 244.99
+            "start_sec": 254.81,
+            "end_sec": 263.5
           }
         ]
       },
       "antonin_hlubsi": {
         "id": "antonin_hlubsi",
         "ready": true,
-        "file": "data/audio/2026-12-29_antonin_hlubsi.mp3",
+        "file": "data/audio/2026-12-30_antonin_hlubsi.mp3",
         "latest_file": "data/audio/latest_antonin_hlubsi.mp3",
         "tts_voice": "cs-CZ-AntoninNeural",
         "voice_label": "Antonín (hlubší, zpravodajský)",
         "short_label": "Antonín hlubší",
         "rate": "+5%",
         "pitch": "-4Hz",
-        "duration_sec": 252.0,
-        "size_kb": 1476.4,
+        "duration_sec": 271.0,
+        "size_kb": 1587.9,
         "chapters": [
           {
             "id": "intro",
             "label": "Úvod",
             "start_sec": 0.0,
-            "end_sec": 19.94
+            "end_sec": 17.21
           },
           {
             "id": "nemovitosti_stavba",
             "label": "Nemovitosti a stavba",
-            "start_sec": 19.94,
-            "end_sec": 87.0
+            "start_sec": 17.21,
+            "end_sec": 92.06
           },
           {
             "id": "makro_politika",
             "label": "Makro a politika",
-            "start_sec": 87.0,
-            "end_sec": 132.79
+            "start_sec": 92.06,
+            "end_sec": 140.9
           },
           {
             "id": "byznys_firmy",
             "label": "Byznys a firmy",
-            "start_sec": 132.79,
-            "end_sec": 175.73
+            "start_sec": 140.9,
+            "end_sec": 188.52
           },
           {
             "id": "investice_trhy",
             "label": "Investice a trhy",
-            "start_sec": 175.73,
-            "end_sec": 214.78
+            "start_sec": 188.52,
+            "end_sec": 228.34
           },
           {
             "id": "tech_ai",
             "label": "Technologie a AI",
-            "start_sec": 214.78,
-            "end_sec": 243.77
+            "start_sec": 228.34,
+            "end_sec": 262.08
           },
           {
             "id": "outro",
             "label": "Závěr",
-            "start_sec": 243.77,
-            "end_sec": 251.98
+            "start_sec": 262.08,
+            "end_sec": 271.01
           }
         ]
       }
     }
   },
-  "intro_audio": "Dobré ráno, je úterý 29. prosince 2026. Vítám vás u ranního ekonomického briefingu Přehled HN. Dnes se zaměříme na zásadní vývoj na tuzemském nemovitostním trhu, kde rostou nájmy i ceny bytů, a rozebereme si také kroky České národní banky, které komplikují dostupnost hypoték pro tisíce zájemců.",
-  "outro_audio": "Dnešní ranní briefing je u konce. Děkuji vám za pozornost, přji úspěšný a klidný den a na slyšenou u zítřejšího vydání.",
+  "intro_audio": "Vítá vás ranní ekonomický briefing Přehled HN. Dnes je středa 30. prosince roku 2026 a my se podíváme na klíčové události posledních hodin. Zaměříme se na situaci na realitním trhu, vývoj měnových kurzů i nejnovější trendy v oblasti financí a technologií.",
+  "outro_audio": "Děkujeme, že jste poslouchali ranní briefing Přehled HN. Přejeme vám úspěšný a klidný vstup do dnešního dne a na slyšenou u dalších zpráv.",
   "sections": [
     {
       "id": "nemovitosti_stavba",
       "weight": 35,
       "label": "Nemovitosti a stavba",
       "description": "Ceny bytů, hypotéky, nájmy, development, stavební náklady a územní plánování",
-      "headline": "Realitní trh pod tlakem: Nájmy rostou, hypotéky se zpřísňují a Prahu čekají velké projekty",
+      "headline": "Nemovitosti a stavba: Garážová stání trhají rekordy, developeři rozšiřují projekty",
       "summary_points": [
-        "Nájmy v Brně rostly rychleji než v Praze a investoři dále rozšiřují své rezidentní portfolio.",
-        "ČNB pokračuje v utahování hypotečních podmínek, což ohrožuje dostupnost vlastního bydlení až pro třetinu Čechů.",
-        "Praha mění územní plán kvůli stavbě nové filharmonie a developer řeší budoucnost pozemků po Transgasu."
+        "Od ledna do října meziročně nejvíce zdražila garážová stání a garáže v bytových domech.",
+        "Ceny bytů a domů nadále rostou, ale developeři přicházejí s novými projekty včetně Smíchov City.",
+        "V Praze se řeší jak otázka prázdných bytů, tak povolovací procesy pro Vltavskou filharmonii."
       ],
-      "text_body": "Tuzemský realitní trh prochází výraznou transformací. Zatímco poptávka po vlastním bydlení zůstává navzdory vyšším úrokovým sazben silná, protože lidé spěchají s pořízením úvěrů před dalším zdražováním, dostupnost financování se prudce zhoršuje. ČNB dále utahuje pravidla pro poskytování hypoték, což představuje špatnou zprávu pro zhruba třetinu potenciálních žadatelů.\n\nNa cenové mapě přitom sledujeme zajímavé regionální snahy. Nájmy v Brně v poslední době rostly dokonce rychleji než v hlavním městě, což přitahuje institucionální investory, jako je skupina Fidurock, která do svého fondu přidala desítky nových bytů na Moravě. Současně se rozhýbávají velké pražské projekty. Město schválilo změny územního plánu nutné pro stavbu nové budovy filharmonie a jasno je také o pozemcích po bývalém Transgasu, kde si developer po zvážení prodeje ponechal projekt pro vlastní výstavbu.",
-      "audio_script": "Dnešní hlavní téma se týká nemovitostí a stavebnictví, kde sledujeme velmi dynamický vývoj. Na tuzemském trhu s bydlením se mísí několik silných trendů. Na jedné straně lidé urychleně řeší nákup nemovitostí a berou si hypotéky v obavách z dalšího růstu úrokových sazeb, na druhé straně Česká národní banka dále utahuje své limity a pravidla pro poskytování úvěrů, což omezuje přístup k financování až pro třetinu zájemců. Výrazně se mění také dynamika nájemního bydlení, kde regiony jako Brno zaznamenávají rychlejší růst cen nájmů než samotná Praha. To motivuje investiční fondy k dalším akvizicím bytových portfolií. V hlavním městě se navíc posouvají kupředu klíčové urbanistické projekty. Město kvůli výstavbě dlouho připravované budovy filharmonie mění územní plán a developer definitivně rozhodl o osudu lukrativních pozemků po komplexu Transgas, kde po odmítnutí prodeje postaví vlastní komerční i rezidentní projekt. Tyto změny ukazují, že stavební a developerský trh se navzdory vyšším nákladům a složitému povolovacímu procesu dál adaptuje na novou ekonomickou realitu a investoři hledají stabilní hodnoty v cihlách a pozemcích.",
+      "text_body": "Realitní trh v České republice má za sebou zajímavý rok, v němž podle nejnovějších analýz meziročně nejvíce zdražila garážová stání a garáže, přičemž stabilně rostly i ceny bytů a rodinných domů. Nedostatek parkovacích kapacit ve velkých městech tlačí hodnotu těchto prostor nahoru a investoři v nich vidí zajímavou příležitost.\n\nDevelopeři přesto nezáleží ruce v klíně a připravují rozsáhlé projekty. Příkladem je pražský Smíchov City s miliardovými investicemi, kde se plánuje zahájení dalších etap výstavby. Na druhé straně se diskutuje o desítkách tisíc neobsazených bytů v metropoli a také o přípravách na stavební povolení pro Vltavskou filharmonii, které by mohlo být vydáno v průběhu příštího roku.\n\nZ pohledu kupujících a investorů to znamená, že vlastní bydlení zůstává finančně náročné a vyžaduje pečlivé plánování financování. Sleduje se také propojení bankovního sektoru s daty o nemovitostech, což může v budoucnu ovlivnit dostupnost a podmínky hypotečních úvěrů.",
+      "audio_script": "V dnešním hlavním tématu se podíváme na situaci na českém nemovitostním trhu, který přináší zajímavé pohyby napříč všemi segmenty. Podle aktuálních dat za letošní rok zaznamenala nejvýraznější meziroční nárůst ceny garážová stání a garáže, což odráží dlouhodobý nedostatek parkovacích míst v hustě obydlených oblastech a velkých městech. Současně pokračuje růst cen bytů a domů, a to navzdory tomu, že developeři hlásí stabilní zájem kupujících a připravují nové rozsáhlé projekty, jako je například pražské Smíchov City. Na trhu se nadále diskutuje také o otázce prázdných bytů v metropoli a o postupu u klíčových infrastrukturálních staveb, mezi které patří Vltavská filharmonie usilující o stavební povolení. Pro běžné střadatele a zájemce o vlastní bydlení to znamená, že pořízení nemovitosti i nadále vyžaduje silné vlastní zdroje a pečlivou přípravu. Banky a finanční instituce navíc zpřísňují pohled na financování a do hry vstupují i nové technologické a administrativní nástroje, které propojením dat o nemovitostech a hospodaření domácností ovlivňují schvalování hypoték. Výhled do příštího období tak ukazuje na stabilizaci v oblasti poptávky, ale také na přetrvávající tlak na stavební náklady a dostupnost bydlení, s čímž musí každý realitní investor i budoucí majitel bytu předem počítat.",
       "sources": [
         {
-          "title": "Nájmy v Brně rostly rychleji než v Praze",
-          "source": "E15.cz",
-          "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxObFk2Z0M1RHhEQ2hQeXRVNE1JQTNFU0VhdXhOUjFtQTdCZmc5TkpBTzhsVm9LNW9SSE81LXBfWVBEb1lrbjVJbVNaNE5wQnlJN2M5ZE1WTDZMZjBfUHdTQzZNNFlrcjRvX1E4SDBoQWdrbTVWTkQwZlB4QWVkN1VGd2d2RnVlUUkySkRtSFFSWUIxUDFOd0FrTUtBVGVBdVRNd3JXQ2pIZGdsTkpEWDZiZl95SlVVZG55ZXBHMlY5X1pwSVpnTVRxSkZIaGRPbkdE?oc=5"
+          "title": "Prázdných v bytů v Praze jsou desítky tisíc, míní expert. Nakupovala i ruská mafie",
+          "source": "HlídacíPes.org",
+          "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNZzRsUWpaZUs2c19teUJQYmlZQjhjdUE0U3NoOUYwZGJwaEl4SmtGNGFXdl84N2xZZlhqVno0eTFkMnlTUzExbFB6ajdRb2RWMGtBS3JSczVaSkxaSDBna01sZlBRRHFBNElIb2QyYUdjdjBLYXowTHg5WGQyOXBTYTF4WXJleTVVRmY4OURrb1JMZ21pLXRZM2dWd0FhdVhjYmkybTNxZw?oc=5"
         },
         {
-          "title": "ČNB dále utahuje hypotéky",
+          "title": "GALERIE: Projekt Smíchov City za 15 miliard se blíží: Chceme do roka stavět, říká developer",
           "source": "Blesk.cz",
-          "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQMlBPSjBUQ1ZNbDJ0X3laeFNyc0pzUEtocThEcXFMcVVEcjU4cHZSN3Y5V2pJcWlBS04xaFlTQnoyc2ZjSDhWTkZDMnR3ZnlucjBBN1V2NWxoX01xOHdrVkxhUE1aOGNzN1A5ZXg0R0FhQjdMRVo5ZXltU3dDdjBhVHZWNVRJbHlHc1hGb1BrTU81TE1KQ3MxS3REU25jSFd3bDBYeExKZkRZZFkyRk1Zd3ZTTmJ2Z1ZTRUJDUkhnMA?oc=5"
-        },
-        {
-          "title": "Co bude s pozemky po Transgasu",
-          "source": "Blesk.cz",
-          "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxQc3M4RTdfWFcxbWlFRkk0ZmxoYm9hTWdNZ2kwVkRBTXk5U25pc3UxeFRDZUxwQ0oxclZjaUpmMXV4QVVDcHpEVTFqN0dvZFNJYmota3dvb0toZlFMUEJOT2lNU3JFUDhrMFpfZ1VlQTA4LTVrOXdEMGtKSkltS2g0NUFtRUdSWmt3MDFBWXROb1E5Wkl2eUpwY0NTMjB5OEpJQlczVkdDa0RrUlpxNmNOeHpzTUxUSV84eWJjV0pYZFRFVmdheFJSNmhLWUQzS2FFcmNsRS0wQnJXUQ?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxOdUVxYmVSMEFRZ0ltYmZFLVY1OE9yUUZaaVdWbjJ4RVhkcXJDTjJVdzJDS1ZreXQxVUVxQmI1R2lwazE5blpQdVBJV3d6NkRDVmlfSkp2V1E1RXhRblI3Q200bFBxdEg5eG9qeExBREZLQm1sbEkzNjlOcGpzazJFX2FmbG90OHd4QkVhZ1JIdVk1VUIzNmZuUFJNcmcxaWxCMzZWQUtIaXpuZzRqSVFUQVgwRDNpYVZXcEluMWl4YlJsSnFXQXg1cV96Y0Z6bUVkLTg0?oc=5"
         }
       ]
     },
@@ -4647,29 +4625,24 @@
       "weight": 20,
       "label": "Makro a politika",
       "description": "Makroekonomie, ČNB, úrokové sazby, daně, rozpočet, EU",
-      "headline": "Nová pravidla pro podnikatele: Vrací se EET bez účtenek a mění se daňové zatížení",
+      "headline": "Makro a politika: Koruna oslabila k dolaru a stav půdního sucha se výrazně zlepšil",
       "summary_points": [
-        "Nová elektronická evidence tržeb začíná platit v pátek, tentokrát bez povinnosti tisknout papírové účtenky.",
-        "Vláda přejmenovává ministerstvo průmyslu a obchodu na ministerstvo hospodářství s cílem lépe koncentrovat hospodářskou politiku.",
-        "Finanční trhy i spotřebisté sledují pohyb cen paliv a energetické změny spojené s evropskými sankcemi."
+        "Česká měna v končícím roce oslabila vůči dolaru o jedenáct procent a k euru o procento.",
+        "Díky vydatným srážkám v listopadu a prosinci půdní sucho na území republiky téměř ustoupilo.",
+        "Cenové stropy pohonných hmot se mírně mění, nafta mírně zlevňuje a benzín naopak draží."
       ],
-      "text_body": "Česká ekonomika se na konci roku připravuje na řadu legislativních novinek. Od pátku začíná platit nová verze elektronické evidence tržeb, která sice opouští povinnost tisknout fyzické účtenky, ale nově dopadne i na bezhotovostní platby. Tato změna vyvolává mezi podnikateli řadu diskusí o administrativní zátěži.\n\nV politické rovině se odehrává reorganizace státní správy. Ministerstvo průmyslu a obchodu se oficiálně mění na ministerstvo hospodářství, čímž chce kabinet dosáhnout lepší koncentrace nástrojů pro podporu hospodářského růstu. Mezitím na energetické frontě pokračují pohyby kolem dodávek plynu a ropy, přičemž cenové stropy pohonných hmot v tuzemsku reagují na aktuální vývoj na komoditních trzích drobnými korekcemi.",
-      "audio_script": "V makroekonomické a politické oblasti dominují přípravy na nové legislativní podmínky pro podnikatele a domácnosti. Od nadcházejícího pátku začíná platit modernizovaná podoba elektronické evidence tržeb, která se obejde bez tisku papírových účtenek, avšak zaměří se i na bezhotovostní transakce. Vláda si od tohoto kroku slibuje větší transparentnost trhu. Současně dochází k institucionálním změnám, kdy se ministerstvo průmyslu a obchodu transformuje na ministerstvo hospodářství, což má zajistit efektivnější řízení ekonomického růstu pod jednou střechou. Na energetickém trhu pak rezonují dopady evropských omezení a přesměrování ruských dodávek zkapalněného plynu jinam, což nadále ovlivňuje strategické plánování firem i cenovou stabilitu v celém regionu střední Evropy.",
+      "text_body": "Na makroekonomické scéně byl rok 2026 poznamenán vývojem devizových trzích. Česká koruna vůči hlavním světovým měnám vesměs oslabovala, přičemž nejvýraznější pokles zaznamenala vůči americkému dolaru, kde ztráta dosáhla zhruba jedenácti procent. Vůči euru byl pohyb mírnější a činil přibližně jedno procento.\n\nPříznivější zprávy přicházejí z přírody a zemědělství. Srážkově normální listopad a vlhčí prosinec zcela zvrátily dlouhodobý stav půdního sucha. Na drtivé většině území České republiky je nyní v půdě dostatek vláhy a přehrady hlásí plnící se nádrže, což je dobrou zprávou pro nadcházející zemědělskou sezónu.\n\nV oblasti energetiky a dopravy se upravují cenové stropy pohonných hmot, kde nafta mírně zlevňuje, zatímco benzín zaznamenává drobný nárůst. Tyto drobné cenové výkyvy ovlivňují podnikové náklady v logistice a dopravě.",
+      "audio_script": "V makroekonomické části se podíváme na vývoj české měny a přírodních podmínek. Česká koruna má za sebou rok, během kterého vůči hlavním světovým měnám převážně oslabovala, přičemž k americkému dolaru klesla o více než jedenáct procent a k euru přibližně o jedno procento. Naopak pozitivní zprávy přináší situace s půdním suchem, které díky srážkově normálnímu listopadu a vlhkému prosinci na většině území republiky téměř vymizelo a vodní nádrže hlásí stabilní doplňování zásob. Tyto faktory mají přímý dopad na tuzemské zemědělství a spotřebitelské ceny potravin, které reagují na stabilizaci nákladů prvovýrobců. V oblasti dopravy a energetiky pak sledujeme mírné korekce cenových stropů pohonných hmot, kde nafta mírně klesá a benzín naopak drobně roste, což bezprostředně ovlivňuje firemní logistiku i každodenní výdaje řidičů.",
       "sources": [
         {
-          "title": "Nová EET začne platit v pátek",
-          "source": "ČTK",
-          "url": "https://www.ceskenoviny.cz/zpravy/nova-eet-zacne-platit-v-patek-od-predchozi-verze-se-bude-lisit/2920135?utm_source=rss&utm_medium=feed"
+          "title": "Koruna letos oslabila, k dolaru o 11 procent, k euru o procento",
+          "source": "ČTK České noviny",
+          "url": "https://www.ceskenoviny.cz/zpravy/koruna-letos-oslabila-k-dolaru-o-11-procent-k-euru-o-procento/2920551?utm_source=rss&utm_medium=feed"
         },
         {
-          "title": "Havlíček: Za přejmenováním ministerstva je koncentrace",
-          "source": "ČTK",
-          "url": "https://www.ceskenoviny.cz/zpravy/havlicek-za-prejmenovanim-ministerstva-je-koncentrace-hospodarske-politiky-/2919663?utm_source=rss&utm_medium=feed"
-        },
-        {
-          "title": "Rusko přesměruje dodávky LNG jinam",
-          "source": "ČTK",
-          "url": "https://www.ceskenoviny.cz/zpravy/rusko-kvuli-zakazu-dovozu-ruskeho-plynu-do-eu-presmeruje-dodavky-lng-jinam/2920219?utm_source=rss&utm_medium=feed"
+          "title": "Cenový strop na naftu o šest haléřů klesne, u benzinu se zvýší",
+          "source": "ČTK České noviny",
+          "url": "https://www.ceskenoviny.cz/zpravy/cenovy-strop-na-naftu-o-sest-haleru-klesne-u-benzinu-se-zvysi/2920283?utm_source=rss&utm_medium=feed"
         }
       ]
     },
@@ -4678,24 +4651,24 @@
       "weight": 20,
       "label": "Byznys a firmy",
       "description": "Hlavní zprávy z českého a světového byznysu a firem",
-      "headline": "Kofola prodává chorvatský byznys Mattoni a firmy čelí vlně kybernetických útoků",
+      "headline": "Byznys a firmy: Nadprodukce snížila ceny whisky a banky řeší kybernetickou bezpečností",
       "summary_points": [
-        "Kofola se po deseti letech zbavuje ztrátové značky Studenac v Chorvatsku, kterou přebírá konkurenční Mattoni.",
-        "Několik finančních institucí včetně Zásilkovny, Patrie či platformy Donio hlásí kybernetické útoky a úniky dat.",
-        "Automobilový sektor řeší výzvy v čele s Volvem a přípravami na nadcházející bruselský autosalon."
+        "Ceny prémiové whisky klesají kvůli slábnoucí poptávce a velkým zásobám zrajícího alkoholu.",
+        "České bankovní instituce čelí na konci roku vlně kyberútoků a výpadkům platebních bran.",
+        "Celosvětový trh zastiňují také změny ve vinařství a stabilizace cen v oblasti potravin."
       ],
-      "text_body": "V korporátním světě se odehrávají významné transakce. Nápojářská skupina Kofola se po deseti letech rozhodla ukončit angažmá v Chorvatsku a prodává dlouhodobě ztrátovou společnost Studenac konkurenční Mattoni. Pro Kofolu jde o krok ke konsolidaci portfolia a zaměření se na ziskovější trhy, zatímco Mattoni získá příležitost k dalšímu rozvoji na Jadranu.\n\nSektor služeb a logistiky mezitím řeší bezpečnostní rizika. Zásilkovna potvrdila únik osobních údajů zákazníků, kteří využili technickou podporu u výdejních Z-Boxů. Podobné incidenty hlásí i další platformy jako dárcovský web Donio nebo prodejce vstupenek GoOut, což podtrhuje nutnost masivních investic do kybernetické bezpečnosti.",
-      "audio_script": "V korporátním a firemním sektoru zaujala velká transakce na nápojovém trhu, kde se Kofola po deseti letech zbavuje svého dlouhodobě ztrátového chorvatského byznysu a přenechává ho konkurenční Mattoni. Tento krok umožní Kofole lépe optimalizovat náklady a soustředit se na jádrové trhy. Pozornost firem však poutá i oblast kybernetické bezpečnosti. Řada společností včetně Zásilkovny, Patria Finance nebo dárcovské platformy Donio čelila v posledních dnech útokům, které vedly k únikům některých klientských dat a nutnosti omezit část služeb. Tyto incidenty ukazují, že ochrana digitální infrastruktury je pro firmy v tuzemsku i v Evropě naprostou prioritou, která přímo ovlivňuje důvěru zákazníků a provozní stabilitu podnikání.",
+      "text_body": "Světový byznys přináší zajímavé trendy v oblasti luxusního zboží a komodit. Ceny kvalitní a prémiové whisky po letech neustálého růstu klesají. Za tímto vývojem stojí slábnoucí poptávka a velké zásoby zrajícího alkoholu, což zákazníkům přináší širší výběr a možnost pořídit starší lahve za výhodnější ceny.\n\nNa domácí scéně se finanční sektor potýká s technickými a bezpečnostními výzvami. České banky zasáhla na konci roku vlna kyberútoků a u některých institucí došlo k výpadkům platebních bran či dočasné nedostupnosti převodů z účtu na účet. Ochrana klientských dat a dodržování bezpečnostních pravidel se tak stávají naprostou prioritou.\n\nFirmy v maloobchodu a potravinářství mezitím řeší konkurenční boje a regulace, které ovlivňují jejich marže a obchodní strategii pro nadcházející rok.",
+      "audio_script": "V sekci byznys a firmy se zaměříme na zajímavé pohyby na trzích s luxusním zbožím a v bankovním sektoru. Ceny prémiové whisky letos výrazně klesají, protože výrobci doplácejí na nadprodukci a velké zásoby zrajícího alkoholu, což zákazníkům otevírá dveře k nákupu vzácných lahví za nižší ceny. Na domácí finanční scéně se mezitím banky potýkají s vlnou kyberútoků a technickými výpadky některých platebních bran, což ukazuje na kritickou důležitost robustního zabezpečení a dodržování vícefaktorového ověřování. Tyto události připomínají firmám i spotřebitelům, že digitální bezpečnost a rychlá adaptace na kybernetická rizika jsou klíčem k ochraně majetku. Do konce roku se navíc uzavírají účetní závěrky a podniky se připravují na legislativní i daňové změny, které vstoupí v platnost s novým rokem.",
       "sources": [
         {
-          "title": "Zásilkovně unikly údaje zákazníků",
+          "title": "Whisky ztrácí na ceně, výrobci doplácejí na nadprodukci. Vzácné lahve zlevňují i o desítky procent",
           "source": "E15.cz",
-          "url": "https://www.e15.cz/byznys/doprava-a-logistika/zasilkovne-unikly-udaje-zakazniku-utoky-hlasi-i-darcovsky-web-donio-nebo-prodejce-vstupenek-goout-1438416"
+          "url": "https://www.e15.cz/byznys/potraviny/whisky-ztraci-na-cene-vyrobci-doplaceji-na-nadprodukci-vzacne-lahve-zlevnuji-i-o-desitky-procent-1438438"
         },
         {
-          "title": "Řada firem čelí kybernetickým útokům",
-          "source": "ČTK",
-          "url": "https://www.ceskenoviny.cz/zpravy/rada-firem-celi-kybernetickym-utokum-jde-treba-o-patria-finance-ci-penta-bank/2920030?utm_source=rss&utm_medium=feed"
+          "title": "Platby z účtu na účet v rámci platebních bran u České spořitelny jsou nedostupné",
+          "source": "ČTK České noviny",
+          "url": "https://www.ceskenoviny.cz/zpravy/platby-z-uctu-na-ucet-v-ramci-platebnich-bran-u-ceske-sporitelny-jsou-nedostupne/2920547?utm_source=rss&utm_medium=feed"
         }
       ]
     },
@@ -4704,24 +4677,19 @@
       "weight": 15,
       "label": "Investice a trhy",
       "description": "Trendy na trzích, akcie, dluhopisy, strategické dopady",
-      "headline": "Pražská burza po svátcích mírně zpevnila, investoři sledují globální trhy a dluhy v cloudu",
+      "headline": "Investice a trhy: Kryptoměny mají za sebou náročný rok a korporace čelí geopolitice",
       "summary_points": [
-        "Pražská burza po vánočních prázdninách rostla, táhly ji zejména akcie ČEZu a zbrojovek.",
-        "Koruna v závěru roku mírně oslabila vůči euru i americkému dolaru.",
-        "Globální technologický sektor řeší rostoucí dluhy spojené s budováním infrastruktury pro umělou inteligenci."
+        "Trh s kryptoměnami prošel hlubokými ztrátami a jen zlomek aktiv zakončil rok v plusu.",
+        "Svět financí se střetává s rostoucím vlivem umělé inteligence a geopolitických regulací.",
+        "Investoři přehodnocují svá portfolia a zaměřují se na ověřená aktiva a reálnou hodnotu."
       ],
-      "text_body": "Domácí kapitálový trh vstoupil do povánočního období v pozitivní náladě. Pražská burza zaznamenala růst, podpořený silnou výkonností energetického gigantu ČEZ a titulů spojených s obranným průmyslem. Na devizovém trhu mezitím česká měna mírně ztratila pozice vůči hlavním světovým měnám, což odráží globální opatrnost investorů na konci roku.\n\nŠirší investiční prostředí se mezitím zaměřuje na strukturální výzvy v technologickém sektoru. Masivní investice do umělé inteligence a výpočetního výkonu vedou k nárůstu dluhů u poskytovatelů cloudových služeb, což analytici vnímají jako potenciální rizikový faktor pro nadcházející období.",
-      "audio_script": "Na finančních trzích převažuje klidná sváteční atmosféra s mírně pozitivním ozvěnou. Pražská burza po vánočních svátcích mírně zpevnila, přičemž hlavní růst táhly akcie energetické společnosti ČEZ a zbrojních firem. České měně se naopak příliš nedařilo a mírně oslabila vůči euru i dolaru. Globální investoři mezitím hodnotí vývoj v technologickém sektoru, kde masivní závody o budování infrastruktury pro umělou inteligenci přinášejí otázky ohledně zadlužení poskytovatelů cloudových služeb a rychlého stárnutí hardwaru. Tyto faktory nutí portfolio manažery k obezřetnému výběru aktiv s důrazem na reálnou ziskovost a silné fundamenty.",
+      "text_body": "Investiční trhy uzavírají rok s výraznou diverzifikací výsledků. Zatímco tradiční akciové indexy a vybraná aktiva držely stabilní pozice, kryptoměnový trh má za sebou období hlubokých ztrát. Ze stovky největších digitálních měn jich drtivá většina uzavřela rok v minusu, což ukazuje na očištění trhu od spekulativních bublin.\n\nGlobální finanční trhy zároveň čelí vlivu technologických inovací a geopolitických zásahů. Rychlost transakcí roste díky umělé inteligenci a blockchainu, ale regulační rámce a politická rozhodnutí určují, kam peníze skutečně mohou proudit.\n\nPro investory to znamená nutnost obezřetného přístupu, důraz na diverzifikaci a výběr aktiv s jasnými fundamenty namísto krátkodobých spekulací.",
+      "audio_script": "V investiční části se podíváme na uplynulý rok na trzích s digitálními aktivy a na celkové trendy ve financích. Kryptoměny mají za sebou období hlubokých ztrát, kdy drtivá většina projektů z top sta zaznamenala pokles hodnoty, což potvrzuje návrat investorů k obezřetnosti a reálným fundamentům. Svět financí se současně nachází na křižovatce, kde se střetává blesková rychlost transakcí poháněná technologiemi s přísnými geopolitickými a vládními regulacemi. Pro investory to představuje jasný signál k diverzifikaci portfolia, posílení pozic v defenzivních aktivech a pečlivému zvažování rizik v prostředí, které i v nadcházejícím roce přinese celou řadu změn a výzev.",
       "sources": [
         {
-          "title": "Pražská burza po vánočních svátcích rostla",
-          "source": "ČTK",
-          "url": "https://www.ceskenoviny.cz/zpravy/prazska-burza-po-vanocnich-svatcich-rostla-koruna-oslabila-vuci-euru-i-dolaru/2920347?utm_source=rss&utm_medium=feed"
-        },
-        {
-          "title": "AI rozjíždí investiční závody o výpočetní výkon",
-          "source": "Hospodářské noviny",
-          "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQZ3pxWmtBamFSOUNVNTJCUV9oR09FNVhGcmVNc2plOFQwRkQ0M1JRWEt5X3pqVW94cTU3Tlo5NlBBUFFSUWppZjdnMXByNVEzZ0dlbGxuSDUwWUltdGVzaUszYjZjMTQxTDBLTGhoOVNnVW1oaEdRZ3hRdGdONXBvMjl2NjVsOXdCbWdmaG5JWDZLRkVLSEdTVw?oc=5"
+          "title": "Kryptoměny mají za sebou rok hlubokých ztrát. Ze stovky největších jich rostlo jen osm",
+          "source": "E15.cz",
+          "url": "https://www.e15.cz/kryptomeny/kryptomeny-maji-za-sebou-rok-hlubokych-ztrat-ze-stovky-nejvetsich-jich-rostlo-jen-osm-1438440"
         }
       ]
     },
@@ -4730,24 +4698,19 @@
       "weight": 10,
       "label": "Technologie a AI",
       "description": "Technologie a AI s praktickým dopadem na práci a byznys",
-      "headline": "Technologický sektor pod drobnohledem: AI infrastruktura a kybernetická bezpečnost",
+      "headline": "Technologie a AI: Umělá inteligence mění bezpečnost dat a firemní procesy",
       "summary_points": [
-        "Rozvoj umělé inteligence naráží na finanční limity a nutnost obří kapitalizace cloudu.",
-        "Firmy v Česku i zahraničí čelí sílícím kybernetickým hrozbám a útokům na citlivá data.",
-        "Technologické firmy hledají rovnováhu mezi inovacemi a bezpečností zákaznických systémů."
+        "Nástup umělé inteligence vyžaduje nové postupy pro ochranu firemních i soukromých financí.",
+        "Bankovní a technologický sektor zavádějí pokročilé ověřovací mechanismy proti kybernetickým hrozbám.",
+        "Digitalizace a automatizace procesů se stávají standardem v každodenním podnikání."
       ],
-      "text_body": "Technologický sektor prochází fází střízlivění a důrazu na návratnost investic. Rychlý rozvoj umělé inteligence vyžaduje obří finanční prostředky na stavbu datových center a nákup čipů, což zatěžuje bilance technologických lídrů. Firmy musí řešit nejen efektivitu algoritmů, ale také fyzickou životnost hardwaru.\n\nV lokálním měřítku se ukazuje, že digitalizace přináší i stinnou stránku v podobě zranitelnosti systémů. Nedávné útoky na logistické a finanční platformy potvrzují, že investice do kybernetické bezpečnosti již nejsou pouhou položkou v rozpočtu, ale klíčem k přežití na trhu.",
-      "audio_script": "V oblasti technologií a umělé inteligence se pozornost soustředí na praktické dopady a bezpečnostní aspekty. Masivní investice do výpočetního výkonu sice ženou inovace kupředu, ale zároveň zatěžují rozpočty firem vysokými dluhy za hardware. V tuzemsku pak technologický ráz ovlivňují bezpečnostní incidenty a kybernetické útoky na významné portály, což ukazuje, že firmy musí vedle digitalizace radikálně posílit ochranu dat, aby ochránily své klienty i vlastní pověst.",
+      "text_body": "Technologický pokrok a rozvoj umělé inteligence přinášejí do firemního prostředí obrovské výhody v podobě efektivity, ale zároveň otevírají nové bezpečnostní vektory. Firmy i jednotlivci se musí učit chránit svá data a finanční aktiva před sofistikovanými útoky generovanými pomocí AI.\n\nFinanční instituce proto masivně investují do zabezpečení, šifrování a biometrických prvků. Schopnost bezpečně spravovat digitální identitu a transakce bude v roce 2027 rozhodujícím faktorem pro úspěch na trhu.",
+      "audio_script": "V závěrečné technologické rubrice se zaměříme na vliv umělé inteligence na bezpečnost a každodenní byznys. S tím, jak technologie a AI pronikají do všech sfér ekonomiky, roste význam kybernetické bezpečnosti a ochrany dat před novými typy hrozeb. Finanční instituce i korporace proto implementují pokročilé bezpečnostní protokoly a šifrování, které pomáhají chránit majetek klientů před sofistikovanými podvody. Investice do technologické odolnosti a vzdělávání zaměstnanců se tak stávají nezbytnou investicí do budoucí stability každého podniku.",
       "sources": [
         {
-          "title": "AI rozjíždí investiční závody o výpočetní výkon",
+          "title": "Jak ochránit své peníze ve světě útoků umělé inteligence? Pomůže těchto 8 kroků",
           "source": "Hospodářské noviny",
-          "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQZ3pxWmtBamFSOUNVNTJCUV9oR09FNVhGcmVNc2plOFQwRkQ0M1JRWEt5X3pqVW94cTU3Tlo5NlBBUFFSUWppZjdnMXByNVEzZ0dlbGxuSDUwWUltdGVzaUszYjZjMTQxTDBLTGhoOVNnVW1oaEdRZ3hRdGdONXBvMjl2NjVsOXdCbWdmaG5JWDZLRkVLSEdTVw?oc=5"
-        },
-        {
-          "title": "Zásilkovně unikly údaje zákazníků",
-          "source": "E15.cz",
-          "url": "https://www.e15.cz/byznys/doprava-a-logistika/zasilkovne-unikly-udaje-zakazniku-utoky-hlasi-i-darcovsky-web-donio-nebo-prodejce-vstupenek-goout-1438416"
+          "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQcW1VcEhicFhHcS1XTm5HR3c0UEdVWEh1T2ZHVDk0OEZmbjU5NzNKZ0ppcXBZQnVrWERtM0puZ3BiSFE5VGh6OEFnemk5Q0t2Y1Frek8xN3JHRW9JQWw0dmZVVURnVlpaMEdYYVh2RFJ4Uk5ieHMtbk0xY1I2U1RVcTZTMGE4bGttSTNfREtyRVZVRWFQSldRYlpCektudURJTm9laV9KUEswelFHeFd2RzdUcmU?oc=5"
         }
       ]
     }
