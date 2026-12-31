@@ -1,6 +1,17 @@
 {
-  "updated_at": "2026-12-30T14:16:31.448913+01:00",
+  "updated_at": "2026-12-31T13:03:24.240274+01:00",
   "editions": [
+    {
+      "date": "2026-12-31",
+      "display_date": "31.12.2026",
+      "edition_headline": "Silvestrovský ekonomický přehled: Realitní trh na křižovatce, drahé hypotéky a legislativní smršť pro rok 2027",
+      "edition_teaser": "Česká ekonomika končí rok 2026 sice v růstovém tempu, ale realitní trh a domácnosti naráží na limity vysokých úrokových sazeb a regulací. Od ledna navíc vstupuje v účinnost rozsáhlá novela téměř dvou stovek zákonů.",
+      "duration_sec": 286.0,
+      "voice_label": "Antonín (mužský, svižný)",
+      "voices_count": 2,
+      "has_audio": true,
+      "file": "data/archive/2026-12-31.json"
+    },
     {
       "date": "2026-12-30",
       "display_date": "30.12.2026",
