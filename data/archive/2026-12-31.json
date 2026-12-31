@@ -3,9 +3,9 @@
   "is_live": true,
   "date": "2026-12-31",
   "display_date": "31.12.2026",
-  "generated_at": "2026-12-31T12:59:43.767396+01:00",
-  "edition_headline": "Silvestrovský ekonomický přehled: Realitní trh na křižovatce, drahé hypotéky a legislativní smršť pro rok 2027",
-  "edition_teaser": "Česká ekonomika končí rok 2026 sice v růstovém tempu, ale realitní trh a domácnosti naráží na limity vysokých úrokových sazeb a regulací. Od ledna navíc vstupuje v účinnost rozsáhlá novela téměř dvou stovek zákonů.",
+  "generated_at": "2026-12-31T14:30:11.107690+01:00",
+  "edition_headline": "Stavební boom a drahé hypotéky v Česku: Jak se mění realitní trh a co přinese legislativní smršť",
+  "edition_teaser": "Tuzemský realitní trh zažívá rekordní prodeje i přes vysoké hypoteční sazby, zatímco nájmy prudce rostou. Od ledna navíc začíná masivní novoroční legislativní třesk.",
   "length_profile": "standard",
   "topic_weights": {
     "nemovitosti_stavba": 35,
@@ -14,7 +14,7 @@
     "investice_trhy": 15,
     "tech_ai": 10
   },
-  "spoken_word_count": 698,
+  "spoken_word_count": 573,
   "ai_model": "gemini-3.5-flash",
   "sources_used": [
     "E15.cz",
@@ -30,8 +30,8 @@
   ],
   "articles_analyzed": 65,
   "markets": {
-    "as_of": "2026-12-31T12:59:46.851078+01:00",
-    "cnb_date": "30.12.2026",
+    "as_of": "2026-12-31T14:30:18.213833+01:00",
+    "cnb_date": "31.12.2026",
     "audio_excluded": true,
     "groups": [
       {
@@ -57,11 +57,11 @@
         "currency": "CZK",
         "decimals": 2,
         "default_pinned": true,
-        "price": 24.49,
-        "change_pct": -0.22,
-        "week_change_pct": 0.23,
+        "price": 24.5,
+        "change_pct": 0.04,
+        "week_change_pct": 0.27,
         "period_min": 24.26,
-        "period_max": 24.49,
+        "period_max": 24.5,
         "dates": [
           "2026-10-01",
           "2026-10-02",
@@ -194,7 +194,7 @@
           24.432,
           24.488,
           24.483,
-          24.49
+          24.5
         ]
       },
       {
@@ -206,11 +206,11 @@
         "currency": "CZK",
         "decimals": 2,
         "default_pinned": true,
-        "price": 23.108,
-        "change_pct": 0.39,
-        "week_change_pct": 1.35,
+        "price": 23.159,
+        "change_pct": 0.22,
+        "week_change_pct": 1.43,
         "period_min": 21.52,
-        "period_max": 23.11,
+        "period_max": 23.16,
         "dates": [
           "2026-10-01",
           "2026-10-02",
@@ -343,7 +343,7 @@
           22.856,
           22.945,
           23.039,
-          23.108
+          23.159
         ]
       },
       {
@@ -355,11 +355,11 @@
         "currency": "CZK",
         "decimals": 2,
         "default_pinned": false,
-        "price": 29.347,
-        "change_pct": -0.23,
+        "price": 29.419,
+        "change_pct": 0.25,
         "week_change_pct": 0.65,
         "period_min": 28.48,
-        "period_max": 29.36,
+        "period_max": 29.42,
         "dates": [
           "2026-10-01",
           "2026-10-02",
@@ -492,7 +492,7 @@
           29.222,
           29.317,
           29.33,
-          29.347
+          29.419
         ]
       },
       {
@@ -504,9 +504,9 @@
         "currency": "CZK",
         "decimals": 2,
         "default_pinned": false,
-        "price": 26.59,
-        "change_pct": 0.14,
-        "week_change_pct": 0.63,
+        "price": 26.61,
+        "change_pct": 0.08,
+        "week_change_pct": 0.78,
         "period_min": 25.78,
         "period_max": 26.76,
         "dates": [
@@ -641,7 +641,7 @@
           26.494,
           26.531,
           26.543,
-          26.59
+          26.61
         ]
       },
       {
@@ -653,9 +653,9 @@
         "currency": "USD",
         "decimals": 0,
         "default_pinned": true,
-        "price": 3563.6,
-        "change_pct": 0.85,
-        "week_change_pct": -1.52,
+        "price": 3564.0,
+        "change_pct": 0.86,
+        "week_change_pct": -1.51,
         "period_min": 3515.4,
         "period_max": 4216.3,
         "dates": [
@@ -790,7 +790,7 @@
           3603.1,
           3564.2,
           3533.6,
-          3563.6
+          3564.0
         ]
       },
       {
@@ -802,9 +802,9 @@
         "currency": "USD",
         "decimals": 0,
         "default_pinned": true,
-        "price": 50999.1,
-        "change_pct": 2.12,
-        "week_change_pct": 3.45,
+        "price": 50829.4,
+        "change_pct": 1.78,
+        "week_change_pct": 3.11,
         "period_min": 43018.34,
         "period_max": 86480.3,
         "dates": [
@@ -939,7 +939,7 @@
           48965.031,
           48033.078,
           49938.203,
-          50999.129
+          50829.391
         ]
       },
       {
@@ -3296,9 +3296,9 @@
         "currency": "EUR",
         "decimals": 1,
         "default_pinned": false,
-        "price": 365.4,
-        "change_pct": -1.46,
-        "week_change_pct": -1.87,
+        "price": 367.4,
+        "change_pct": -0.89,
+        "week_change_pct": -1.3,
         "period_min": 357.7,
         "period_max": 418.65,
         "dates": [
@@ -3433,7 +3433,7 @@
           375.5,
           372.3,
           370.75,
-          365.35
+          367.45
         ]
       },
       {
@@ -4333,39 +4333,53 @@
         "highlight_pct": 9.03,
         "basis": "1T",
         "reason": "Týdenní růst +9,03 %"
+      },
+      {
+        "id": "USD",
+        "name": "USD/CZK",
+        "symbol": "USDCZK=X",
+        "group": "currencies_commodities",
+        "price": 23.159,
+        "currency": "CZK",
+        "decimals": 2,
+        "change_pct": 0.22,
+        "week_change_pct": 1.43,
+        "highlight_pct": 1.43,
+        "basis": "1T",
+        "reason": "Týdenní růst +1,43 %"
       }
     ],
     "currencies": [
       {
         "code": "EUR",
         "name": "EUR/CZK",
-        "rate": 24.49,
+        "rate": 24.5,
         "unit": "Kč",
-        "change_pct": -0.22,
+        "change_pct": 0.04,
         "source": "ČNB"
       },
       {
         "code": "USD",
         "name": "USD/CZK",
-        "rate": 23.108,
+        "rate": 23.159,
         "unit": "Kč",
-        "change_pct": 0.39,
+        "change_pct": 0.22,
         "source": "ČNB"
       },
       {
         "code": "GBP",
         "name": "GBP/CZK",
-        "rate": 29.347,
+        "rate": 29.419,
         "unit": "Kč",
-        "change_pct": -0.23,
+        "change_pct": 0.25,
         "source": "ČNB"
       },
       {
         "code": "CHF",
         "name": "CHF/CZK",
-        "rate": 26.59,
+        "rate": 26.61,
         "unit": "Kč",
-        "change_pct": 0.14,
+        "change_pct": 0.08,
         "source": "ČNB"
       }
     ],
@@ -4422,22 +4436,21 @@
     ]
   },
   "investment_opportunity": {
-    "name": "ASML Holding NV",
+    "name": "ASML Holding N.V.",
     "ticker": "ASML",
     "asset_type": "Akcie",
     "horizon": "1 rok",
-    "summary": "ASML je výhradním světovým dodavatelem EUV lithografických systémů nezbytných pro výrobu pokročilých čipů. Současný cyklický výkyv a dočasné oslabení ceny představují atraktivní vstupní bod pro roční horizont.",
-    "thesis": "Globální poptávka po výpočetním výkonu pro umělou inteligenci a datová centra nadále strukturálně roste. Společnost ASML drží absolutní monopol v klíčové technologii EUV lithografie, bez níž lídři jako TSMC, Intel či Samsung nemohou vyrábět čipy nejnovějších generací. Nedávný tlak na cenu akcií spojený s částečnými geopolitickými omezeními vývozu do Číny vytvořil valuační diskont vůči historickým průměrům. V horizontu 12 měsíců očekáváme náběh nové vlny kapitálových výdajů semiconductor výrobců a návrat k růstu marží.",
+    "summary": "ASML drží absolutní globální monopol v oblasti pokročilých litografických systémů EUV nezbytných pro výrobu moderních polovidičů. Nedávná korekce ceny akcie nabízí atraktivní vstupní příležitost před očekávanou vlnou obnovy investic v odvětví.",
+    "thesis": "Společnost ASML vykazuje mimořádně silnou příkopovou pozici jako jediný výrobce EUV litografických strojů na světě, bez kterých nelze vyrábět nejmodernější čipy pro AI, datová centra ani mobilní zařízení. Přestože trh v uplynulých měsících reagoval přecitlivěle na dočasné vývozní restrikce do Číny a krátkodobé výkyvy v objednávkách od TSMC či Intelu, střednědobý fundament zůstává vynikající. V horizontu jednoho roku očekáváme náběh dodávek nového standardu High-NA EUV a masivní investice světových sléváren do nových kapacit v USA a Evropě, což povede ke zpětnému růstu marží i ceny akcie.",
     "pros": [
-      "Absolutní monopolní postavení v technologii EUV lithografie pro nejmodernější čipy",
-      "Strukturální megatrend růstu investic do AI infrastruktury a datových center po celém světě",
-      "Vysoký stav nevyřízených objednávek (backlog) poskytující silnou viditelnost budoucích tržeb",
-      "Příznivější valuační násobek po nedávné korekci trhu"
+      "Absolutní technologický monopol v EUV litografii pro výrobu čipů pod 5nm.",
+      "Katalyzátor v podstatě garantované poptávky díky globální výstavbě fabů TSMC, Samsungu a Intelu v USA i Evropě.",
+      "Vysoká zisková marže a silný zpětný odkup vlastních akcií podporující růst zisku na akcii."
     ],
     "cons": [
-      "Geopolitické restrikce ze strany USA a EU omezující prodeje pokročilých zařízení na čínský trh",
-      "Vysoká koncentrace zákaznického kmene závislá na kapitálových plánech TSMC, Intelu a Samsungu",
-      "Riziko prodloužení cyklického útlumu v odvětví spotřební elektroniky"
+      "Riziko zpřísnění geopolitických sankcí ze strany USA omezující prodeje starších generací strojů do Číny.",
+      "Vysoké valuační násobky P/E, kvůli kterým je akcie náchylnější k makroekonomickým výkyvům.",
+      "Možné zpoždění v kapitálových výdajích klíčových odběratelů v případě zpomalení globální poptávky po elektronice."
     ]
   },
   "audio": {
@@ -4448,50 +4461,50 @@
     "voice_label": "Antonín (mužský, svižný)",
     "file": "data/audio/2026-12-31_antonin.mp3",
     "latest_file": "data/audio/latest_antonin.mp3",
-    "duration_sec": 286.0,
-    "size_kb": 1675.5,
+    "duration_sec": 246.9,
+    "size_kb": 1446.5,
     "chapters": [
       {
         "id": "intro",
         "label": "Úvod",
         "start_sec": 0.0,
-        "end_sec": 17.11
+        "end_sec": 18.26
       },
       {
         "id": "nemovitosti_stavba",
         "label": "Nemovitosti a stavba",
-        "start_sec": 17.11,
-        "end_sec": 101.3
+        "start_sec": 18.26,
+        "end_sec": 91.63
       },
       {
         "id": "makro_politika",
         "label": "Makro a politika",
-        "start_sec": 101.3,
-        "end_sec": 152.45
+        "start_sec": 91.63,
+        "end_sec": 140.83
       },
       {
         "id": "byznys_firmy",
         "label": "Byznys a firmy",
-        "start_sec": 152.45,
-        "end_sec": 206.06
+        "start_sec": 140.83,
+        "end_sec": 179.18
       },
       {
         "id": "investice_trhy",
         "label": "Investice a trhy",
-        "start_sec": 206.06,
-        "end_sec": 245.76
+        "start_sec": 179.18,
+        "end_sec": 215.06
       },
       {
         "id": "tech_ai",
         "label": "Technologie a AI",
-        "start_sec": 245.76,
-        "end_sec": 276.22
+        "start_sec": 215.06,
+        "end_sec": 237.48
       },
       {
         "id": "outro",
         "label": "Závěr",
-        "start_sec": 276.22,
-        "end_sec": 285.96
+        "start_sec": 237.48,
+        "end_sec": 246.86
       }
     ],
     "variants": {
@@ -4505,50 +4518,50 @@
         "short_label": "Antonín svižný",
         "rate": "+8%",
         "pitch": "+0Hz",
-        "duration_sec": 286.0,
-        "size_kb": 1675.5,
+        "duration_sec": 246.9,
+        "size_kb": 1446.5,
         "chapters": [
           {
             "id": "intro",
             "label": "Úvod",
             "start_sec": 0.0,
-            "end_sec": 17.11
+            "end_sec": 18.26
           },
           {
             "id": "nemovitosti_stavba",
             "label": "Nemovitosti a stavba",
-            "start_sec": 17.11,
-            "end_sec": 101.3
+            "start_sec": 18.26,
+            "end_sec": 91.63
           },
           {
             "id": "makro_politika",
             "label": "Makro a politika",
-            "start_sec": 101.3,
-            "end_sec": 152.45
+            "start_sec": 91.63,
+            "end_sec": 140.83
           },
           {
             "id": "byznys_firmy",
             "label": "Byznys a firmy",
-            "start_sec": 152.45,
-            "end_sec": 206.06
+            "start_sec": 140.83,
+            "end_sec": 179.18
           },
           {
             "id": "investice_trhy",
             "label": "Investice a trhy",
-            "start_sec": 206.06,
-            "end_sec": 245.76
+            "start_sec": 179.18,
+            "end_sec": 215.06
           },
           {
             "id": "tech_ai",
             "label": "Technologie a AI",
-            "start_sec": 245.76,
-            "end_sec": 276.22
+            "start_sec": 215.06,
+            "end_sec": 237.48
           },
           {
             "id": "outro",
             "label": "Závěr",
-            "start_sec": 276.22,
-            "end_sec": 285.96
+            "start_sec": 237.48,
+            "end_sec": 246.86
           }
         ]
       },
@@ -4562,84 +4575,84 @@
         "short_label": "Antonín hlubší",
         "rate": "+5%",
         "pitch": "-4Hz",
-        "duration_sec": 294.1,
-        "size_kb": 1723.1,
+        "duration_sec": 253.9,
+        "size_kb": 1487.8,
         "chapters": [
           {
             "id": "intro",
             "label": "Úvod",
             "start_sec": 0.0,
-            "end_sec": 17.59
+            "end_sec": 18.79
           },
           {
             "id": "nemovitosti_stavba",
             "label": "Nemovitosti a stavba",
-            "start_sec": 17.59,
-            "end_sec": 104.18
+            "start_sec": 18.79,
+            "end_sec": 94.27
           },
           {
             "id": "makro_politika",
             "label": "Makro a politika",
-            "start_sec": 104.18,
-            "end_sec": 156.79
+            "start_sec": 94.27,
+            "end_sec": 144.86
           },
           {
             "id": "byznys_firmy",
             "label": "Byznys a firmy",
-            "start_sec": 156.79,
-            "end_sec": 211.92
+            "start_sec": 144.86,
+            "end_sec": 184.3
           },
           {
             "id": "investice_trhy",
             "label": "Investice a trhy",
-            "start_sec": 211.92,
-            "end_sec": 252.74
+            "start_sec": 184.3,
+            "end_sec": 221.21
           },
           {
             "id": "tech_ai",
             "label": "Technologie a AI",
-            "start_sec": 252.74,
-            "end_sec": 284.06
+            "start_sec": 221.21,
+            "end_sec": 244.27
           },
           {
             "id": "outro",
             "label": "Závěr",
-            "start_sec": 284.06,
-            "end_sec": 294.07
+            "start_sec": 244.27,
+            "end_sec": 253.92
           }
         ]
       }
     }
   },
-  "intro_audio": "Dobré ráno. Je čtvrtek 31. prosince 2026 a těsně před příchodem nového roku vás vítám u ranního ekonomického briefingů Přehled HN. Dnes probereme vývoj na realitním trhu, novoroční legislativní smršť i dění v bankovním sektoru. Pojďme na to.",
-  "outro_audio": "To je pro dnešní ranní vysílání vše. Děkuji vám za pozornost, přeji úspěšný vstup do nového roku 2027 a těším se na slyšenou opět zítra ráno.",
+  "intro_audio": "Vítám vás u čtvrtečního ranního briefingu Přehledu Hospodářských novin. Dnes je 31. prosince 2026. Probereme klíčové dění na realitním trhu, rekordní prodeje bytů i vysoké hypotéky, podíváme se na novoroční legislativní smršť a zmapujeme vývoj v energetice i korporátním světě.",
+  "outro_audio": "To je z dnešního ranního Přehledu Hospodářských novin vše. Děkuji vám za pozornost, přeji úspěšný vstup do nového roku a těším se na slyšenou u dalších zpráv.",
   "sections": [
     {
       "id": "nemovitosti_stavba",
       "weight": 35,
       "label": "Nemovitosti a stavba",
       "description": "Ceny bytů, hypotéky, nájmy, development, stavební náklady a územní plánování",
-      "headline": "Realitní trh naráží na práh dostupnosti: Hypoteční sazby u 5,8 % drtí kupce i přes zájem v metropoli",
+      "headline": "Realitní trh na rozcestí: Rekordní prodeje v Praze naráží na drahé hypotéky a rostoucí nájmy",
       "summary_points": [
-        "Průměrná hypoteční sazba vzrostla na 5,8 %, což způsobuje ochlazení poptávky a riziko hypoteční chudoby domácností.",
-        "Praha zaznamenala v uplynulém roce vysoký objem prodejů bytů, developeři však očekávají zpomalení růstu cen.",
-        "Analýza bank ukázala šest měst ohrožených odlivem investorů a na Smíchově se připravuje miliardová výstavba."
+        "V Praze se loni prodal rekordní počet bytů i přes vysoké hypoteční sazby kolem 5,8 procenta.",
+        "Nájmy v České republice vzrostly o 16 procent, což zvyšuje tlak na rozpočty domácností.",
+        "Developeři chystají velké projekty jako Smíchov City a prosazují inovace v podobě 3D tisku betonu."
       ],
-      "text_body": "Český rezidenční trh vstupuje do nového roku ve stavu značného pnutí. Hypoteční sazby vystřelily k úrovni 5,8 procenta, což drasticky zvyšuje měsíční splátky nově sjednávaných úvěrů. Stále větší část populace tak naráží na finanční limity a analytici varují před vzrůstající hypoteční chudobou. Domácnosti vydávají na zajištění vlastního bydlení neúměrné procento čistých příjmů, což zpětně ochlazuje zájem o nákup nemovitostí na úvěr.\n\nPřestože v metropoli se v uplynulých měsících prodal vysoký objem novostaveb, developeři upozorňují, že dynamika růstu cen bytů musí zvolnit. Růst nájmů o 16 procent sice láká k investičnímu nákupu bytů, avšak analýza bankovního sektoru ukazuje na šest českých měst, kde by odchod spekulativních kupců vytvořil hlubokou mezeru v poptávce. Zákazníci bez vlastního kapitálu jsou vytlačováni z trhu, což staví rezidenční trh před novou strukturální výzvu.\n\nNa straně nabídky pokračuje příprava velkých transformačních projektů. Developer Central Group i další hráči posouvají vpřed etapy projektu Smíchov City v celkové hodnotě 15 miliard korun. Současně se však sektor potýká s byrokratickými zpožděními a zdlouhavým schvalováním povolení, jak dokládá příklad pozastavených volnočasových staveb na Smíchově nebo majetkově komplikované pozemky u dejvického nádraží.",
-      "audio_script": "Téma bydlení a realitního trhu dnes rezonuje napříč celou ekonomikou a ukazuje celou řadu strukturálních problémů, kterým budou Češi čelit v nadcházejícím roce. Průměrná hypoteční sazba totiž vystřelila na úroveň 5,8 procenta a tento prudký vzestup finančních nákladů neúprosně ochlazuje zájem o nové úvěry. Domácnosti se dostávají do výrazného tlaku a odborníci začínají čím dál hlasitěji varovat před fenoménem takzvané hypoteční chudoby, kdy rodinám po zaplacení měsíční splátky bance nezůstává téměř žádná finanční rezerva. Na druhé straně trhu sice vidíme, že se v Praze v uplynulém roce prodal vysoký objem novostaveb, ale samotní developeři přiznávají, že stávající tempo zdražování nemovitostí je už dále neudržitelné a musí zpomalit. Vysoké ceny a drahé financování totiž vytlačují běžné kupující z trhu přímo do nájemního bydlení, kde ovšem činšovné v celostátním průměru vzrostlo o 16 procent a nejvíce zasáhlo menší městské Byty. Bankovní domy z toho důvodu zpracovaly detailní analýzy trhu, ze kterých vyplývá, že v Česku existuje šest měst, kde by po případném odchodu investičních kupců dramaticky chyběla reálná poptávka pro konečné užívání. Z hlediska výstavby sice developeři hlásí pokroky u velkých infrastrukturálních projektů typu Smíchov City za 15 miliard korun, kde chtějí do roka masivně stavět, nicméně menší projekty a městské vize naráží na extrémní pomalost úřadů a zdlouhavé vyřizování stavebních povolení, což nabídku bytů nadále zbytečně brzdí a udržuje hladinu cen nahoře.",
+      "text_body": "Český realitní trh prochází dynamickým obdobím plným paradoxů. Na jedné straně se v Praze prodal v uplynulém roce rekordní počet novostaveb i starších bytů, a to navzdory tomu, že průměrné hypoteční sazby vystřelily k hranici 5,8 procenta. Vysoké úrokové sazby sice ochlazují poptávku části běžných kupujících, avšak silný zájem investičních kupců a akumulovaná poptávka drží prodeje na vysokých úrovních.\n\nSoučasně se však výrazně zvyšuje nájemní tlak. Nájmy v Česku vzrostly v průměru o 16 procent, pričemž nejvýraznější zdražení se týká menších bytů ve velkých městech. Lidé, kteří kvůli drahým hypotékám nedosáhnou na vlastní bydlení, směřují do nájmů, což žene ceny nahoru a vyvolává takzvanou hypoteční i nájemní chudobu.\n\nNa straně nabídky se developeři snaží reagovat posunem k praktičtějším projektům. V Praze se připravují rozsáhlé čtvrti, jako je například projekt Smíchov City za 15 miliard korun, či investice kolem dejvického nádraží. Stavebnictví zároveň hledá cesty k úspoře nákladů a zrychlení výstavby prostřednictvím moderních technologií. V Modřanech proběhla úspěšná premiéra 3D tiskárny na beton, která dokáže vytisknout celou místnost. Tento trend napodobuje globální vývoj, kde 3D tisk postupně doplňuje tradiční stavební metody.",
+      "audio_script": "Dnešní vydání začínáme podrobnou analýzou nemovitostního a stavebního trhu v Česku, který nabízí nevídaný paradox. V Praze se v uplynulém roce prodal rekordní počet bytů, a to i přes fakt, že hypoteční sazby vystřelily na úroveň 5,8 procenta. Banky sice připouštějí, že drahé hypotéky odrazují značnou část zájemců o vlastní bydlení a trh se v tomto segmentu ochlazuje, nicméně akumulovaná poptávka a příliv investorů drží celková čísla prodejů na historických maximech. Tento vývoj má však odvrácenou stranu na nájemním trhu. Nájmy v České republice loni vzrostly o 16 procent, přičemž největší nárůst zaznamenaly malé a střední byty. Domácnosti, které nedosáhnou na drahé úvěry, končí v nájmech a tlak na dostupné bydlení se stupňuje. V reakci na to se mění strategie developerů, kteří ustupují od megalomanských staveb k praktičtějším projektům. Příkladem je rozsáhlá výstavba Smíchov City za 15 miliard korun nebo spory a plánování v okolí dejvického nádraží a v Modřanech. Aby stavebníci srazili vysoké stavební náklady, sázejí stále více na inovace. V Praze tak proběhla úspěšná premiéra 3D tiskárny na beton, která vytiskl kompletní místnost a ukazuje možný směr zefektivnění celé výstavby v Česku pro nadcházející léta.",
       "sources": [
         {
-          "title": "Hypoteční sazby vystřelily na 5,8 procenta. Češi ztrácí o úvěry zájem",
+          "title": "GALERIE: Nájmy v ČR loni zdražily o 16 procent! Hlavně u menších bytů, tvrdí expert",
+          "source": "Blesk.cz",
+          "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNYU1GYnhzUGpBYU0tenFpanhqMTluRkEzbkxYdDFRVEI4ZXJuOXFmSE1SUXhScnJYUjlUeF8wRlh6Z2VsaFBJbmZuQXlCd0RwUVpwVkstOWNwUGhwLWMxQll4LUp3X1ZyWFRkTWlHWDZKbGxuUnFqQXpRZU9rcjNZVkFZeGF4elZQUGdjMlJsclJQTkcxc2Fta0h1NUdrNWhjeGVGdm45X0lJMEVDYTRRRDdIVmR3TWNNeExndVlRN0tGUWJ6M3lSakxKWQ?oc=5"
+        },
+        {
+          "title": "GALERIE: Hypoteční sazby vystřelily na 5,8 procenta. Češi ztrácí o úvěry zájem",
           "source": "Blesk.cz",
           "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxOX2ptbHpNWVNydGJ6REJicXlSWU9FOXQ2WGpYc0hlRGFPZzRRWVFLT0tKSFlvRElZZldLZC1lSU14NWx6eGVOazFkNl9wc1FBZ3NQcXNhaUNFQ0UtZHNNUWo0VnBjU3BWdW9fRWVHT0FabnNaYVlJRWpJSkpJWmQ4RUVQQVBqU3l4US1ZbHJrMlRFT1c4S2pidlBEUkY2X1VtSmc5cGdLQlFGME83S3lHaDhWbXdkb2oxcUwwYWlDUEdJclda?oc=5"
         },
         {
-          "title": "Banku zajímalo, kde by po odchodu investorů chyběli kupci bytů",
-          "source": "Hospodářské noviny",
-          "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPSnpmMHZzRGJlU2JVM1JqX25mRGZwdmFYNmlLbzU1X2cySC1QX050YTNpVVhhQjlkX3VTdERPQ2J3bkVJUjAyZHlWcUNFcnQxdllodHVHbnFzd3BoNDFMTkU1aHhwQzRQenNnUWFBM1hCVm92VW9WTndtZ1RGTGJfbzd0SHNHUnNGeHZUTjZfMzJjSUthSFh3X0tjODV3a0gxQkhlV1pMakd4cDB0V0VCSnhB?oc=5"
-        },
-        {
-          "title": "Projekt Smíchov City za 15 miliard se blíží",
+          "title": "GALERIE: Projekt Smíchov City za 15 miliard se blíží: „Chceme do roka stavět,“ říká developer",
           "source": "Blesk.cz",
           "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNUDJCR0xEM3RjYVhXWWZpazdnUnRsTnNBNVlaWm8wOXVpZ2tHT3VpUGs5bEZOTEJremIyM09ZMU9fWGk3M3ExXzdjRzhSeGJvQXhfM3JLem5LNXBtNDM4bXhVNFlfZ2liR2NVaEdOd3JUQzllWkZHRmJoSTRKREg0b25lR0RzTlk3bUZPT0FieWxqR0dfRHp5dUxVampGZnIyd0pjdnhQWWpRWHZQdlFjVGVjanNyaEdUSW4yQkt6SEVWbWR1blRjbHlQQTdVbUJ5MXBjVQ?oc=5"
         }
@@ -4650,86 +4663,24 @@
       "weight": 20,
       "label": "Makro a politika",
       "description": "Makroekonomie, ČNB, úrokové sazby, daně, rozpočet, EU",
-      "headline": "Česko zasáhne novoroční legislativní smršť: Od ledna se mění 183 zákonů",
+      "headline": "Od ledna se mění 183 zákonů. Česko čelí masivní legislativní úpravě i vývoji cen paliv",
       "summary_points": [
-        "Česko se řadí na třetí místo v Evropě v rozsahu právních změn; od zítřka vstupuje v platnost 183 novelizovaných zákonů.",
-        "Analytici v prognózách na nadcházející období očekávají mírný hospodářský růst provázený zvýšeným tlakem na inflaci.",
-        "Ceny paliv na čerpacích stanicích stagnují; benzin mírně zdražuje, zatiaľ čo nafta na konci roku lehce klesá."
+        "V Česku od ledna vstupuje v účinnost měněných 183 zákonů, což je třetí nejvyšší počet v Evropě.",
+        "Ceny pohonných hmot zastavily pokles, benzin mírně zdražuje a nafta naopak mírně zlevňuje.",
+        "EU chystá zákaz dovozu ruského LNG, přičemž vývoz z Ruska letos vzrostl o 12,5 procenta."
       ],
-      "text_body": "Česká republika zažívá masivní novoroční legislativní obměnu. S příchodem prvního ledna vstupují v platnost úpravy celkem 183 zákonných norem, což tuzemsko řadí na nelichotivou třetí příčku v celé Evropské unii z pohledu intenzity právních změn. Podnikatelé i firmy musí narychlo přizpůsobovat své interní procesy, daňové výkazy i provozní systémy novým pravidlům, což zvyšuje administrativní zátěž celého soukromého sektoru.\n\nZ makroekonomického pohledu si česká ekonomika v uplynulém roce vedla relativně stabilně, nicméně výhledy analytiků pro další období nabádají k opatrnosti. Přestože se očekává pokračování mírného hospodářského růstu, inflační tlaky zůstávají zvýšené a překonávají původní odhady Ministerstva financí. Na spotřebitelské úrovni se to projevuje například na trhu pohonných hmot, kde se zastavil předchozí pokles cen. Benzin Natural 95 v posledních dnech mírně zdražil na průměrných 37,87 Kč za litr, zatímco cena nafty vykazuje pouze drobnou korekci směrem dolů.",
-      "audio_script": "Česká republika vstupuje do nového roku ve znamení nevídaného legislativního třesku. Od prvního ledna se totiž mění přesně 183 zákonů, čímž si Česko připisuje nelichotivou třetí příčku v celé Evropě v rozsahu právních úprav. Pro firmy i podnikatele to znamená obrovskou administrativní zátěž a nutnost narychlo upravovat své interní systémy i účetnictví. Z makroekonomického pohledu siice česká ekonomika v uplynulém roce ukázala solidní odolnost, nicméně výhled na nadcházející období staví analytiky do opatrné pozice. Odborníci očekávají, že hospodářský růst bude sice pokračovat, ale inflace bude vyšší, než původně odhadovalo ministerstvo financí. Na peněženkách občanů se to projevuje i u čerpacích stanic, kde pohonné hmoty přestaly zlevňovat a cena nejprodávanějšího benzinu Natural 95 stoupla k hranici 37,87 koruny za litr.",
+      "text_body": "České podnikatelské i soukromé prostředí čeká od prvního ledna rozsáhlý novoroční legislativní třesk. V platnost vstupují změny v celkem 183 zákonech, což řadí Českou republiku na třetí místo v celé Evropské unii z hlediska objemu schválených právních úprav. Firmy se tak musí narychlo přizpůsobit novým pravidlům v daních, digitalizaci i pracovním právu.\n\nV oblasti energetiky a komodit ustalo zlevňování pohonných hmot. Průměrná cena benzinu Natural 95 vzrostla na 37,87 koruny za litr, přičemž maximální cenové stropy pro naftu mírně klesají. Na globální úrovni zároveň rezonuje zpráva o ruském vývozu zkapalněného zemního plynu LNG, který letos vzrostl o 12,5 procenta. Evropská unie však připravuje zpřísněné sankce a plánuje tento dovoz postupně zcela zakázat, což si vyžádá další přenastavení evropských energetických trhů.",
+      "audio_script": "Přecházíme k makroekonomice a politice, kde nás čeká doslova novoroční legislativní třesk. Od ledna se v Česku mění celkem 183 zákonů, čímž se řadíme na třetí příčku v Evropě. Tento obrovský objem nových předpisů znamená zvýšenou administrativní zátěž pro podnikatele i občany. Na čerpacích stanicích navíc skončilo období zlevňování. Průměrná cena benzinu Natural 95 stoupla na 37,87 koruny za litr, ačkoliv cena nafty na samém konci roku mírně klesá. Z pohledu mezinárodního obchodu a energetiky je zásadní zprávou růst vývozu ruského zkapalněného plynu LNG o 12,5 procenta. Evropská unie totiž chystá jeho definitivní zákaz, což bude znamenat další tlak na evropskou energetickou infrastrukturu a ceny surovin v příštím roce.",
       "sources": [
         {
-          "title": "Novoroční legislativní třesk. Od ledna se mění 183 zákonů",
+          "title": "Novoroční legislativní třesk. Od ledna se mění 183 zákonů, Česko je v tom třetí v Evropě",
           "source": "Hospodářské noviny",
           "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNcExET2VFa19HU1FaNDNRMy1UQTVkTVR5eTFTRUZ0QW11VkhiVTR6RWJYLXM4cE1INk82a19DajVfdEtKYmFpQmJNdW0zWlBZRzN3T0RkUmk3WDE3UGEzWTdwb3k4SHRFWnFIU21pNlJtbmk1SWZjRDhmWEVMZk55d05QR05kY3V3UG5IZ0lMam83cjlpZHR5Qm83RndRYk5MTVRzUlIyQ2pXNVZjWVRzanhiU3R6bnFQMDdB?oc=5"
-        },
-        {
-          "title": "Česká ekonomika v roce 2027 poroste, inflace ale ještě víc",
-          "source": "Hospodářské noviny",
-          "url": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxPNzltT3E4ZGM1aUxaTW1ZMkl5YkVZaXpZTHYtOFZuVVNSZWVBRVhsNE9uQ2RFeWFRdXBtcnFNeTZXdHZmUGxjZEdLQ3A5bDkwaTFUTFdOOUJRVFJsM1hhdmkwYkZhZW5oeTdoYTc0NFFZaWlCaEs5X3lKZXJ4Y3FTN1FWay14V0R3elo1eWZaN1NBRm01SnNjTmxpOUtCd3MydHNpUHM3Q2VELXBiaDVxU1RjaDdOLXJ2VFVxQVBWaHhsN1dCYXF0X1B6bjU0Z3djVmVHZjYtMUNDU2wyZS1JSFU5T2FIN1lL?oc=5"
         },
         {
           "title": "Pohonné hmoty u čerpacích stanic v Česku přestaly zlevňovat",
           "source": "ČTK České noviny",
           "url": "https://www.ceskenoviny.cz/zpravy/pohonne-hmoty-u-cerpacich-stanic-v-cesku-prestaly-zlevnovat/2920912?utm_source=rss&utm_medium=feed"
-        }
-      ]
-    },
-    {
-      "id": "byznys_firmy",
-      "weight": 20,
-      "label": "Byznys a firmy",
-      "description": "Hlavní zprávy z českého a světového byznysu a firem",
-      "headline": "Po kybernetickém útoku obnovuje J&T Banka provoz, finanční sektor řeší bezpečnost i kompenzace",
-      "summary_points": [
-        "J&T Banka po rozsáhlém kybernetickém incidentu obnovuje klíčové služby včetně zadávání plateb a investičních operací.",
-        "Finanční domy naráží na právní nejasnosti ohledně nároků klientů na kompenzace při sofistikovaných útocích.",
-        "Státní správa čelí drobným výpadkům digitálních portálů, jako byl dočasný výpadek systému MOJE daně."
-      ],
-      "text_body": "Český bankovní trh musel na konci roku řešit závažné provozní výzvy spojené s kybernetickou bezpečností. J&T Banka po úspěšném zásahu svých specialistů obnovila klíčovou část klientských služeb, které byly omezeny v důsledku nedávného kybernetického útoku. Zákazníci mohou prostřednictvím klientské linky a bankéřů opět provádět odchozí platby, nakupovat i prodávat investiční nástroje nebo zakládat depozitní produkty. Incident však v celém odvětví otevřel odbornou debatu o odolnosti bankovní infrastruktury.\n\nS rostoucí frekvencí a sofistikovaností útoků se do popředí dostává otázka právní odpovědnosti a kompenzací pro poškozené klienty. Právní experti upozorňují, že hranice mezi pochybením instituce a neopatrností uživatele je velmi tenká a klienti se v řadě případů náhrady škod nedočkají. Vlnu digitalizace navíc doprovází občasná nestabilita státních systémů, což dokládá i nedávný krátkodobý výpadek Daňové informační schránky na portálu MOJE daně.",
-      "audio_script": "V oblastech byznysu a bankovního sektoru rezonovala v uplynulých dvaceti čtyřech hodinách především zpráva o obnovování provozu v J a T Bance po proběhlém kybernetickém útoku. Banka klientům opětně zpřístupnila klíčové operace jako zadávání odchozích plateb, zakládání vkladů či obchodování s investičními nástroji prostřednictvím bankéřů. Tento incident nicméně naplno nasvítil vzrůstající rizika digitální infrastruktury napříč celým finančním sektorem. Experti v této souvislosti upozorňují, že s rostoucí komplexností útoků se výrazně komplikují otázky kompenzací a klienti nemají automaticky nárok na náhradu škod, pokud útočníci využijí pokročilých metod sociálního inženýrství. Smlouvy i legislativa se v tomto ohledu dostávají na hraniční křižovatku. Spolehlivost IT systémů navíc neřeší pouze komerční banky, ale i státní správa, což ukázal dočasný výpadek Daňové informační schránky plus na portálu MOJE daně.",
-      "sources": [
-        {
-          "title": "J&T Banka obnovila část služeb po kybernetickém útoku",
-          "source": "ČTK České noviny",
-          "url": "https://www.ceskenoviny.cz/zpravy/jt-banka-obnovila-cast-sluzeb-po-kybernetickem-utoku/2920731?utm_source=rss&utm_medium=feed"
-        },
-        {
-          "title": "Není kyberútok jako kyberútok. Kdy mají klienti bank nárok na kompenzace",
-          "source": "Hospodářské noviny",
-          "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxPX29tRDNIM2tfc3R3MnQyVVNWUUZNdHktVy1JWWY3Umg4OFMxZ3Q0bFRnQVpDUTlteTkzbkV5Ym1xZTl1c3ZyMVRQeTJ0N0dVYWRPajV0Q1J5dFh3cE1WSUpBNWw1anJCbzQ4eGZPdUZ1ZHZPbnBVUmYxQnZTWC0weVdqV0pzUHdEakJYeTRiMHlweXJQQ2tWeXdsc3JtZXJBWWZ6dU5mVW5FSFBVTjN4eFpzcDVnbFJqaHVDSzhXalZGRjdpUzBlVWF0bWNpZ3V4Sk5XQ2pPOE1Eb29QODgwLXMtYzhGdw?oc=5"
-        },
-        {
-          "title": "Přihlašování do daňové schránky dnes krátce nefungovalo",
-          "source": "ČTK České noviny",
-          "url": "https://www.ceskenoviny.cz/zpravy/prihlasovani-do-danove-schranky-ktera-slouzi-i-pro-eet-dnes-kratce-nefungovalo/2920973?utm_source=rss&utm_medium=feed"
-        }
-      ]
-    },
-    {
-      "id": "investice_trhy",
-      "weight": 15,
-      "label": "Investice a trhy",
-      "description": "Trendy na trzích, akcie, dluhopisy, strategické dopady",
-      "headline": "Pražská burza uzavírá rok v mírné korekci, koruna posiluje vůči euru a ztrácí k dolaru",
-      "summary_points": [
-        "Index PX pražské burzy po třech letech růstu zaznamenal v letošním roce mírný pokles o 2,14 %.",
-        "Česká koruna mírně zpevnila k euru na 24,47 CZK/EUR, vůči americkému dolaru naopak oslabila.",
-        "Globální trhy vykazují zvýšenou volatilitu způsobenou geopolitickým napětím a energetickými zákazů."
-      ],
-      "text_body": "Na kapitálových trzích zavládl na konci roku bilancující klid. Pražská burza uzavřela letošní obchodování v mírné záporné korekci. Index PX po předchozích třech úspěšných růstových letech ztratil 2,14 procenta a zakončil na hodnotě 2628,22 bodu. Za poklesem stála především opatrnost v bankovním sektoru a přehodnocení výhledů pro energetiku. Na devizovém trhu se česká měna pohybovala smíšeně – vůči euru zpevnila o čtyři haléře na 24,47 CZK/EUR, zatíco k dolaru odepsala osm haléřů.\n\nNa mezinárodní scéně rezonuje blížící se zpřísnění sankčních mechanismů Evropské unie vůči importu ruského zkapalněného zemního plynu. Přestože dodávky LNG z Ruska v tomto roce vzrostly o 12,5 procenta na 34,1 milionu tun, chystané unijní restrikce zásadně promění tok komodit na evropském trhu a vytvoří příležitosti pro alternativní dodavatele.",
-      "audio_script": "Pokud jde o kapitálové trhy a investice, pražská burza uzavírá letošní rok po předchozí tříleté sérii růstu v mírném záporu. Hlavní index PX odepsal za celý rok dvě celé čtrnáct setin procenta. Na devizovém trhu česká koruna mírně zpevnila vůči euru na úroveň dvacet čtyři korun a čtyřicet sedm haléřů, avšak k americkému dolaru ztrácela pod vlivem globálního odklonu investorů k bezpečnějším aktivům. Na mezinárodní scéně vyvolává pozornost zpráva o exportu ruského zkapalněného plynu, který letos vzrostl o více než dvanáct procent, nicméně připravovaný zákaz ze strany Evropské unie vytvoří od nového roku nový tlak na přerovnání energetických toků a cenových relací komodit.",
-      "sources": [
-        {
-          "title": "Akcie na pražské burze letos po třech letech klesly",
-          "source": "ČTK České noviny",
-          "url": "https://www.ceskenoviny.cz/zpravy/akcie-na-prazske-burze-letos-po-trech-letech-klesly/2921048?utm_source=rss&utm_medium=feed"
-        },
-        {
-          "title": "Koruna posílila vůči euru, ztrácela naopak k dolaru",
-          "source": "ČTK České noviny",
-          "url": "https://www.ceskenoviny.cz/zpravy/koruna-posilila-vuci-euru-ztracela-naopak-k-dolaru-burza-stagnovala/2921040?utm_source=rss&utm_medium=feed"
         },
         {
           "title": "Vývoz ruského LNG letos podle odhadu vzrostl o 12,5 %, EU chystá zákaz",
@@ -4739,30 +4690,70 @@
       ]
     },
     {
+      "id": "byznys_firmy",
+      "weight": 20,
+      "label": "Byznys a firmy",
+      "description": "Hlavní zprávy z českého a světového byznysu a firem",
+      "headline": "České firmy zvládají nepříznivé podmínky, bankovní sektor řeší nová kybernetická rizika",
+      "summary_points": [
+        "Tuzemskému hospodářství se navzdory vnějším tlakům daří udržovat stabilní provoz.",
+        "Banky zpřísňují pravidla pro kompenzace klientům zasaženým kybernetickými útoky.",
+        "Ověřovací metody založené na hlasu či obličeji ztrácejí podle expertů důvěryhodnost."
+      ],
+      "text_body": "Česká ekonomika a tuzemské firmy prokázaly v uplynulém roce značnou odolnost. Navzdory vysokým cenám energií, slabší poptávce ze strany Německa i vysokým úrokovým sazbám si tuzemský byznys vedl poměrně dobře a dokázal si udržet ziskovost i provozní stabilitu.\n\nS rostoucí digitalizací však přicházejí nová rizika pro finanční domy a jejich zákazníky. Bankovní sektor řeší kompenzace u kybernetických útoků. Experti upozorňují, že spoléhat se pouze na biometrické údaje typu ověření hlasem nebo obličejem je z bezpečnostního hlediska čím dál rizikovější kvůli pokročilému rozvoji nástrojů umělé inteligence.",
+      "audio_script": "V sekci byznysu a firemních správ začínáme dobrou zprávou pro tuzemské hospodářství. Česká ekonomika si v uplynulém roce vedla navzdory nepříznivým vnějším okolnostem a vysokým nákladům poměrně dobře a většina firem dokázala udržet svou konkurenceschopnost. Na druhé straně se však výrazně mění bezpečnostní prostředí ve finančním sektoru. Banky zpřísňují pravidla pro kompenzace klientů po kybernetických útocích. Bezpečnostní experti varují, že běžné biometrické prvky jako rozponávání obličeje či hlasu již kvůli rozvoji falešných AI generátů neposkytují dostatečnou ochranu, což si vyžádá masivní investice do nového zabezpečení finančních transakcí.",
+      "sources": [
+        {
+          "title": "Navzdory nepříznivým okolnostem si česká ekonomika letos vedla poměrně dobře",
+          "source": "Hospodářské noviny",
+          "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNM0JrMWJvMmJvRWhnVC1kZXRaWFF0OTFpbHlaaFM2VUVDUXpFTVJ0UWtIUEg0RkZyMGotMU12MFNvSlpnYVlpTk1rT3JiX2UxLUYwVWFKRU1yTFVPNEEwdThzcERpUm94MGsxaHZYODl1TEJqTWdoT3ppTlpMVVNDZTI2alhuc2xoWXlNc1NoQXp3bmdCX04wRHF2TjhVT1JKWE9MMDdwNi1tOUQwWGc?oc=5"
+        },
+        {
+          "title": "Není kyberútok jako kyberútok. Kdy mají klienti bank nárok na kompenzace a kdy se svých peněz dočkat nemusí?",
+          "source": "Hospodářské noviny",
+          "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxPX29tRDNIM2tfc3R3MnQyVVNWUUZNdHktVy1JWWY3Umg4OFMxZ3Q0bFRnQVpDUTlteTkzbkV5Ym1xZTl1c3ZyMVRQeTJ0N0dVYWRPajV0Q1J5dFh3cE1WSUpBNWw1anJCbzQ4eGZPdUZ1ZHZPbnBVUmYxQnZTWC0weVdqV0pzUHdEakJYeTRiMHlweXJQQ2tWeXdsc3JtZXJBWWZ6dU5mVW5FSFBVTjN4eFpzcDVnbFJqaHVDSzhXalZGRjdpUzBlVWF0bWNpZ3V4Sk5XQ2pPOE1Eb29QODgwLXMtYzhGdw?oc=5"
+        }
+      ]
+    },
+    {
+      "id": "investice_trhy",
+      "weight": 15,
+      "label": "Investice a trhy",
+      "description": "Trendy na trzích, akcie, dluhopisy, strategické dopady",
+      "headline": "Pražská burza mírně klesla po tříletém růstu, koruna posiluje vůči euru",
+      "summary_points": [
+        "Index PX pražské burzy v letošním roce klesl o 2,14 procenta na 2628 bodů.",
+        "Česká koruna posílila vůči euru na 24,47 Kč/EUR, ale ztratila k americkému dolaru.",
+        "Analytici očekávají v příštích letech růst inflace i opatrnější tempo zotavení trhů."
+      ],
+      "text_body": "Na investičních trzích v Česku dochází ke zklidnění růstové vlny. Akcie na pražské burze po předchozích třech úspěšných a růstových letech v letošním roce mírně oslabily. Hlavní index PX odepsal 2,14 procenta a zakončil na hodnotě 2628,22 bodu.\n\nNa měnovém trhu předvedla koruna smíšený vývoj, když vůči euru posílila na 24,47 Kč za euro, avšak proti americkému dolaru mírně ztratila. Ekonomičtí analytici zároveň upozorňují na výhled pro následující období, kdy by měl sice pokračovat mírný růst ekonomiky, avšak inflace může zůstat zvýšená z důvodu přetrvávajících nákladových tlaků.",
+      "audio_script": "Podívejme se na kapitálové trhy a měny. Pražská burza po třech letech nepřetržitého růstu v letošním roce mírně klesla, když index PX odepsal přes dvě procenta na závěrečných 2628 bodů. Investoři tak po předchozích ziscích vybírali část výnosů. Na měnovém trhu se česká koruna držela na pevných hodnotách vůči euru kolem úrovně 24,47 Kč za euro, naopak vůči dolaru podtlakem globálních faktorů mírně oslabovala. Pro investory to znamená potřebu pečlivé diverzifikace směrem ke stabilním dividendovým titulům a protiinflačním aktivům.",
+      "sources": [
+        {
+          "title": "Akcie na pražské burze letos po třech letech klesly",
+          "source": "ČTK České noviny",
+          "url": "https://www.ceskenoviny.cz/zpravy/akcie-na-prazske-burze-letos-po-trech-letech-klesly/2921048?utm_source=rss&utm_medium=feed"
+        },
+        {
+          "title": "Koruna posílila vůči euru, ztrácela naopak k dolaru, burza stagnovala",
+          "source": "ČTK České noviny",
+          "url": "https://www.ceskenoviny.cz/zpravy/koruna-posilila-vuci-euru-ztracela-naopak-k-dolaru-burza-stagnovala/2921040?utm_source=rss&utm_medium=feed"
+        }
+      ]
+    },
+    {
       "id": "tech_ai",
       "weight": 10,
       "label": "Technologie a AI",
       "description": "Technologie a AI s praktickým dopadem na práci a byznys",
-      "headline": "Inovace ve stavebnictví a bankovní biometrii: 3D tisk betonu vstupuje do praxe",
+      "headline": "Biometrické ověřování pod tlakem umělé inteligence vyžaduje nové standardy",
       "summary_points": [
-        "V Praze proběhla úspěšná demonstrace 3D tiskárny na beton, která dokáže zefektivnit rezidenční i komerční stavby.",
-        "Kyberbezpečnostní experti varují před spoléháním na tradiční hlasovou a obličejovou biometrii v bankovnictví.",
-        "Technologické inovace pronikají do infrastruktury; dálniční sítě od Nového roku zjednoduší platby kartou u dobíjecích stanic."
+        "Běžné hlasové a obličejové ověření naráží na pokročilé možnosti zneužití pomocí AI syntézy.",
+        "Technologické firmy a banky urychlují přechod k vícefaktorovému zabezpečení nového typu."
       ],
-      "text_body": "V oblasti technologií a inovací se do popředí dostává praktické využití moderních postupů v tradičních oborech. V pražských Modřanech proběhla úspěšná premiéra 3D tiskárny na beton v reálném měřítku. Tato technologie má potenciál výrazně zrychlit hrubou stavbu a snížit vysoké mzdové i materiálové náklady, které v současnosti brzdí český stavební sektor.\n\nNa druhé straně technologického spektra experti upozorňují na limity stávajících bezpečnostních řešení. Vzhledem k rozvoji generativní umělé inteligence a nástrojům na tvorbu deepfake obsahu varují analytici před výhradním spoléháním se na biometrické ověřování obličejem nebo hlasem při klientské identifikaci v bankách. V infrastruktuře pak přichází pozitivní změna v podobě povinné integrace klasických platebních terminálů u dálničních nabíjecích stanic pro elektromobily.",
-      "audio_script": "Na poli moderních technologií rezonují dvě zásadní zprávy. V pražských Modřanech proběhla úspěšná ukázka 3D tiskárny na beton, která v praxi předvedla schopnost vytisknout celou místnost. Tento technologický posun může v budoucnu výrazně zlevnit a zrychlit výstavbu nemovitostí v Česku. Současně však experti na bezpečnost varují finanční domy před přehnaným spoléháním na biometrické ověřování hlasem či obličejem, neboť pokročilé systémy umělé inteligence dokáží tyto vlastnosti stále snáze napodobovat.",
-      "sources": [
-        {
-          "title": "Průlom ve stavebnictví: V Modřanech proběhla premiéra 3D tiskárny na beton",
-          "source": "Blesk.cz",
-          "url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxOQzBOVkFaVUk5YUlQN3pYVHlKMkstdW1lYVdwYzcyR2JYWWhDQTRDNDZJaDk1Q0hfNGlkM0QxN0hGR1IwZkVxS3lNdU1qMWNwS2d5X0MwVUVKUkpNN1Jhb0xyWHcxdkhsS0VjVng3cVBDdklTbkZqcHJzYmk4Z1dxT1dPcHpvUk8zVl9JWFNXeUYxWklBSHZWU2d6c3ZEVmdNd0VCUThYMkhEVXdSZWhMcUk0YTgtblZ5NGQxMnpPUXpXZFRlQWNiNDBGVU5qVE1tcHI4NGd6czM2RlltTTdVdXRFTQ?oc=5"
-        },
-        {
-          "title": "Nabíjení u dálnic bude od Nového roku pro mnohé snazší",
-          "source": "ČTK České noviny",
-          "url": "https://www.ceskenoviny.cz/zpravy/nabijeni-u-dalnic-bude-od-noveho-roku-pro-mnohe-snazsi/2921093?utm_source=rss&utm_medium=feed"
-        }
-      ]
+      "text_body": "Pokrok v oblasti umělé inteligence přináší revoluci do byznysu, ale vytváří i zcela nová rizika pro firemní bezpečnost. Nástroje generativní AI pro syntézu hlasu a videa jsou dnes natolik pokročilé, že stávající biometrické systémy používané v bankovnictví a klientských službách přestávají být bezpečné. Trh proto směřuje k nasazování kryptografických ověření a pokročilé behaviorální analýzy.",
+      "audio_script": "Na závěr se krátce podíváme na technologie a umělou inteligenci. Vnímání bezpečnosti se dramaticky posouvá, protože generativní modely AI dokáží dokonale napodobit obličej i hlas. Tradiční biometrické ověřovací prvky tak přestávají stačit a technologický sektor i finanční instituce urychleně přecházejí na vícefaktorovou kryptografickou ochranu.",
+      "sources": []
     }
   ]
 }
