@@ -1,6 +1,17 @@
 {
-  "updated_at": "2026-12-31T14:34:12.874952+01:00",
+  "updated_at": "2027-01-01T15:01:59.367150+01:00",
   "editions": [
+    {
+      "date": "2027-01-01",
+      "display_date": "01.01.2027",
+      "edition_headline": "Stavební novinky 2027 a nová éra EET: Co českému trhu přinese nový rok",
+      "edition_teaser": "S příchodem roku 2027 vstupuje v platnost stavební pravidlo třiceti dnů a nová verze EET. Zároveň se vyhrotila situace na ropném trhu a v bankovním sektoru.",
+      "duration_sec": 233.4,
+      "voice_label": "Antonín (mužský, svižný)",
+      "voices_count": 2,
+      "has_audio": true,
+      "file": "data/archive/2027-01-01.json"
+    },
     {
       "date": "2026-12-31",
       "display_date": "31.12.2026",
