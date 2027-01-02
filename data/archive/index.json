@@ -1,6 +1,17 @@
 {
-  "updated_at": "2027-01-01T15:01:59.367150+01:00",
+  "updated_at": "2027-01-02T13:42:50.956409+01:00",
   "editions": [
+    {
+      "date": "2027-01-02",
+      "display_date": "02.01.2027",
+      "edition_headline": "Přehled HN: Bydlení zlevňuje, trh otevírá prostor pro slevy a Škodu čeká náročný rok",
+      "edition_teaser": "Nabídka nemovitostí roste a kupující mohou vyjednávat slevy v řádu milionů. Nafta po konci regulace zdražila.",
+      "duration_sec": 186.9,
+      "voice_label": "Antonín (mužský, svižný)",
+      "voices_count": 2,
+      "has_audio": true,
+      "file": "data/archive/2027-01-02.json"
+    },
     {
       "date": "2027-01-01",
       "display_date": "01.01.2027",
@@ -44,17 +55,6 @@
       "voices_count": 2,
       "has_audio": true,
       "file": "data/archive/2026-12-29.json"
-    },
-    {
-      "date": "2026-12-28",
-      "display_date": "28.12.2026",
-      "edition_headline": "Přehled HN: Ceny nemovitostí a hypotéky rostou, český byznys čelí vlně kyberútoků",
-      "edition_teaser": "Dnešní ranní briefing rozebírá situaci na realitním trhu, zpřísňování hypoték a aktuální vlnu kybernetických útoků na české finanční instituce.",
-      "duration_sec": 353.8,
-      "voice_label": "Antonín (mužský, svižný)",
-      "voices_count": 2,
-      "has_audio": true,
-      "file": "data/archive/2026-12-28.json"
     }
   ]
 }

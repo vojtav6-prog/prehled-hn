@@ -1,11 +1,11 @@
 {
   "schema_version": 5,
   "is_live": true,
-  "date": "2027-01-01",
-  "display_date": "01.01.2027",
-  "generated_at": "2027-01-01T14:58:47.368763+01:00",
-  "edition_headline": "Stavební novinky 2027 a nová éra EET: Co českému trhu přinese nový rok",
-  "edition_teaser": "S příchodem roku 2027 vstupuje v platnost stavební pravidlo třiceti dnů a nová verze EET. Zároveň se vyhrotila situace na ropném trhu a v bankovním sektoru.",
+  "date": "2027-01-02",
+  "display_date": "02.01.2027",
+  "generated_at": "2027-01-02T13:39:53.061507+01:00",
+  "edition_headline": "Přehled HN: Bydlení zlevňuje, trh otevírá prostor pro slevy a Škodu čeká náročný rok",
+  "edition_teaser": "Nabídka nemovitostí roste a kupující mohou vyjednávat slevy v řádu milionů. Nafta po konci regulace zdražila.",
   "length_profile": "standard",
   "topic_weights": {
     "nemovitosti_stavba": 35,
@@ -14,8 +14,8 @@
     "investice_trhy": 15,
     "tech_ai": 10
   },
-  "spoken_word_count": 569,
-  "ai_model": "gemini-3.5-flash",
+  "spoken_word_count": 490,
+  "ai_model": "gemini-3.5-flash-lite",
   "sources_used": [
     "E15.cz",
     "Hospodářské noviny (Google News)",
@@ -30,7 +30,7 @@
   ],
   "articles_analyzed": 65,
   "markets": {
-    "as_of": "2027-01-01T14:58:51.925985+01:00",
+    "as_of": "2027-01-02T13:39:57.465220+01:00",
     "cnb_date": "31.12.2026",
     "audio_excluded": true,
     "groups": [
@@ -59,7 +59,7 @@
         "default_pinned": true,
         "price": 24.5,
         "change_pct": 0.04,
-        "week_change_pct": 0.04,
+        "week_change_pct": 0.14,
         "period_min": 24.26,
         "period_max": 24.5,
         "dates": [
@@ -126,8 +126,7 @@
           "2026-12-28",
           "2026-12-29",
           "2026-12-30",
-          "2026-12-31",
-          "2027-01-01"
+          "2026-12-31"
         ],
         "closes": [
           24.45,
@@ -193,7 +192,6 @@
           24.432,
           24.488,
           24.483,
-          24.464,
           24.5
         ]
       },
@@ -208,8 +206,8 @@
         "default_pinned": true,
         "price": 23.159,
         "change_pct": 0.22,
-        "week_change_pct": 1.15,
-        "period_min": 21.55,
+        "week_change_pct": 1.14,
+        "period_min": 21.58,
         "period_max": 23.16,
         "dates": [
           "2026-10-02",
@@ -275,8 +273,7 @@
           "2026-12-28",
           "2026-12-29",
           "2026-12-30",
-          "2026-12-31",
-          "2027-01-01"
+          "2026-12-31"
         ],
         "closes": [
           21.737,
@@ -342,7 +339,6 @@
           22.856,
           22.945,
           23.039,
-          23.086,
           23.159
         ]
       },
@@ -357,8 +353,8 @@
         "default_pinned": false,
         "price": 29.419,
         "change_pct": 0.25,
-        "week_change_pct": 0.82,
-        "period_min": 28.58,
+        "week_change_pct": 0.38,
+        "period_min": 28.68,
         "period_max": 29.42,
         "dates": [
           "2026-10-02",
@@ -424,8 +420,7 @@
           "2026-12-28",
           "2026-12-29",
           "2026-12-30",
-          "2026-12-31",
-          "2027-01-01"
+          "2026-12-31"
         ],
         "closes": [
           28.675,
@@ -491,7 +486,6 @@
           29.222,
           29.317,
           29.33,
-          29.319,
           29.419
         ]
       },
@@ -506,8 +500,8 @@
         "default_pinned": false,
         "price": 26.61,
         "change_pct": 0.08,
-        "week_change_pct": 0.26,
-        "period_min": 25.78,
+        "week_change_pct": 0.64,
+        "period_min": 26.03,
         "period_max": 26.76,
         "dates": [
           "2026-10-02",
@@ -573,8 +567,7 @@
           "2026-12-28",
           "2026-12-29",
           "2026-12-30",
-          "2026-12-31",
-          "2027-01-01"
+          "2026-12-31"
         ],
         "closes": [
           26.164,
@@ -640,7 +633,6 @@
           26.494,
           26.531,
           26.543,
-          26.562,
           26.61
         ]
       },
@@ -800,13 +792,12 @@
         "currency": "USD",
         "decimals": 0,
         "default_pinned": true,
-        "price": 49475.0,
-        "change_pct": 0.31,
-        "week_change_pct": 0.48,
+        "price": 46944.6,
+        "change_pct": -0.85,
+        "week_change_pct": -4.13,
         "period_min": 43018.34,
         "period_max": 86480.3,
         "dates": [
-          "2026-10-29",
           "2026-10-30",
           "2026-10-31",
           "2026-11-01",
@@ -870,10 +861,10 @@
           "2026-12-29",
           "2026-12-30",
           "2026-12-31",
-          "2027-01-01"
+          "2027-01-01",
+          "2027-01-02"
         ],
         "closes": [
-          77775.109,
           77198.211,
           77434.75,
           78248.453,
@@ -937,7 +928,8 @@
           48033.078,
           49938.203,
           49323.188,
-          49474.988
+          47345.848,
+          46944.648
         ]
       },
       {
@@ -4434,21 +4426,22 @@
     ]
   },
   "investment_opportunity": {
-    "name": "ASML Holding NV",
-    "ticker": "ASML",
+    "name": "Colt CZ Group",
+    "ticker": "COLT.PR",
     "asset_type": "Akcie",
     "horizon": "1 rok",
-    "summary": "ASML drží celosvětový monopol na pokročilé litografické systémy EUV nezbytné pro výrobu nejmodernějších microchipů a AI akcelerátorů. Po korekci na začátku roku 2027 nabízí atraktivní poměr rizika a výnosu na dvanáctiměsíčním horizontu.",
-    "thesis": "Globální poptávka po polovodičích roste rekordním tempem díky masivním investicím do datových center umělé inteligence a obranného průmyslu. ASML je klíčovým dodavatelem pro TSMC, Samsung i Intel. Díky nedávnému tržnímu poklesu se ocenění titulu dostalo na příznivé úrovně vzhledem k očekávanému 20% růstu tržeb a obnovení silné objednávkové knihy během roku 2027.",
+    "summary": "Přední česká zbrojařská a strojírenská skupina těží z dlouhodobě rostoucích výdajů na obranný průmysl v Evropě i zámoří. Silné fundamenty a stabilní poptávka nabízejí zajímavý růstový potenciál na ročním horizontu.",
+    "thesis": "Společnost Colt CZ Group se dlouhodobě drží na špičce globálního obranného a bezpečnostního trhu. Vzhledem k přetrvávajícímu geopolitickému napětí a závazkům evropských států posilovat obranyschopnost disponuje podnik robustním portfoliem zakázek. Ocenění akcie na pražské burze navíc odráží solidní finanční zdraví a schopnost generovat hotovost, což v kombinaci s další expanzí skrze akvizice vytváří silný růstový katalyzátor na horizontu dvanácti měsíců.",
     "pros": [
-      "Monopolní postavení v oblasti EUV litografie s extrémně vysokou bariérou vstupu pro konkurenci.",
-      "Silný fundamentální růst tržeb a ziskovosti poháněný dlouhodobou výstavbou fabů v USA a Evropě.",
-      "Vysoké provozní marže a schopnost přenášet inflační i dodavatelské náklady na zákazníky."
+      "Silná pozice a hluboké vztahy s armádními a policejními složkami po celém světě.",
+      "Dlouhodobě rostoucí rozpočty na obranu v zemích NATO a Evropské unie.",
+      "Úspěšná strategie růstu prostřednictvím akvizic a integrace nových firem.",
+      "Stabilní finanční výsledky a schopnost generovat silné provozní cash flow."
     ],
     "cons": [
-      "Geopolitické restrikce ze strany USA ohledně vývozu pokročilých technologií do Číny.",
-      "Riziko zpoždění kapitálových výdajů u klíčových zákazníků typu Intel nebo Samsung.",
-      "Vyšší citlivost na globální makroekonomické zpomalení a výkyvy úrokových sazeb."
+      "Regulační rizika a přísné licenční podmínky pro export vojenského materiálu.",
+      "Možnost výkyvů v dodavatelských řetězcích a růst nákladů na klíčové suroviny.",
+      "Vysoká srovnávací základna z předchozích let a citlivost na náladu na kapitálových trzích."
     ]
   },
   "audio": {
@@ -4457,187 +4450,187 @@
     "voice": "antonin",
     "tts_voice": "cs-CZ-AntoninNeural",
     "voice_label": "Antonín (mužský, svižný)",
-    "file": "data/audio/2027-01-01_antonin.mp3",
+    "file": "data/audio/2027-01-02_antonin.mp3",
     "latest_file": "data/audio/latest_antonin.mp3",
-    "duration_sec": 233.4,
-    "size_kb": 1367.4,
+    "duration_sec": 186.9,
+    "size_kb": 1095.3,
     "chapters": [
       {
         "id": "intro",
         "label": "Úvod",
         "start_sec": 0.0,
-        "end_sec": 16.42
+        "end_sec": 18.82
       },
       {
         "id": "nemovitosti_stavba",
         "label": "Nemovitosti a stavba",
-        "start_sec": 16.42,
-        "end_sec": 72.12
+        "start_sec": 18.82,
+        "end_sec": 66.74
       },
       {
         "id": "makro_politika",
         "label": "Makro a politika",
-        "start_sec": 72.12,
-        "end_sec": 120.02
+        "start_sec": 66.74,
+        "end_sec": 100.1
       },
       {
         "id": "byznys_firmy",
         "label": "Byznys a firmy",
-        "start_sec": 120.02,
-        "end_sec": 163.94
+        "start_sec": 100.1,
+        "end_sec": 132.89
       },
       {
         "id": "investice_trhy",
         "label": "Investice a trhy",
-        "start_sec": 163.94,
-        "end_sec": 196.37
+        "start_sec": 132.89,
+        "end_sec": 159.41
       },
       {
         "id": "tech_ai",
         "label": "Technologie a AI",
-        "start_sec": 196.37,
-        "end_sec": 224.42
+        "start_sec": 159.41,
+        "end_sec": 177.84
       },
       {
         "id": "outro",
         "label": "Závěr",
-        "start_sec": 224.42,
-        "end_sec": 233.38
+        "start_sec": 177.84,
+        "end_sec": 186.94
       }
     ],
     "variants": {
       "antonin": {
         "id": "antonin",
         "ready": true,
-        "file": "data/audio/2027-01-01_antonin.mp3",
+        "file": "data/audio/2027-01-02_antonin.mp3",
         "latest_file": "data/audio/latest_antonin.mp3",
         "tts_voice": "cs-CZ-AntoninNeural",
         "voice_label": "Antonín (mužský, svižný)",
         "short_label": "Antonín svižný",
         "rate": "+8%",
         "pitch": "+0Hz",
-        "duration_sec": 233.4,
-        "size_kb": 1367.4,
+        "duration_sec": 186.9,
+        "size_kb": 1095.3,
         "chapters": [
           {
             "id": "intro",
             "label": "Úvod",
             "start_sec": 0.0,
-            "end_sec": 16.42
+            "end_sec": 18.82
           },
           {
             "id": "nemovitosti_stavba",
             "label": "Nemovitosti a stavba",
-            "start_sec": 16.42,
-            "end_sec": 72.12
+            "start_sec": 18.82,
+            "end_sec": 66.74
           },
           {
             "id": "makro_politika",
             "label": "Makro a politika",
-            "start_sec": 72.12,
-            "end_sec": 120.02
+            "start_sec": 66.74,
+            "end_sec": 100.1
           },
           {
             "id": "byznys_firmy",
             "label": "Byznys a firmy",
-            "start_sec": 120.02,
-            "end_sec": 163.94
+            "start_sec": 100.1,
+            "end_sec": 132.89
           },
           {
             "id": "investice_trhy",
             "label": "Investice a trhy",
-            "start_sec": 163.94,
-            "end_sec": 196.37
+            "start_sec": 132.89,
+            "end_sec": 159.41
           },
           {
             "id": "tech_ai",
             "label": "Technologie a AI",
-            "start_sec": 196.37,
-            "end_sec": 224.42
+            "start_sec": 159.41,
+            "end_sec": 177.84
           },
           {
             "id": "outro",
             "label": "Závěr",
-            "start_sec": 224.42,
-            "end_sec": 233.38
+            "start_sec": 177.84,
+            "end_sec": 186.94
           }
         ]
       },
       "antonin_hlubsi": {
         "id": "antonin_hlubsi",
         "ready": true,
-        "file": "data/audio/2027-01-01_antonin_hlubsi.mp3",
+        "file": "data/audio/2027-01-02_antonin_hlubsi.mp3",
         "latest_file": "data/audio/latest_antonin_hlubsi.mp3",
         "tts_voice": "cs-CZ-AntoninNeural",
         "voice_label": "Antonín (hlubší, zpravodajský)",
         "short_label": "Antonín hlubší",
         "rate": "+5%",
         "pitch": "-4Hz",
-        "duration_sec": 240.0,
-        "size_kb": 1406.4,
+        "duration_sec": 192.3,
+        "size_kb": 1126.5,
         "chapters": [
           {
             "id": "intro",
             "label": "Úvod",
             "start_sec": 0.0,
-            "end_sec": 16.87
+            "end_sec": 19.34
           },
           {
             "id": "nemovitosti_stavba",
             "label": "Nemovitosti a stavba",
-            "start_sec": 16.87,
-            "end_sec": 74.16
+            "start_sec": 19.34,
+            "end_sec": 68.64
           },
           {
             "id": "makro_politika",
             "label": "Makro a politika",
-            "start_sec": 74.16,
-            "end_sec": 123.43
+            "start_sec": 68.64,
+            "end_sec": 102.94
           },
           {
             "id": "byznys_firmy",
             "label": "Byznys a firmy",
-            "start_sec": 123.43,
-            "end_sec": 168.6
+            "start_sec": 102.94,
+            "end_sec": 136.66
           },
           {
             "id": "investice_trhy",
             "label": "Investice a trhy",
-            "start_sec": 168.6,
-            "end_sec": 201.96
+            "start_sec": 136.66,
+            "end_sec": 163.94
           },
           {
             "id": "tech_ai",
             "label": "Technologie a AI",
-            "start_sec": 201.96,
-            "end_sec": 230.83
+            "start_sec": 163.94,
+            "end_sec": 182.9
           },
           {
             "id": "outro",
             "label": "Závěr",
-            "start_sec": 230.83,
-            "end_sec": 240.02
+            "start_sec": 182.9,
+            "end_sec": 192.26
           }
         ]
       }
     }
   },
-  "intro_audio": "Dobré ráno. Je pátek 1. ledna 2027 a vy posloucháte ranní briefing Hospodářských novin. Dnes se zaměříme na nová pravidla pro získání stavebního povolení, návrat elektronické evidence tržeb, kybernetický útok na J a T Banku i skokový nárůst cen ropy.",
-  "outro_audio": "To je pro dnešek z ranního přehledu Hospodářských novin vše. Přeji vám úspěšný první pracovní den nového roku a těším se na slyšenou opěr v pondělí.",
+  "intro_audio": "Dobré ráno, je sobota 2. ledna 2027. Vítá vás ranní ekonomický briefing Přehled HN. Dnes se zaměříme na novinky z realitního trhu, kde rostoucí nabídka nahrává kupujícím a otevírá prostor pro výrazné slevy. Podíváme se také na dění v tuzemském průmyslu a na energetické novinky.",
+  "outro_audio": "To je pro dnešní ranní briefing vše. Děkujeme vám za pozornost, přejeme vám úspěšný zbytek víkendu a v pondělí se opět těšíme na čtenou i slyšenou.",
   "sections": [
     {
       "id": "nemovitosti_stavba",
       "weight": 35,
       "label": "Nemovitosti a stavba",
       "description": "Ceny bytů, hypotéky, nájmy, development, stavební náklady a územní plánování",
-      "headline": "Stavební povolení po 30 dnech i bez úřadu, ale s rizikem sousedských sporů",
+      "headline": "Nemovitostní trh v roce 2027: Rostoucí nabídka přináší kupujícím silnou vyjednávací pozici",
       "summary_points": [
-        "Od ledna 2027 vstupuje v platnost pravidlo pro vydávání stavebního povolení bez aktivního rozhodnutí úřadu po 30 dnech.",
-        "Sousedé a účastníci řízení mají stále možnost podávat námitky a novou úpravu napadnout.",
-        "Trh bydlení i nadále svírá hypoteční chudoba a vysoké stavební i nájemní náklady."
+        "Nabídka bytů na trhu prudce roste a poptávka slábne.",
+        "U vybraných nemovitostí v Praze lze vyjednat statisícové až milionové slevy.",
+        "Nová stavební legislativa přináší změny, ale sousedé mohou proces zkomplikovat."
       ],
-      "text_body": "Vstupem do roku 2027 získává český realitní a stavební trh dlouho očekávaný impuls v podstatě automatického schvalování stavebních záměrů. Pokud stavební úřad nerozhodne v zákonné lhůtě třiceti dnů, považuje se stavební povolení za udělené. Tento krok má výrazně zrychlit přebujelou administrativu a pomoci jak developerům velkých rezidenčních projektů, tak drobným stavebníkům rodinných domů.\n\nAnalytici však upozorňují na značné právní nejistoty, které novinka přináší. Do procesu totiž mohou i nadále podat vidle sousedé a dotčené orgány. Podání námitky nebo odvolání po uplynutí lhůty vytváří riziko dodatečného zneplatnění povolení, což může vést k patové situaci u již rozestavěných objektů.\n\nTato změna přichází v momentě, kdy český trh bydlení čelí vleklé krizi dostupnosti. Vysoké ceny nemovitostí spojené s přetrvávající hypoteční chudobou posouvají stále větší část populace do nájemního sektoru. Růst cen nájmů ve velkých městech spolu s drahými stavebními vstupy tak vytváří tlak na hledání jakýchkoliv cest k efektivnější výslechu stavby.",
-      "audio_script": "Dnešním dnem vstupuje v platnost revoluční změna ve stavebním právu. Od ledna dva tisíce dvacet sedm platí takzvané pravidlo třiceti dnů podle kterého získají stavebníci povolení i bez aktivního rozhodnutí úřadu pokud ten zůstane v dané lhůtě nečinný. Cílem je odbourat dlouholeté průtahy které brzdily bytovou výstavbu po celém Česku. Podle právních expertů ale novinka přináší i skrytá rizika. Do schvalovacího procesu totiž mohou podat vidle sousedé nebo dotčené orgány prostým podáním námitky což může způsobit právní nejistotu u rozestavěných projektů. Tato úprava přichází v době kdy české bydlení nadále svírá hypoteční chudoba. Vysoké úrokové sazby a drahé stavební materiály posouvají tisíce domácností z vlastnického do nájemního bydlení a ceny nájmů ve velkých městech neustále rostou. Zrychlení schvalování stavění je tak klíčovým předpokladem k tomu aby se na trh dostala nová nabídka bytů a zbrzdil se nepříznivý cenový vývoj v nadcházejících letech.",
+      "text_body": "Začátek roku 2027 přináší na český realitní trh zajímavý obrat. Zatímco v předchozích letech dominovali prodejci, nyní se situace pozvolna otáčí ve prospěch kupujících. Nabídka nemovitostí totiž prudce roste, zatímco poptávka mírně oslabuje. To v praxi znamená, že u řady rezidenčních projektů lze úspěšně vyjednávat o slevách sahajících až do řádu desítek procent nebo statisíců až milionů korun u větších pražských bytů.\n\nTento vývoj je důležitý pro každého, kdo plánuje pořízení vlastního bydlení nebo investici do nemovitostí. Trh se stabilizuje po předchozích otřesech a vysokých úrokových sazbách, což nutí developery přehodnocovat cenotvorbu a nabízet flexibilnější podmínky. Zároveň vstupují v platnost nová pravidla pro stavební řízení, která slibují možnost získat povolení i bez zdlouhavého rozhodování úřadů, byť zde stále existují rizika v podobě námitek ze strany sousedů.\n\nDo budoucna lze očekávat, že kupující budou mít v rukou silnější karty o něco déle. Kdo má připravenou hotovost nebo schválené financování, může na současném trhu uzavřít velmi výhodné transakce. Důkladný výběr lokality a schopnost vyjednávat budou v letošním roce klíčovými faktory pro úspěšný nákup.",
+      "audio_script": "Začátek roku přináší na český realitní trh zajímavý obrat jelikož se situace pozvolna otáčí ve prospěch kupujících a nabídka nemovitostí prudce roste zatímco poptávka mírně oslabuje což v praxi znamená že u řady rezidenčních projektů lze úspěšně vyjednávat o slevách sahajících až do řádu statisíců nebo dokonce milionů korun u větších pražských bytů a tento vývoj je nesmírně důležitý pro každého kdo plánuje pořízení vlastního bydlení protože trh se stabilizuje po předchozích letech a nutí developery přehodnocovat cenotvorbu a nabízet flexibilnější podmínky a současně do toho vstupují nová pravidla pro stavební řízení která slibují urychlení procesů ačkoliv přinášejí i nová úskalí v podobě sousedských námitek a do budoucna tak lze očekávat že kupující budou mít v rukou silnější vyjednávací pozici a ti kdo mají připravené finance mohou na současném trhu uzavřít velmi výhodné obchody",
       "sources": [
         {
           "title": "Od ledna 2027 získáte stavební povolení i bez rozhodnutí úřadu",
@@ -4645,14 +4638,9 @@
           "url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxPaGMxYzVrUmxzRG9RemZJdVNNYTJvWERBaWdVci12eGxnQXNWZVpMbUtDUmFrcmNMbUlBMG5WY2I2YmZpNGlsR1FsSDV5WlNkUEEycEZfR0tOM2x1V1NBWDRlQ2o4R1pKM3JrdmY3NDg4OURFTkNkYk5NVGsxYVRwZkR0LWJTZVZyRHRBZThUbmQ0T3JJYlFOWG53ZFgtekU3Z2xRS3pTQmo0TVJyaEhjNXJNeFJkck9rTlFDSmw1X0ZnWE1JeERjcE5aTzF2Z0JMeVhhSXViOXZ0cGtqY3UteFVTTlo?oc=5"
         },
         {
-          "title": "Češi úpí pod cenami bydlení: Zdražují byty, nájmy i energie",
-          "source": "Blesk.cz",
-          "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPUFAzUkdaRlVSUlZxaWJWZHhHQ3dTd0E3RWlmZFFjclRwakNmYVA5bDczNXowYjkteGVhdXBkZkFnNldjMHJ5aC16eFk3bVB2NUYzOVdhaHpJOURKUnBoWVVSWFNNWnYzQVBPcmI4QWNtdUlWTXNQdDNoaHF1N19ERHczYUFobFV6NHQ1MHpQVFMySS1Pb3BGeHZ5TzRVV0NCTE1Od0xkQjV0TlE?oc=5"
-        },
-        {
-          "title": "Čechy kvůli krizi svírá hypoteční chudoba",
-          "source": "Blesk.cz",
-          "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNR2ltZnhCSklFOWlJYTVlZXh1d05MZWlLQ1hYRlNhNVlJdGFTZFZhSjhyejVnQmd4N3VSSnM1Sy1MVTlYX3p5cEY0NGJUd2JVSEhaNGFtQWxQcDAyQS1seklPRElFb0ZZVml0QXg5OGVHbUJFU0F6TlNuNGxNRUZkX2o4cDl1M0N4S1JSY1VNVTZuMjBuR2VvQkd6aVByWHhPNjhRNDNIRDNSNi1mT1NxR056U3dvNGFsanVVaUJoWEl2NmlIMU5xS3pFRQ?oc=5"
+          "title": "Nabídka bytů roste. U některých lze vyjednat slevu až 15 procent",
+          "source": "E15.cz",
+          "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxQZmVpZWlKSDdGOVgwU2dHS1BFSlgtNDVLOGxSNHVuVjdjV3N2YWRUdDQxdXhNT0hKeURmXzYweHR4NXFxTVlwa3p6N3pITXJlU1lWNUVSb00tNUtCUHdGOTF3MTQyY0wwNjRQVl9wR0Z5aDV2ZFVfZThldlN2LW03Q0tvcl9QeVdpeHB4MHJMT2tqak41MHIxdzBhMklFR2RKWE9rOVBGQnM4UnlNZWNJZjV5akZZNzl4b2N2ckxtcnRVWGFiLU14Z3BMUXc1UUkzWHFEdzBLX05FcEJiakRB?oc=5"
         }
       ]
     },
@@ -4661,29 +4649,29 @@
       "weight": 20,
       "label": "Makro a politika",
       "description": "Makroekonomie, ČNB, úrokové sazby, daně, rozpočet, EU",
-      "headline": "Návrat EET a geopolitické napětí zvedají ceny ropy Brent o 7 procent",
+      "headline": "Makroekonomický výhled: Konec vládních úlev na paliva a energetická bilance",
       "summary_points": [
-        "V pátek začíná platit nová verze elektronické evidence tržeb pro více než 200 tisíc podnikatelů.",
-        "Cena ropy Brent skokově vzrostla o 7 % kvůli geopolitickým obavám na Blízkém východě.",
-        "Spojené státy plánují další cla na kanadské automobily, což vyvolává obchodní napětí."
+        "Některé čerpací stanice po konci vládní úlevy zdražily naftu zhruba o dvě koruny.",
+        "České jaderné elektrárny loni vyrobily přes 30 TWh elektřiny, mírně méně než v rekordním roce.",
+        "Komunikační návyky Čechů se mění, na přelomu roku rostla data na úkor klasických SMS."
       ],
-      "text_body": "Dnešním dnem se pro české podnikatele oficiálně vrací elektronická evidence tržeb. Registraci dokončilo 218 tisíc subjektů, přičemž Finanční správa přísně neplánuje během ledna udělovat pokuty a ponechává přechodné období pro nápravu technických chyb.\n\nGlobální trhy zároveň zasáhly obavy z nového vývoje na Blízkém východě. Cena severomořské ropy Brent stoupla o 7,1 procenta v reakci na spekulace o možném vojenském zásahu USA vůči Íránu, čímž roční nárůst cen černého zlata dosáhl téměř padesáti procent.\n\nNapětí roste i v mezinárodním obchodě. Kanadský premiér Mark Carney dnes ostře skritizoval rozhodnutí Spojených států zvýšit dovozní cla na auta a součástky z 25 na 35 procent. Tento krok ohrožuje dodavatelské řetězce a zvyšuje proinflační rizika v severní Americe i Evropě.",
-      "audio_script": "Dnešním dnem začíná v Česku opět platit elektronická evidencia tržeb. K systému se zaregistrovalo přes dvě stě osmnáct tisíc podnikatelů. Finanční správa sice nebude během prvního měsíce udílet pokuty ale firmy musí počítat s administrativní zátěží a dodatečnými náklady. Současně se výrazně vyostřuje makroekonomická situace v zahraničí. Cena ropy Brent dnes vyskočila o více než sedm procent v reakci na geopolitické napětí kolem Íránu. Za celý uplynulý rok tak ropa podražila o téměř polovinu což obnovuje tlak na inflaci a cenovky u čerpacích stanic. K tomu přispívají i vyhrocené obchodní spory. Kanada ostře odmítla americké rozhodnutí zvýšit cla na dovážená auta na třicet pět procent což představuje další komplikaci pro globální obchod a stabilitu dodavatelských řetězců.",
+      "text_body": "První dny roku 2027 přinášejí reálné dopady změn v oblasti daní a energetiky. Po ukončení vládní cenové regulace a úlev na spotřební dani některé čerpací stanice v zemi okamžitě promítly toto opatření do koncových cen a nafta tak zdražila zhruba o dvě koruny na litr. To představuje dodatečnou zátěž pro logistické firmy, dopravce i běžné řidiče, kteří musí počítat s vyššími náklady na mobilitu.\n\nNa straně energetiky zveřejnily tuzemské jaderné elektrárny svou roční bilanci. Loni vyprodukovaly necelých jednačtyřicet terawatthodin elektřiny, což sice představuje mírný pokles oproti rekordnímu roku 2025, přesto jaderná energetika nadále zůstává stabilním pilířem české energetické soběstačnosti. Tyto faktory dohromady utvářejí makroekonomický rámec, ve kterém se inflační tlaky mírně projevují v oblasti pohonných hmot, zatímco stabilní výroba elektřiny pomáhá držet pod kontrolou náklady na energie.\n\nDo budoucna bude klíčové sledovat, jak se vývoj cen pohonných hmot propíše do širší inflace a jak na to zareaguje centrální banka. Podniky i domácnosti se musí připravit na prostředí, kde každá položka v rozpočtu vyžaduje pečlivější plánování.",
+      "audio_script": "První dny nového roku přinášejí reálné dopady daňových změn protože po ukončení vládních úlev na spotřební dani některé čerpací stanice zdražily naftu zhruba o dvě koruny na litr což představuje citelnou zátěž pro dopravce i řidiče a zároveň české jaderné elektrárny oznámily roční bilanci kdy vyrobily přes třicet twh elektřiny a přestože jde o mírný pokles proti předchozímu rekordnímu roku jádro zůstává silným pilířem naší energetické bezpečnosti a tyto zprávy ukazují že inflační tlaky spojené s palivy mohou mírně ovlivnit firemní náklady i peněženky občanů v nadcházejících měsících",
       "sources": [
         {
-          "title": "EET se vrací už v pátek. Podnikatelům zbývá poslední krok",
-          "source": "E15.cz",
-          "url": "https://www.e15.cz/ekonomika/eet-se-vraci-uz-v-patek-podnikatelum-zbyva-posledni-krok-stat-ho-za-ne-neudela-1438491"
+          "title": "Některé čerpací stanice zdražily naftu o zvýšenou daň",
+          "source": "ČTK České noviny",
+          "url": "https://www.ceskenoviny.cz/zpravy/nektere-cerpaci-stanice-zdrazily-naftu-o-zvysenou-dan/2921316?utm_source=rss&utm_medium=feed"
         },
         {
-          "title": "Cena ropy Brent dnes stoupla o 7 %, za rok o polovinu",
+          "title": "České jaderné elektrárny loni vyrobily 30,75 TWh elektřiny, meziročně méně",
           "source": "ČTK České noviny",
-          "url": "https://www.ceskenoviny.cz/zpravy/cena-ropy-brent-se-dnes-zvysila-o-7-za-rok-stoupla-temer-o-polovinu/2921249?utm_source=rss&utm_medium=feed"
+          "url": "https://www.ceskenoviny.cz/zpravy/ceske-jaderne-elektrarny-loni-vyrobily-3075-twh-elektriny-mezirocne-mene/2921560?utm_source=rss&utm_medium=feed"
         },
         {
-          "title": "Kanadský premiér Carney kritizoval chystaná americká cla",
+          "title": "Operátoři: Lidé si k novému roku přáli on-line, ubylo telefonátů i SMS",
           "source": "ČTK České noviny",
-          "url": "https://www.ceskenoviny.cz/zpravy/kanadsky-premier-carney-kritizoval-chystana-americka-cla-na-auta-a-soucastky/2921430?utm_source=rss&utm_medium=feed"
+          "url": "https://www.ceskenoviny.cz/zpravy/operatori-lide-si-k-novemu-roku-prali-on-line-ubylo-telefonatu-i-sms/2921588?utm_source=rss&utm_medium=feed"
         }
       ]
     },
@@ -4692,24 +4680,19 @@
       "weight": 20,
       "label": "Byznys a firmy",
       "description": "Hlavní zprávy z českého a světového byznysu a firem",
-      "headline": "Kybernetický útok na J&T Banku odčerpal 32 milionů korun, zasaženy jsou i další instituce",
+      "headline": "Byznysové dění: Škoda Auto čelí náročnému roku a bankovní sektor ladí bezpečnost",
       "summary_points": [
-        "J&T Banka čelila rozsáhlému kybernetickému útoku, při němž hackeři odčerpali 32 milionů Kč z 51 účtů.",
-        "Obnovení internetového bankovnictví je plánováno na začátek příštího týdne.",
-        "Brněnská skupina DRFG expanduje v Polsku a převzala průmyslové areály za 1,2 miliardy korun."
+        "Škoda Auto vstupuje do roku 2027 s nutností provést řadu náročných rozhodnutí a škrtů.",
+        "Penta Bank úspěšně obnovila provoz své mobilní aplikace po vlně kybernetických hrozeb.",
+        "Firmy v automotive sektoru musí hledat rovnováhu mezi výrobními náklady a maržemi."
       ],
-      "text_body": "Českým finančním sektorem otřásl sofistikovaný kybernetický útok mířený na J&T Banku. Útočníkům se podařilo odčerpat celkem 32 milionů korun z účtů 51 klientů. Banka ujišťuje, že veškeré ukradené prostředky klientům odškodní a systém znovu plně zprovozní začátkem příštího týdne po dokončení bezpečnostních prověrek.\n\nÚtok podtrhuje rostoucí hrozby pro bankovní sektor i správu soukromého kapitálu v celém regionu střední Evropy. Bezpečnostní incidenty vyžadují masivní investice firem do IT infrastruktury a prevence fraudu.\n\nNa druhé straně český kapitál pokračuje v zahraniční expanzi. Brněnská investiční skupina DRFG podnikatele Davida Rusňáka dokončila převzetí plné kontroly nad dvěma průmyslovými areály v Polsku v celkové hodnotě 1,2 miliardy korun. Ukazuje se tak přetrvávající apetit českých investorů po logistických a průmyslových nemovitostech na dynamicky rostoucím polském trhu.",
-      "audio_script": "V českém byznysu rezonuje rozsáhlý kybernetický útok na J a T Banku. Hackeři odčerpali z účtů více než padesáti klientů celkovou částku třicet dva milionů korun. Bankovní domy ujišťují že poškození klienti dostanou své peníze zpět a mobilní i internetové bankovnictví bude plně funkční počátkem příštího týdne. Událost ukazuje jak zásadní je kybernetická bezpečnost pro stabilitu celého finančního trhu. Mimo bankovní sektor se daří českému kapitálu v zahraničí. Brněnská investiční skupina de er ef ge získala plnou kontrolu nad průmyslovými areály v Polsku v hodnotě přesahující miliardu a půl korun. Tento krok potvrzuje silný trend kdy české investiční skupiny rozšiřují své nemovitostní portfolia na polském logistickém trhu.",
+      "text_body": "Tuzemský byznysový sektor otevírá rok 2027 s velkými výzvami. Přední česká automobilka Škoda Auto stojí před obdobím plným náročných rozhodnutí a připravuje se na strukturální škrty. Přestože výrobní linky jedou naplno, tlak na efektivitu, marže a konkurenceschopnost v evropském i globálním měřítku nutí vedení hledat nové úsporné rezervy. Automobilový průmysl jako celek musí reagovat na měnící se poptávku a rostoucí náklady.\n\nNa finančním poli zaznamenala důležitý krok Penta Bank, která po nedávné vlně kybernetických hrozeb a bezpečnostních opatřeních opět plně spustila svou mobilní aplikaci. Banka klienty ujistila, že během bezpečnostních prověrek nedošlo ke ztrátě peněz ani k úniku citlivých údajů, což ukazuje na rostoucí význam kyberbezpečnosti v moderním bankovnictví.\n\nPro byznysovou scénu z toho vyplývá, že investice do zabezpečení dat a zároveň flexibilní řízení nákladů budou pro úspěch firem v roce 2027 naprosto zásadní. Podniky, které dokážou efektivně optimalizovat provoz, budou mít na trhu výraznou výhodu.",
+      "audio_script": "Tuzemský byznys vstupuje do nového roku s jasnými výzvami přičemž Škoda Auto čelí náročnému období plnému strategických rozhodnutí a příprav na škrty jelikož udržení vysokých zisků v době silné konkurence a měnících se podmínek v automobilovém průmyslu vyžaduje maximální efektivitu a současně na finančním trhu bankovní sektor řeší kybernetickou bezpečnost kde například Penta Bank úspěšně obnovila provoz své aplikace po předchozích hrozbách bez ztráty klientských peněz což podtrhuje fakt že kyberbezpečnost a optimalizace nákladů budou pro firmy v letošním roce naprosto klíčovými pilíři úspěchu",
       "sources": [
         {
-          "title": "Hackeři připravili J&T Banku o 32 milionů korun",
+          "title": "Továrny jedou naplno, přesto se chystají škrty. Škodu Auto čeká rok těžkých rozhodnutí",
           "source": "E15.cz",
-          "url": "https://www.e15.cz/byznys/finance-a-bankovnictvi/hackeri-pripravili-j-t-banku-o-32-milionu-korun-banka-upresnila-kdy-obnovi-internetove-bankovnictvi-1438492"
-        },
-        {
-          "title": "Brněnský podnikatel Rusňák posiluje v Polsku",
-          "source": "E15.cz",
-          "url": "https://www.e15.cz/byznys/brnensky-podnikatel-rusnak-posiluje-v-polsku-jeho-skupina-ovladla-prumyslove-arealy-za-1-2-miliardy-1438490"
+          "url": "https://www.e15.cz/byznys/cesky-a-evropsky-autoprumysl/tovarny-jedou-naplno-presto-se-chystaji-skrty-skodu-auto-ceka-rok-tezkych-rozhodnuti-1438309"
         }
       ]
     },
@@ -4718,24 +4701,24 @@
       "weight": 15,
       "label": "Investice a trhy",
       "description": "Trendy na trzích, akcie, dluhopisy, strategické dopady",
-      "headline": "Evropské akcie uzavřely úpěšný rok 12% růstem, dluhopisy však čelí tlaku",
+      "headline": "Investiční trhy: Poučení z loňského roku a nová alokace aktiv v nejistém prostředí",
       "summary_points": [
-        "Evropský akciový index STOXX Europe 600 zpevnil za uplynulý rok o 12 procent.",
-        "Investoři vyvažují vysoké ocenění akciových trhů a rostoucí výnosy státních dluhopisů.",
-        "Světová ekonomika prokazuje odolnost vůči energetickým i celním šokům."
+        "Rok 2026 přinesl propady v oblastech jako jsou hypotéky, bateriové technologie či energetika.",
+        "Investoři nyní pečlivě zvažují diverzifikaci a hledají aktiva odolná vůči makroekonomickým výkyvům.",
+        "Správné načasování vstupů do pozic bude v roce 2027 určovat celkovou výkonnost portfolií."
       ],
-      "text_body": "Evropské akciové trhy zakončily předchozí rok ve velmi dobré kondici. Hlavní benchmark STOXX Europe 600 si připsal 12 procent a zaznamenal čtvrtý celoroční nárůst za sebou. Růst byl tažen zejména technologickým sektorem, průmyslem a obrannými tituly.\n\nNavzdory vysokým výnosům státních dluhopisů a zvýšenému geopolitickému napětí se ukazuje, že globální ekonomika je schopna absorbovat vysoké úrokové sazby i dražší energie. Pro nadcházející rok 2027 analytici očekávají postupné zpomalování inflace, což by mělo podpořit další růst firemních zisků.\n\nInvestoři by však měli zůstat obezřetní. Extrémní scénáře spojené s obchodními válkami nebo prudkým výkyvem cen ropy mohou vyvolat zvýšenou volatilitu, což vyžaduje pečlivou diverzifikaci mezi akciová a komoditní aktiva.",
-      "audio_script": "Evropské trhy za sebou mají úspěšný rok. Benchmarkový index STOXX Europe šest set vykázal celoroční zisk přesahující dvanáct procent a zaznamenal tak už čtvrtý růstový rok v řadě. Ačkoliv se trhy musely vyrovnávat s vyššími úrokovými sazbami i výkyvy na dluhopisovém trhu globální ekonomika prokázala vysokou odolnost. Pro rok dva tisíce dvacet sedm sice analytici počítají s příznivým vývojem firemních zisků ale doporučují zvýšenou opatrnost. Geopolitická rizika a možnost celních válek mohou přinést na akcie značnou volatilitu.",
+      "text_body": "Investiční svět se na začátku roku 2027 ohlíží za uplynulými dvanácti měsíci, které přinesly nečekané zvraty. Analýzy ukazují, že mezi loňské investiční propadáky patřily určité segmenty spojené s hypotékami, rozvojem bateriových úložišť či specifickými projekty v jaderné energetice. Tyto zkušenosti nutí investory přehodnotit rizika a klást větší důraz na robustnost fundamentů.\n\nTento vývoj má širší kontext pro budoucí strategii. Trhy se nacházejí v prostředí, kde geopolitické vlivy a změny měnových podmínek vyžadují vysoce disciplinovaný přístup. Namísto spekulací na rychlé zisky se do popředí dostává dlouhodobá hodnota a pečlivá diverzifikace napříč sektory.\n\nPro investory to znamená nutnost bedlivě sledovat nejen globální technologické trendy, ale i lokální ekonomické ukazatele. Vhodně sestavené portfolio s důrazem na kvalitu aktiv dokáže lépe absorbovat případné výkyvy a nabídnout atraktivní zhodnocení v průběhu celého roku.",
+      "audio_script": "Investiční trhy na začátku roku hodnotí uplynulé období které ukázalo že určité segmenty jako byly hypotéky nebo rozvoj bateriových technologií čelily nečekaným propadům a tyto zkušenosti nyní nutí investory k větší opatrnosti a obezřetnosti při správě aktiv a důraz se proto přesouvá k důkladné diverzifikaci a výběru prověřených titulů které dokážou odolat makroekonomickým otřesům a správná alokace tak bude pro zhodnocení úspor v letošním roce naprosto rozhodující",
       "sources": [
         {
-          "title": "Evropské akcie letos posílily, index STOXX Europe 600 si připsal 12 procent",
-          "source": "ČTK České noviny",
-          "url": "https://www.ceskenoviny.cz/zpravy/evropske-akcie-letos-posilily-index-stoxx-europe-600-si-pripsal-12-procent/2921365?utm_source=rss&utm_medium=feed"
+          "title": "Hypotéky, baterie i jaderná energetika. Tohle jsou investiční propadáky roku 2026",
+          "source": "Forbes Česko",
+          "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOV0ZLTW9fY2dkU2w0V08xMGtNOVg0UVVMMFhnQWZtakZSLTFRTFlOU2d5aWF5eUFDOVpDZ2hfMVlFNVdyZVNnWWJmcjlES0pNZ3paUDdXclhzWTZfQ0hUVkVjMER1TFNBaGgwX1NwN0NEdzZ0RmlHY1R4UzBqYm1ybzVpWnJnMTdyN24tWWFVSVltVlpYME1xczJaUTRDa2s?oc=5"
         },
         {
-          "title": "Světová ekonomika překvapuje odolností",
-          "source": "E15.cz",
-          "url": "https://www.e15.cz/nazory-a-analyzy/svetova-ekonomika-prekvapuje-odolnosti-extremni-scenare-ale-nelze-v-novem-roce-vyloucit-1437938"
+          "title": "Všechno na jednom spořáku? Ukázalo se, že honba za nejlepším úrokem má háček",
+          "source": "Hospodářské noviny",
+          "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNYW9zV25meERjbkMxZkdoSmNza1kyUGpCSXc0elNNc2o4aVhpVFIxaHd5M1l6R1o4a2RZNC11bzlNeW16dUl5Z2JzTS1MQXlpcTNTUlVzb2RmMThmUk1yS2VXTk1xb3FFQnQ0eVEyVWpCWDNxX1psNEFrTXpFZzIwSTg0bGtpZlowczc3MDM0Nk1YdnAtLTZ4M3M0MlpYb0lxTlk2eTA0a0lXRUVnUEE?oc=5"
         }
       ]
     },
@@ -4744,19 +4727,19 @@
       "weight": 10,
       "label": "Technologie a AI",
       "description": "Technologie a AI s praktickým dopadem na práci a byznys",
-      "headline": "Kryptoměnový sektor zasáhly rekordní krádeže za 200 miliard korun",
+      "headline": "Technologie a AI v praxi: Digitalizace komunikace a firemní procesy",
       "summary_points": [
-        "Ztráty z hackerských útoků na kryptoměny přesáhly v uplynulém roce 209 miliard korun.",
-        "Klíčovými faktory byly útoky na centralizované burzy i protokoly decentralizovaného financování.",
-        "Rostou požadavky na přísnější kybernetickou bezpečnost a AI nástroje pro detekci podvodů."
+        "Využití digitálních kanálů a AI prvků v komunikaci nadále dynamicky roste.",
+        "Tradiční formy jako SMS a hovory ustupují datovým přenosům a online službám.",
+        "Firmy integrují moderní technologie pro zvýšení operativní efektivity."
       ],
-      "text_body": "Sektor digitálních aktiv vykazuje alarmující statistiku. Ztráty způsobné útoky hackerů v kryptoměnovém odvětví přesáhly v uplynulém roce 209 miliard korun. Značnou část škod má na svědomí rozsáhlé narušení bezpečnosti z podzimu na burze Binance.\n\nS tím jak do kryptoměnových protokolů i tradičních finančních technologií pronikají pokročilé nástroje umělé inteligence se útoky stávají čím dál sofistikovanějšími. AI sice pomáhá odhalovat podezřelé transakce v reálném čase ale zároveň slouží útočníkům ke generování pokročilého phishingu a prolomení zabezpečení.\n\nPro nadcházející rok se očekává zvýšený tlak evropských i amerických regulátorů na zavádění přísnějších bezpečnostních standardů a auditing smart kontraktů pro firmy provozující kryptoměnové služby.",
-      "audio_script": "Oblast digitálních aktiv se potýká s rekordními ztrátami. Hackeři připravili krypto sektor o více než dvě stě miliard korun. Hlavním terčem byly velké centralizované burzy i decentralizované finanční protokoly. Vzniklá situace zrychluje zavádění umělé inteligence do systémů kybernetické ochrany které dokáží detekovat anomálie v transakcích v reálném čase. AI se tak stává klíčovým nástrojem pro bezpečnost finančních technologií v novém roce.",
+      "text_body": "Technologický sektor a oblast umělé inteligence nadále proměňují každodenní fungování firem i spotřebitelů. Ukazují to i data z přelomu roku, kdy telekomunikační operátoři zaznamenali další pokles klasických telefonátů a SMS zpráv ve prospěch online komunikace a datových přenosů. Tento trend odráží hlubší proměnu uživatelských návyků, kde digitální platformy a automatizované nástroje přebírají hlavní roli.\n\nPro byznys to znamená neustálý tlak na inovace a implementaci moderních technologií do zákaznického servisu i interních procesů. Využití pokročilých algoritmů a AI řešení pomáhá firmám lépe porozumět potřebám klientů a zefektivnit provoz.\n\nBudoucnost patří těm subjektům, které dokážou technologické novinky rychle a bezpečně integrovat do svého podnikání. Schopnost adaptace na digitální trendy bude i nadále klíčovým rozlišovacím prvkem na trhu.",
+      "audio_script": "V oblasti technologií se naplno projevuje pokračující digitalizace což potvrzují i data operátorů o poklesu klasických hovorů ve prospěch online komunikace a moderních platforem a firmy tak musí neustále inovovat své procesy a nasazovat chytrá řešení aby udržely krok s dobou a efektivně obsloužily své zákazníky",
       "sources": [
         {
-          "title": "Hackeři letos ukradli kryptoměny za více než 200 miliard korun",
-          "source": "E15.cz",
-          "url": "https://www.e15.cz/kryptomeny/hackeri-letos-ukradli-kryptomeny-za-vice-nez-200-miliard-korun-pristi-rok-muze-prinest-dalsi-hrozbu-1438489"
+          "title": "Operátoři: Lidé si k novému roku přáli on-line, ubylo telefonátů i SMS",
+          "source": "ČTK České noviny",
+          "url": "https://www.ceskenoviny.cz/zpravy/operatori-lide-si-k-novemu-roku-prali-on-line-ubylo-telefonatu-i-sms/2921588?utm_source=rss&utm_medium=feed"
         }
       ]
     }
